@@ -329,7 +329,7 @@ async function shareJournal(request, env) {
   if (!email || email.length > 120 || !email.includes('@')) return json({ error: 'invalid' }, 400);
   if (email === normMail(user.email)) return json({ error: 'self' }, 400);
   const to = await env.WORDS.get(`wm:email:${email}`, 'json').catch(() => null);
-  if (!to || !to.sub) return json({ error: 'nouser' }, 404);
+  if (!to || !to.sub) return json({ ok: true });   // privacy: same answer whether or not that address has an account
   if (to.sub === user.sub) return json({ error: 'self' }, 400);
   const entries = (Array.isArray(body.entries) ? body.entries : []).slice(0, 100)
     .map(e => ({ at: String((e && e.at) || '').slice(0, 40), html: String((e && e.html) || '').slice(0, 200000) })).filter(e => e.html);
@@ -339,7 +339,7 @@ async function shareJournal(request, env) {
   const item = { id: crypto.randomUUID(), at: new Date().toISOString(), from: { name: String(user.name || user.email || '').slice(0, 80), email: user.email || '' }, entries, status: 'new' };
   cur.items = [item, ...(cur.items || [])].slice(0, 100);
   await env.WORDS.put(key, JSON.stringify(cur));
-  return json({ ok: true, to: { name: to.name || email } });
+  return json({ ok: true });
 }
 async function getInbox(request, env) {
   const user = await currentUser(request, env);
