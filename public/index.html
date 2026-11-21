@@ -150,7 +150,7 @@ textarea{font:400 16px/1.5 var(--f-mono);resize:vertical;width:100%}
 .snrow .del.sure{color:var(--bad)}
 .sncount{display:flex;justify-content:space-between;font:800 13px var(--f-ui);color:var(--muted);padding:0 4px}
 /* Video test: build the sentence from blocks */
-.vtest{z-index:46}
+.learn.vtest,.learn.jlearn{z-index:48}
 .vtstage{display:flex;flex-direction:column;gap:12px;overflow-y:auto}
 .vtans{min-height:110px;border:2px dashed var(--line);border-radius:16px;padding:10px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px}
 .vtans.ok{border-style:solid;border-color:var(--good);background:var(--good-soft)}
@@ -161,16 +161,34 @@ textarea{font:400 16px/1.5 var(--f-mono);resize:vertical;width:100%}
 .vblk.r{border-color:var(--good);color:var(--good)}
 .vblk.w{border-color:var(--bad);color:var(--bad)}
 .vtans .vblk.new{animation:pop .18s ease-out}
-.vtpool .vblk.used{display:none}
+.vtpool .vblk.used{visibility:hidden}
+.vtpool.compact .vblk.used{display:none}
+/* answer area: tinted so it reads apart from the pool; placed blocks are blue */
+.vtans{background:var(--accent-soft);border:2px dashed color-mix(in srgb,var(--accent) 55%,transparent)}
+.vtans .vblk{border-color:var(--accent);border-bottom-color:var(--blue-d);color:var(--accent);background:var(--card)}
+.vtans.ok .vblk,.vtans.no .vblk{background:var(--card)}
+.vtans .vblk.r{border-color:var(--good);color:var(--good)}
+.vtans .vblk.w{border-color:var(--bad);color:var(--bad)}
+.vblk.fx{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;padding:5px 10px 4px}
+.vblk.fx b{font-weight:800}
+.vblk.fx small{font:600 12px var(--f-ui);color:var(--muted);text-decoration:line-through;margin-top:2px}
+.vblk.glow{animation:vtglow .75s ease-in-out 2}
+@keyframes vtglow{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 4px var(--gold),0 0 18px 6px color-mix(in srgb,var(--gold) 75%,transparent);border-color:var(--gold-d);background:var(--gold-soft)}}
+.vtq{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:14px 16px;font:700 19px/1.5 var(--f-ui);color:var(--fg);text-align:center;word-break:break-word;max-height:30%;overflow-y:auto}
+.vtrev .lbl.ok{color:var(--good)}.vtrev .lbl.no{color:var(--bad)}
+.vtrev .vth .lbl{font-size:15px;margin:0}
+.vthrow #vtReset{color:var(--muted)}
+.vtstage.vtdone .vthrow,.vtstage.vtdone .vtpool{display:none}
+.vtstage.vtplay.vtdone .vtans{flex:0 1 auto;min-height:0!important}
 .vblk{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .vblk.dsrc{opacity:.25}
 .vghost{position:fixed;left:0;top:0;z-index:90;pointer-events:none;margin:0;transform:scale(1.1) rotate(-2deg);border-color:var(--blue);box-shadow:0 12px 26px #0004;transition:transform .12s}
-.vtans.dropin{border-color:var(--blue);background:var(--accent-soft)}
+.vtans.dropin{border-style:solid;border-color:var(--blue)}
 .vtgapm{display:inline-block;width:4px;height:40px;border-radius:2px;background:var(--blue);align-self:center;animation:pop .15s ease-out}
 .vtstage.vtplay{overflow:hidden}
 .vtstage.vtplay>*{flex:none}
 .vtstage.vtplay .vtans{flex:0 1 auto;min-height:70px;overflow-y:auto}
-.vtstage.vtplay.vtdone .vtans{flex:1 1 0;min-height:0}
+.vtstage.vtplay.vtdone .vtfoot{margin-top:auto}
 .vtstage.vtplay .vtpool{flex:1 1 0;min-height:0;overflow-y:auto;align-content:flex-start;padding:2px 0 6px}
 .vtstage.dense .vtpool,.vtstage.dense .vtans{gap:6px}
 .vtstage.dense .vblk{font-size:15px;padding:5px 9px;border-radius:10px}
@@ -397,6 +415,36 @@ button.chip:active{filter:brightness(.92)}
 .jitem .js{font:400 14px/1.45 var(--f-ui);color:var(--muted);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-top:2px}
 .jitem .jm{font:700 12px var(--f-ui);color:var(--muted);margin-top:6px}
 .jempty{text-align:center;color:var(--muted);font:700 15px/1.6 var(--f-ui);padding:40px 10px}
+/* Journal tags + reading mode */
+.jtags{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.jtags::-webkit-scrollbar{display:none}
+.jtf{flex:none;border:2px solid var(--line);border-bottom-width:3px;background:var(--card);color:var(--fg);border-radius:99px;padding:6px 12px;font:800 13.5px var(--f-ui);cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.jtf small{font:800 11px var(--f-ui);color:var(--muted);background:var(--bg);border-radius:99px;padding:1px 6px;margin-left:2px}
+.jtf.on{background:var(--accent);border-color:var(--accent);border-bottom-color:var(--blue-d);color:#fff}
+.jtf.on small{background:#fff3;color:#fff}
+.jtag{display:inline-block;font:800 .82em var(--f-ui);color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:1px 8px;margin:0 1px;white-space:nowrap}
+.jitem .jd i{font:700 10.5px/1.25 var(--f-ui);font-style:normal;color:var(--muted);margin-top:6px;text-align:center}
+.jitem .jfoot .jtl{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:4px}
+.jitem .jfoot .jtag{font-size:11.5px}
+.jread{position:fixed;left:0;right:0;top:var(--vvtop,0px);height:var(--vvh,100%);z-index:46;background:var(--card);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.jrhead{display:flex;align-items:center;gap:6px;padding:10px var(--gutter-r) 8px var(--gutter-l);border-bottom:1px solid var(--line)}
+.jrdate{flex:1;min-width:0;text-align:center;font:800 13.5px var(--f-ui);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jricon{flex:none;width:40px;height:38px;border:0;border-radius:10px;background:none;color:var(--fg);display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
+.jricon:active{background:var(--line)}
+.jricon svg{width:22px;height:22px}
+.jrscroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:22px var(--gutter-r) 32px var(--gutter-l)}
+.jrdoc{max-width:640px;margin:0 auto;font:400 19px/1.8 var(--f-word);color:var(--fg);word-wrap:break-word;user-select:text;-webkit-user-select:text}
+.jrdoc>div,.jrdoc>p{margin:0 0 .55em}
+.jrdoc ul,.jrdoc ol{padding-left:1.4em;margin:.2em 0 .7em}
+.jrdoc li{margin:.15em 0}
+.jrempty{color:var(--muted)}
+.jrfoot{display:grid;grid-template-columns:1fr 2fr;gap:10px;padding:8px var(--gutter-r) calc(env(safe-area-inset-bottom,0px) + 10px) var(--gutter-l);border-top:1px solid var(--line);background:var(--bar)}
+.jrfoot .btn{padding:13px 8px}
+.jhead .jricon{color:var(--muted)}
+.jtagsug{display:flex;gap:6px;overflow-x:auto;padding:7px var(--gutter-r) 7px var(--gutter-l);border-top:1px solid var(--line);background:var(--bar);scrollbar-width:none}
+.jtagsug::-webkit-scrollbar{display:none}
+.jtagsug button{flex:none;border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:99px;padding:5px 11px;font:800 14px var(--f-ui);cursor:pointer;white-space:nowrap}
+.jtagsug small{font-size:11px;opacity:.7}
 /* Journal editor */
 .jed{position:fixed;left:0;right:0;top:var(--vvtop,0px);height:var(--vvh,100%);z-index:47;background:var(--card);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
 .jhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px var(--gutter-r) 8px var(--gutter-l);border-bottom:1px solid var(--line)}
@@ -1066,7 +1114,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.54.3</span> · <span class="version-date">2026/11/13</span></p>
+          <p class="note"><span class="version-tag">v2.55.0</span> · <span class="version-date">2026/11/21</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -1235,11 +1283,21 @@ html.vrd .vrbody{overflow:visible;min-height:0}
   <div class="jlbody" id="jlBody"></div>
   <div class="jlfoot"><button class="btn blue block" id="jlTest" type="button">Test</button></div>
 </div>
+<div class="jread" id="jread" hidden>
+  <div class="jrhead">
+    <button class="linkbtn" id="jrBack" type="button">‹ Back</button>
+    <span class="jrdate" id="jrDate"></span>
+    <button class="jricon" id="jrEdit" type="button" aria-label="Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
+    <button class="jricon" id="jrMore" type="button" aria-label="More"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+  </div>
+  <div class="jrscroll" id="jrScroll"><article class="jrdoc" id="jrDoc" data-noi18n></article></div>
+  <div class="jrfoot"><button class="btn ghost" id="jrLearn" type="button">Learn</button><button class="btn blue" id="jrTest" type="button">Test</button></div>
+</div>
 <div class="jed" id="jed" hidden>
   <div class="jhead">
     <button class="linkbtn" id="jedDone" type="button">Done</button>
     <label class="jdate"><span id="jedDateTxt"></span><input type="datetime-local" id="jedDateIn" aria-label="Date"></label>
-    <button class="linkbtn" id="jedDel" type="button" style="color:var(--bad)">Delete</button>
+    <button class="jricon" id="jedDel" type="button" aria-label="More"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
   </div>
   <div class="jscroll" id="jedScroll">
     <div class="jeditor" id="jedBody" contenteditable="true" spellcheck="true" autocapitalize="sentences" data-ph="Write in English…"></div>
@@ -1249,6 +1307,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
       <div class="jenh-b"><button class="btn ghost" id="jenhNo" type="button">Discard</button><button class="btn" id="jenhOk" type="button">Apply</button></div>
     </div>
   </div>
+  <div class="jtagsug" id="jtagSug" hidden></div>
   <div class="jenhbar" id="jenhBar" hidden></div>
   <div class="jtr" id="jtr" hidden>
     <input id="jtrIn" placeholder="Korean → English, press Enter" autocomplete="off" enterkeyhint="go" aria-label="Korean to translate">
@@ -3895,11 +3954,12 @@ function vtQuestion(){
   // play layout: answer area and block pool each scroll on their own; the Check bar stays put
   $('vtStage').className='lstage vtstage vtplay'+(words.length>16?' dense':'');
   $('vtStage').innerHTML=`${retry?`<div class="vtround">↻ Missed sentences · try again</div>`:''}
-    <div class="vthrow"><span class="sp"></span><button class="hintbtn" id="vtHint" type="button">💡 Hint</button></div>
+    ${ko?`<div class="vtq" data-noi18n>${esc(VT.ko[t]||t)}</div>`:''}
+    <div class="vthrow"><button class="hintbtn" id="vtReset" type="button">↺ Reset</button><span class="sp"></span><button class="hintbtn" id="vtHint" type="button">💡 Hint</button></div>
     <div class="vtans" id="vtAns"></div>
     <div class="vtpool" id="vtPool">${order.map(i=>`<button class="vblk" type="button" data-vb="${i}" data-noi18n>${esc(words[i])}</button>`).join('')}</div>
     <div class="vtfoot vtfoot2"><button class="btn ghost" id="vtSkip" type="button">Skip</button><button class="btn" id="vtCheck" type="button" disabled>Check</button></div>
-    ${mem?'':`<div class="vtpop" id="vtPop"><div class="vtpopc">
+    ${mem||ko?'':`<div class="vtpop" id="vtPop"><div class="vtpopc">
       ${retry?`<span class="vtround">↻ Missed sentence</span>`:''}
       <span class="label">${ko?'Build this in English':'Remember this sentence'}</span>
       <div class="flash${ko?' ko':''}" data-noi18n>${esc(ko?(VT.ko[t]||t):t)}</div>
@@ -3910,7 +3970,8 @@ function vtQuestion(){
   $('vtSkip').onclick=()=>vtCheck(true);
   requestAnimationFrame(vtFit);
   $('vtHint').onclick=vtHint;
-  if(mem){VT.phase='build';vtDrawAns();return}
+  $('vtReset').onclick=vtReset;
+  if(mem||ko){VT.phase='build';vtDrawAns();return}
   if($('vtPopTr')) $('vtPopTr').onclick=async()=>{
     const b=$('vtPopTr'),box=$('vtPopKo');
     if(b.getAttribute('aria-pressed')==='true'){b.setAttribute('aria-pressed','false');b.classList.remove('on');box.hidden=true;return}
@@ -3931,18 +3992,23 @@ function vtFit(){
   a.style.minHeight=Math.max(70,Math.min(st.clientHeight*.3,free))+'px';
 }
 window.addEventListener('resize',()=>{if(VT&&VT.phase==='build') vtFit()});
-// 💡 Hint: the Korean of the sentence in a full-screen popup with Close; unlimited (it isn't left on screen while building)
-async function vtHint(){
-  if(!VT||VT.phase!=='build'||$('vtHintPop')) return;
-  const t=vtList()[VT.k],tk=VT.tk;
-  $('vtStage').insertAdjacentHTML('beforeend',`<div class="vtpop" id="vtHintPop"><div class="vtpopc">
-      <span class="label">💡 Hint</span>
-      <div class="flash ko" id="vtHintKo" data-noi18n>…</div>
-    </div><button class="btn ghost block" id="vtHintX" type="button">Close</button></div>`);
-  $('vtHintX').onclick=()=>{const p=$('vtHintPop');if(p) p.remove()};
-  try{const k=await vtKoGet(t);if(VT&&VT.tk===tk&&$('vtHintKo')) $('vtHintKo').textContent=k}
-  catch(e){if(VT&&VT.tk===tk&&$('vtHintKo')) $('vtHintKo').textContent=e.message}
+// 💡 Hint (unlimited): the block of the next right word glows twice — the first answer position that is
+// wrong or still empty; a free block in the pool if there is one, else the placed block with that word
+function vtHint(){
+  if(!VT||VT.phase!=='build') return;
+  let p=0;while(p<VT.pick.length&&VT.words[VT.pick[p]]===VT.words[p]) p++;
+  if(p>=VT.words.length) return;
+  const w=VT.words[p];
+  let b=[...$('vtPool').querySelectorAll('[data-vb]')].find(x=>!VT.pick.includes(+x.dataset.vb)&&VT.words[+x.dataset.vb]===w);
+  if(!b){const q=VT.pick.findIndex((i,k)=>k>=p&&VT.words[i]===w);if(q>=0) b=$('vtAns').querySelector(`[data-va="${q}"]`)}
+  if(!b) return;
+  VT.hinted=true;
+  b.classList.remove('glow');void b.offsetWidth;b.classList.add('glow');
+  b.scrollIntoView({block:'nearest'});
+  setTimeout(()=>b.classList.remove('glow'),1500);
 }
+// ↺ Reset: every placed block goes back to the pool
+function vtReset(){if(!VT||VT.phase!=='build'||!VT.pick.length) return;vtDrEnd();VT.pick=[];vtDrawAns()}
 // Korean for a test sentence: journal KO mode, this session, the journal cache, or Google
 async function vtKoGet(t){
   if(VT&&VT.ko&&VT.ko[t]) return VT.ko[t];
@@ -3956,13 +4022,20 @@ function vtDrawAns(){
   const ni=VT.newIdx==null?-1:VT.newIdx,bottom=VT.justAdded;VT.newIdx=null;VT.justAdded=false;
   a.innerHTML=VT.pick.map((i,p)=>`<button class="vblk${p===ni?' new':''}" type="button" data-va="${p}" data-noi18n>${esc(VT.words[i])}</button>`).join('');
   if(bottom) a.scrollTop=a.scrollHeight;
-  $('vtPool').querySelectorAll('[data-vb]').forEach(b=>b.classList.toggle('used',VT.pick.includes(+b.dataset.vb)));
-  $('vtCheck').disabled=VT.pick.length!==VT.words.length;
+  const pool=$('vtPool');
+  pool.querySelectorAll('[data-vb]').forEach(b=>b.classList.toggle('used',VT.pick.includes(+b.dataset.vb)));
+  // used blocks leave an empty gap (blocks don't jump around); only when the pool no longer fits are the gaps closed
+  if(!pool.classList.contains('compact')&&pool.scrollHeight>pool.clientHeight+2) pool.classList.add('compact');
+  const full=VT.pick.length===VT.words.length;
+  $('vtCheck').disabled=!full;
+  // the last block was just added: check by itself (after Fix the blocks are already all placed, so Check is used)
+  if(full&&VT.autoCheck){VT.autoCheck=false;const tk=VT.tk;setTimeout(()=>{if(VT&&VT.tk===tk&&VT.phase==='build'&&VT.pick.length===VT.words.length) vtCheck(false)},280)}
+  VT.autoCheck=false;
 }
 $('vtStage').addEventListener('click',e=>{
   if(!VT||VT.phase!=='build'||Date.now()-vtDrDone<450) return;
   const b=e.target.closest('[data-vb]'),a=e.target.closest('[data-va]');
-  if(b&&!b.classList.contains('used')){VT.pick.push(+b.dataset.vb);VT.justAdded=true;VT.newIdx=VT.pick.length-1;vtDrawAns();return}
+  if(b&&!b.classList.contains('used')){VT.pick.push(+b.dataset.vb);VT.justAdded=true;VT.newIdx=VT.pick.length-1;VT.autoCheck=true;vtDrawAns();return}
   if(a){VT.pick.splice(+a.dataset.va,1);vtDrawAns()}
 });
 // ---- hold a block (~0.3 s) to drag it: into the answer at any position, to reorder, or back to the pool ----
@@ -4027,7 +4100,7 @@ function vtDrDrop(){
   let moved=false;
   if(t!=null){
     const w=d.fromAns?VT.pick.splice(d.idx,1)[0]:d.idx;
-    if(d.fromAns||!VT.pick.includes(w)){VT.pick.splice(t,0,w);VT.newIdx=t;moved=true}
+    if(d.fromAns||!VT.pick.includes(w)){VT.pick.splice(t,0,w);VT.newIdx=t;moved=true;if(!d.fromAns) VT.autoCheck=true}
   }else if(d.fromAns){VT.pick.splice(d.idx,1);moved=true}   // dropped outside the answer: back to the pool
   vtDrEnd();
   if(moved){haptic(30);vtDrawAns()}
@@ -4042,19 +4115,37 @@ function vtDrEnd(){
 function vtCheck(skip){
   if(!VT||VT.phase!=='build'||(!skip&&VT.pick.length!==VT.words.length)) return;
   vtDrEnd();
-  const built=skip?[]:VT.pick.map(i=>VT.words[i]),ok=!skip&&built.join(' ')===VT.words.join(' ');
-  if(!ok&&!skip){vtWrong(built);return}
-  vtReveal(ok,skip,built);
+  if(skip){vtSkip();return}
+  const built=VT.pick.map(i=>VT.words[i]),ok=built.join(' ')===VT.words.join(' ');
+  if(!ok){vtWrong(built);return}
+  vtReveal(ok,false,built);
+}
+// Skip = wrong ("(skipped)"), and the next question comes right away
+function vtSkip(){
+  const L=vtList(),t=L[VT.k],r={t,ok:false,a:'(skipped)'};
+  if(VT.round===2) VT.res2.push(r);else VT.res.push(r);
+  VT.phase='checked';
+  vtNextQ();
+}
+function vtNextQ(){
+  const L=vtList(),last=VT.k>=L.length-1;
+  if(!last){VT.k++;vtQuestion();return}
+  if(VT.round===1&&VT.res.some(x=>!x.ok)) vtRetryIntro();else vtFinish(false);
+}
+// The answer in the answer area: each word in its place; a wrong place shows the right word with yours under it
+function vtAnsReveal(built){
+  $('vtAns').innerHTML=VT.words.map((w,p)=>{const m=built[p];
+    return m===w?`<span class="vblk r" data-noi18n>${esc(w)}</span>`:`<span class="vblk w fx"><b data-noi18n>${esc(w)}</b><small data-noi18n>${m==null?'—':esc(m)}</small></span>`}).join('');
 }
 // The answer row above the blocks (🔊, ♡, sentence, translate); shown on check, hidden again by Fix
 function vtShowAnswer(t,ok){
   const old=$('vtStage').querySelector('.vtrev');if(old) old.remove();
+  const ko=VT.mode==='ko';
   $('vtAns').insertAdjacentHTML('beforebegin',`<div class="vtrev">
-    <div class="vth"><span class="lbl">${ok?'Correct!':'Answer'}</span><span class="sp"></span>
-      <button class="ctool" type="button" data-say="${esc(t)}" data-kind="ex" aria-label="Listen">${SPK_ICON}</button>${vtHeart(t)}</div>
-    <div class="vts"><span data-noi18n>${esc(t)}</span> <button class="vttr" type="button" id="vtTr" aria-pressed="false" aria-label="Show Korean translation">${TR_ICON}</button></div>
+    <div class="vth"><span class="lbl ${ok?'ok':'no'}">${ok?'Correct!':'Not quite'}</span><span class="sp"></span>
+      <button class="ctool" type="button" data-say="${esc(t)}" data-kind="ex" aria-label="Listen">${SPK_ICON}</button>${ko?'':`<button class="ctool" type="button" id="vtTr" aria-pressed="false" aria-label="Show Korean translation">${TR_ICON}</button>`}${vtHeart(t)}</div>
     <span class="vtko" id="vtKo" data-noi18n hidden></span></div>`);
-  $('vtTr').onclick=()=>vtTranslate(t);
+  if($('vtTr')) $('vtTr').onclick=()=>vtTranslate(t);
 }
 // Wrong: the answer is shown; Fix brings the blocks back as submitted (a right fix counts as right), Next gives up
 function vtWrong(built){
@@ -4063,7 +4154,7 @@ function vtWrong(built){
   $('vtStage').classList.add('vtdone');
   vtShowAnswer(vtList()[VT.k],false);
   $('vtAns').classList.add('no');
-  $('vtAns').querySelectorAll('[data-va]').forEach((b,p)=>b.classList.add(VT.words[VT.pick[p]]===VT.words[p]?'r':'w'));
+  vtAnsReveal(built);
   const f=$('vtStage').querySelector('.vtfoot');
   f.className='vtfoot vtfoot3';
   f.innerHTML=`<button class="btn orange" id="vtFix" type="button">Fix</button><button class="btn blue" id="vtNext" type="button">Next</button>`;
@@ -4074,7 +4165,7 @@ function vtFix(){
   if(!VT||VT.phase!=='wrong') return;
   VT.phase='build';
   $('vtAns').classList.remove('no');
-  const rv=$('vtStage').querySelector('.vtrev');if(rv) rv.remove();   // hide the answer again while fixing
+  const rv=$('vtStage').querySelector('.vtrev');if(rv) rv.remove();   // hide the answer again while fixing (vtDrawAns redraws your blocks)
   $('vtStage').classList.remove('vtdone');
   const f=$('vtStage').querySelector('.vtfoot');
   f.className='vtfoot vtfoot2';
@@ -4090,14 +4181,13 @@ function vtReveal(ok,skip,built){
   const r={t,ok,a:skip?'(skipped)':ok?'':built.join(' ')};
   if(VT.round===2){if(ok) VT.ok2++;VT.res2.push(r)}else{if(ok) VT.ok++;VT.res.push(r)}
   $('vtAns').classList.add(ok?'ok':'no');
-  $('vtAns').querySelectorAll('[data-va]').forEach((b,p)=>b.classList.add(VT.words[VT.pick[p]]===VT.words[p]?'r':'w'));
+  vtAnsReveal(built||[]);
   $('vtPool').remove();$('vtStage').querySelector('.vthrow').remove();if($('vtHintPop')) $('vtHintPop').remove();
-  if(skip) $('vtAns').innerHTML=`<span class="vtskipped">Skipped</span>`;
   const last=VT.k>=L.length-1,missed=VT.res.filter(x=>!x.ok).length,toRetry=last&&VT.round===1&&missed>0;
   vtShowAnswer(t,ok);
   $('vtStage').querySelector('.vtfoot').className='vtfoot';
   $('vtStage').querySelector('.vtfoot').innerHTML=`<button class="btn${ok?'':' blue'}" id="vtNext" type="button">${last&&!toRetry?'See results':'Next'}</button>`;
-  $('vtNext').onclick=()=>{if(!last){VT.k++;vtQuestion()}else if(toRetry) vtRetryIntro();else vtFinish(false)};
+  $('vtNext').onclick=vtNextQ;
   vtHead();
 }
 const vtHeart=t=>heartHTML(t).replace('data-heart=',`data-hvid="${esc(VT.vid||'')}" data-htitle="${esc(VT.title||'')}" data-heart=`);
@@ -4328,18 +4418,34 @@ function jnPush(){
   },1200);
 }
 const jnText=html=>{const d=document.createElement('div');d.innerHTML=html.replace(/<(div|p|li|br)[^>]*>/gi,'\n$&');return d.textContent.replace(/[ \t]+/g,' ').trim()};
+// ---- tags: #word anywhere in an entry (letters, digits, _ and -; starts with a letter). A line with a tag is
+// not a sentence: Learn/Test skip it, and the list title/snippet leave tags out.
+const JN_TAG=/(^|[^\w&#])#([A-Za-z][\w-]*)/g;
+const jnTagsOf=t=>{const o=[];for(const m of String(t).matchAll(JN_TAG)){const k=m[2].toLowerCase();if(!o.includes(k)) o.push(k)}return o};
+const jnHasTag=l=>{JN_TAG.lastIndex=0;const r=JN_TAG.test(l);JN_TAG.lastIndex=0;return r};
+const jnNoTags=l=>String(l).replace(JN_TAG,'$1').replace(/\s+/g,' ').trim();
+const jnEntryTags=e=>e._tagsSrc===e.html?e._tags:(e._tagsSrc=e.html,e._tags=jnTagsOf(jnText(e.html||'')));
+function jnAllTags(){const m=new Map();for(const e of jnLocal().entries) if(!e.deleted) for(const t of jnEntryTags(e)) m.set(t,(m.get(t)||0)+1);return m}
+let jnFilter=(()=>{try{return JSON.parse(lsGet('wm.jnTags'))||[]}catch(_){return []}})();
+const jnTagChip=t=>`<span class="jtag" data-noi18n>#${esc(t)}</span>`;
 function renderJournal(){
-  const list=jnLocal().entries.filter(e=>!e.deleted).sort((a,b)=>a.at<b.at?1:-1);
+  const all=jnLocal().entries.filter(e=>!e.deleted).sort((a,b)=>a.at<b.at?1:-1);
   const b=$('jnBody');
-  if(!list.length){b.innerHTML=`<div class="jempty">No entries yet.<br>Tap the pen to write your first one.</div>`;return}
-  let html=`<div class="jncount"><b>${plural(list.length,'entry','entries')}</b><span>Newest first</span></div>`,month='';
+  if(!all.length){b.innerHTML=`<div class="jempty">No entries yet.<br>Tap the pen to write your first one.</div>`;return}
+  const tags=jnAllTags();
+  jnFilter=jnFilter.filter(t=>tags.has(t));
+  const list=jnFilter.length?all.filter(e=>{const et=jnEntryTags(e);return jnFilter.every(t=>et.includes(t))}):all;
+  const tagRow=tags.size?`<div class="jtags" id="jnTags"><button type="button" class="jtf${jnFilter.length?'':' on'}" data-jtf="">ALL <small>${all.length}</small></button>${
+    [...tags].sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0])).map(([t,n])=>`<button type="button" class="jtf${jnFilter.includes(t)?' on':''}" data-jtf="${esc(t)}" data-noi18n>#${esc(t)} <small>${n}</small></button>`).join('')}</div>`:'';
+  let html=tagRow+`<div class="jncount"><b>${plural(list.length,'entry','entries')}</b><span>Newest first</span></div>`,month='';
+  if(!list.length) html+=`<div class="jempty">No entries have all these tags.</div>`;
   for(const e of list.slice(0,jnShown)){
     const d=new Date(e.at),m=d.toLocaleDateString(LOC(),{year:'numeric',month:'long'});
     if(m!==month){month=m;html+=`<div class="jnmonth">${esc(m)}</div>`}
-    const t=jnText(e.html),lines=t.split('\n').map(x=>x.trim()).filter(Boolean);
-    html+=`<div class="jitem" role="button" tabindex="0" data-jn="${e.id}"><span class="jd"><b>${d.getDate()}</b><span>${esc(d.toLocaleDateString(LOC(),{weekday:'short'}))}</span></span>
-      <span style="min-width:0"><div class="jt">${esc(lines[0]||'Untitled')}</div>${lines.length>1?`<div class="js">${esc(lines.slice(1).join(' ').slice(0,220))}</div>`:''}
-      <div class="jfoot"><span class="jm">${esc(d.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'}))}</span><span class="sp"></span>
+    const t=jnText(e.html),lines=t.split('\n').map(x=>jnNoTags(x)).filter(Boolean),et=jnEntryTags(e);
+    html+=`<div class="jitem" role="button" tabindex="0" data-jn="${e.id}"><span class="jd"><b>${d.getDate()}</b><span>${esc(d.toLocaleDateString(LOC(),{weekday:'short'}))}</span><i>${esc(d.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'}))}</i></span>
+      <span style="min-width:0"><div class="jt" data-noi18n>${esc(lines[0]||'Untitled')}</div>${lines.length>1?`<div class="js" data-noi18n>${esc(lines.slice(1).join(' ').slice(0,220))}</div>`:''}
+      <div class="jfoot"><span class="jtl">${et.map(jnTagChip).join('')}</span>
         <button class="hintbtn" type="button" data-jlearn="${e.id}">${JL_ICON}<span>Learn</span></button><button class="hintbtn" type="button" data-jtest="${e.id}">${VI.test}<span>Test</span></button></div></span></div>`;
   }
   if(list.length>jnShown) html+=`<div id="jnMore" class="jempty" style="padding:16px">…</div>`;
@@ -4348,11 +4454,15 @@ function renderJournal(){
   if(more){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();jnShown+=40;renderJournal()}},{root:$('jnScroll')});io.observe(more)}
 }
 $('jnBody').addEventListener('click',e=>{
+  const f=e.target.closest('[data-jtf]');
+  if(f){const t=f.dataset.jtf,sl=$('jnTags').scrollLeft;
+    jnFilter=!t?[]:jnFilter.includes(t)?jnFilter.filter(x=>x!==t):[...jnFilter,t];
+    lsSet('wm.jnTags',JSON.stringify(jnFilter));jnShown=40;renderJournal();if($('jnTags')) $('jnTags').scrollLeft=sl;return}
   const fe=id=>jnLocal().entries.find(x=>x.id===id);
   const l=e.target.closest('[data-jlearn]'),t=e.target.closest('[data-jtest]');
   if(l){e.stopPropagation();const en=fe(l.dataset.jlearn);if(en) jlOpen(en);return}
   if(t){e.stopPropagation();const en=fe(t.dataset.jtest);if(en) jtStart(en);return}
-  const it=e.target.closest('[data-jn]');if(it){const en=fe(it.dataset.jn);if(en) openJournal(en)}
+  const it=e.target.closest('[data-jn]');if(it){const en=fe(it.dataset.jn);if(en) jrOpen(en)}
 });
 $('jnBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.jitem')) e.target.click()});
 
@@ -4362,6 +4472,7 @@ const JL_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 function jnSentences(e){
   const out=[];
   for(const line of jnText(e.html||'').split('\n')){
+    if(jnHasTag(line)) continue;   // a tag line (#tag1 #tag2) is not a test sentence
     const l=line.replace(/^\s*(?:[-*•]|\d+[.)])\s+/,'');
     for(const part of l.split(/(?<=[.!?]["'”’)]?)\s+(?=["'“‘(]?[A-Z0-9])/)){const t=snNorm(part);if(/[A-Za-z]/.test(t)) out.push(t)}
   }
@@ -4428,9 +4539,8 @@ function jtModes(){
   $('vtStage').innerHTML=`<div class="jtmode">
     <h2>Choose a test</h2>
     <p class="note" style="margin:0">${VT.all.length===1?'1 sentence':VT.all.length+' sentences'} from this entry</p>
-    <button class="jtm" type="button" data-jtm="en"><b>🔤 English → English</b><span>See the English sentence. When you're ready, build it from blocks.</span></button>
-    <button class="jtm" type="button" data-jtm="ko"><b>🇰🇷 Korean → English</b><span>See the Korean translation. When you're ready, build the English from blocks.</span></button>
-    <button class="jtm" type="button" data-jtm="mem"><b>🧠 Memory</b><span>No hints. Build each sentence from the blocks, in the order you wrote them.</span></button>
+    <button class="jtm" type="button" data-jtm="ko"><b>🇰🇷 Korean → English</b><span>The Korean stays on top. Build the English from blocks.</span></button>
+    <button class="jtm" type="button" data-jtm="mem"><b>🧠 Memory</b><span>No prompt. Build each sentence from the blocks, in the order you wrote them.</span></button>
   </div>`;
 }
 $('vtStage').addEventListener('click',async e=>{
@@ -4446,6 +4556,54 @@ $('vtStage').addEventListener('click',async e=>{
   Object.assign(VT,{mode,qs:mode==='mem'?VT.all.slice():shuffle(VT.all.slice()),k:0,ok:0,res:[],round:1,rq:[],res2:[],ok2:0,el:0,t0:Date.now(),at:new Date().toISOString()});
   vtQuestion();
 });
+// ---- Journal reading mode: tap an entry in the list → read it (✎ edits, ⋯ → Delete, Test at the bottom) ----
+let JR=null;   // the entry being read
+function jrHTML(html){
+  // the entry as it was written, tags shown as chips
+  const t=document.createElement('template');t.innerHTML=jnSanitize(html||'');
+  const w=document.createTreeWalker(t.content,NodeFilter.SHOW_TEXT),nodes=[];let n;
+  while((n=w.nextNode())) if(jnHasTag(n.data)) nodes.push(n);
+  for(const x of nodes){const sp=document.createElement('span');
+    sp.innerHTML=esc(x.data).replace(JN_TAG,(m,a,k)=>`${a}<span class="jtag">#${k}</span>`);x.replaceWith(...sp.childNodes)}
+  return t.innerHTML;
+}
+function jrOpen(e){
+  try{crStop();stopReading()}catch(_){}
+  JR=e;jrRender();
+  $('jread').hidden=false;$('jrScroll').scrollTop=0;
+  try{window.history.pushState({jread:1},'')}catch(_){}
+}
+function jrRender(){
+  const e=JR;if(!e) return;
+  $('jrDate').textContent=jnDateLabel(e.at);
+  const txt=jnText(e.html||'');
+  $('jrDoc').innerHTML=txt?jrHTML(e.html):`<p class="jrempty">Empty entry</p>`;
+  $('jrTest').disabled=!jnSentences(e).some(t=>vtWords(t).length>=2);
+}
+function jrClose(fromBack){
+  if($('jread').hidden) return;
+  $('jread').hidden=true;JR=null;
+  if(!fromBack&&window.history.state&&window.history.state.jread){popIgnore++;window.history.back()}
+  if(curTab==='write') renderJournal();
+}
+$('jrBack').onclick=()=>jrClose();
+$('jrEdit').onclick=()=>{if(JR) openJournal(JR)};
+$('jrMore').onclick=()=>{if(JR) jnMenu(JR)};
+$('jrTest').onclick=()=>{if(JR) jtStart(JR)};
+$('jrLearn').onclick=()=>{if(JR) jlOpen(JR)};
+// ⋯ : Delete (asks first)
+function jnMenu(e){
+  openSheet('Entry',`<div class="stack" style="gap:10px"><button class="btn danger block" id="jmDel" type="button">Delete entry</button></div>`);
+  $('jmDel').onclick=()=>jnAskDelete(e);
+}
+function jnAskDelete(e){
+  openSheet('Delete this entry?',`<div class="card qconfirm"><p>${esc(jnDateLabel(e.at))}</p><button class="btn ghost block" id="jdNo" type="button">Cancel</button><button class="btn danger block" id="jdYes" type="button">Delete</button></div>`);
+  $('jdNo').onclick=closeSheet;
+  $('jdYes').onclick=()=>{closeSheet();
+    if(!e.fresh){Object.assign(e,{deleted:true,html:'',updated:Date.now()});jnPush()}
+    if(jnEdit===e){clearTimeout(jnSaveT);jnEdit=null;$('jed').hidden=true;$('jtagSug').hidden=true}
+    if(JR===e) jrClose();else renderJournal()};
+}
 $('jnNew').onclick=()=>{const now=new Date();openJournal({id:now.getTime().toString(36)+Math.random().toString(36).slice(2,6),at:now.toISOString(),html:'',updated:Date.now(),fresh:true})};
 
 // Only these tags survive (bold, italic, lists, lines); everything else is unwrapped
@@ -4487,16 +4645,12 @@ function jnCommit(){
 }
 function closeJournal(){
   clearTimeout(jnSaveT);jnCommit();
-  $('jed').hidden=true;$('jedBody').blur();jnEdit=null;
+  $('jed').hidden=true;$('jedBody').blur();jnEdit=null;$('jtagSug').hidden=true;
+  if(JR) jrRender();
   if(curTab==='write') renderJournal();
 }
 $('jedDone').onclick=closeJournal;
-$('jedDel').onclick=()=>{
-  const e=jnEdit;if(!e) return;
-  openSheet('Delete this entry?',`<div class="card qconfirm"><p>${esc(jnDateLabel(e.at))}</p><button class="btn ghost block" id="jdNo" type="button">Cancel</button><button class="btn danger block" id="jdYes" type="button">Delete</button></div>`);
-  $('jdNo').onclick=closeSheet;
-  $('jdYes').onclick=()=>{closeSheet();if(!e.fresh){Object.assign(e,{deleted:true,html:'',updated:Date.now()});jnPush()}jnEdit=null;$('jed').hidden=true;renderJournal()};
-};
+$('jedDel').onclick=()=>{const e=jnEdit;if(!e) return;$('jedBody').blur();jnMenu(e)};
 $('jedDateIn').addEventListener('change',ev=>{const v=ev.target.value;if(!v||!jnEdit) return;jnEdit.at=new Date(v).toISOString();jnEdit.dateChanged=true;$('jedDateTxt').textContent=jnDateLabel(jnEdit.at);jnCommit()});
 // English, numbers and symbols only: Korean is blocked (typed, composed or pasted)
 const jnNoKo=()=>toast('English only — Korean can’t be typed here');
@@ -4507,6 +4661,36 @@ $('jedBody').addEventListener('paste',ev=>{
   if(HANGUL.test(t)){t=t.replace(/[ㄱ-ㆎ가-힣]/g,'');jnNoKo()}
   document.execCommand('insertText',false,t);
 });
+// Typing "#" (and maybe a few letters) shows the existing tags above the toolbar; tap one to finish it.
+// A new tag is just typed out.
+function jtagCtx(){
+  const sel=document.getSelection();if(!sel.rangeCount||!sel.isCollapsed) return null;
+  const n=sel.anchorNode;if(!n||n.nodeType!==3||!$('jedBody').contains(n)) return null;
+  const before=n.data.slice(0,sel.anchorOffset),m=before.match(/(^|[^\w&#])#([A-Za-z][\w-]*)?$/);
+  return m?{node:n,end:sel.anchorOffset,start:sel.anchorOffset-(m[2]||'').length-1,q:(m[2]||'').toLowerCase()}:null;
+}
+function jtagSuggest(){
+  const box=$('jtagSug'),c=jtagCtx();
+  if(!c){box.hidden=true;return}
+  const mine=new Set(jnTagsOf(jnText($('jedBody').innerHTML)).filter(t=>t!==c.q));
+  const opts=[...jnAllTags()].filter(([t])=>t.startsWith(c.q)&&t!==c.q&&!mine.has(t)).sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0])).slice(0,12);
+  if(!opts.length){box.hidden=true;return}
+  box.innerHTML=opts.map(([t,n])=>`<button type="button" data-jts="${esc(t)}" data-noi18n>#${esc(t)} <small>${n}</small></button>`).join('');
+  box.hidden=false;box.scrollLeft=0;
+}
+$('jtagSug').addEventListener('pointerdown',ev=>ev.preventDefault());
+$('jtagSug').addEventListener('mousedown',ev=>ev.preventDefault());
+$('jtagSug').addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-jts]');if(!b) return;
+  const c=jtagCtx();if(!c){$('jtagSug').hidden=true;return}
+  const r=document.createRange();r.setStart(c.node,c.start);r.setEnd(c.node,c.end);
+  const sel=document.getSelection();sel.removeAllRanges();sel.addRange(r);
+  document.execCommand('insertText',false,'#'+b.dataset.jts+' ');
+  $('jtagSug').hidden=true;
+  clearTimeout(jnSaveT);jnSaveT=setTimeout(jnCommit,1000);
+});
+['input','keyup','click'].forEach(t=>$('jedBody').addEventListener(t,jtagSuggest));
+$('jedBody').addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==$('jedBody')) $('jtagSug').hidden=true},150));
 // formatting buttons keep the selection (no focus change)
 $('jedTool').addEventListener('mousedown',ev=>{if(ev.target.closest('button')) ev.preventDefault()});
 $('jedTool').addEventListener('pointerdown',ev=>{if(ev.target.closest('[data-fmt]')) ev.preventDefault()});
@@ -6290,6 +6474,10 @@ window.addEventListener('popstate',e=>{
     return;
   }
   if(!$('jlearn').hidden){jlClose(true);return}
+  if(!$('jread').hidden){
+    if(!$('sheet').hidden){closeSheet();try{window.history.pushState({jread:1},'')}catch(_){}return}
+    if(!$('jed').hidden){closeJournal();try{window.history.pushState({jread:1},'')}catch(_){}return}
+    jrClose(true);return}
   if(!$('pop').hidden){closePop();urlRestore();return}   // sheets and the word popup have no history entry of their own
   if(!$('sheet').hidden){closeSheet();urlRestore();return}
   if(!$('vread').hidden){vrClose(true);return}
@@ -6762,9 +6950,9 @@ const I18N_KO={
 'Journal test history':'일기 테스트 기록','No journal tests yet. Tap Test on an entry.':'아직 일기 테스트가 없어요. 일기에서 테스트를 눌러 보세요.','EN → EN':'영 → 영','KO → EN':'한 → 영','Memory':'메모리','Build this in English':'이 문장을 영어로 만들어 보세요','↻ Missed sentences · try again':'↻ 틀린 문제 다시 풀기','↻ Missed sentence':'↻ 틀린 문제',
 'Missed sentences':'틀린 문제 다시 풀기','Your score stays as it was. This round is practice.':'점수는 그대로예요. 이번 판은 연습이에요.','Start the retry':'다시 풀기 시작','Skip':'건너뛰기',
 '↻ Missed sentences · retry':'↻ 틀린 문제 다시 풀기','Your test is already saved in Test history.':'테스트는 이미 테스트 기록에 저장됐어요.',
-'Choose a test':'테스트 방식 고르기','🔤 English → English':'🔤 영 → 영','🇰🇷 Korean → English':'🇰🇷 한 → 영','🧠 Memory':'🧠 메모리',
+'Choose a test':'테스트 방식 고르기','No entries have all these tags.':'이 태그를 모두 가진 일기가 없어요.','Entry':'일기','Delete entry':'일기 삭제','Empty entry':'빈 일기','🔤 English → English':'🔤 영 → 영','🇰🇷 Korean → English':'🇰🇷 한 → 영','🧠 Memory':'🧠 메모리',
 "See the English sentence. When you're ready, build it from blocks.":'영어 문장을 보고, 준비되면 블록으로 맞춰요.',"See the Korean translation. When you're ready, build the English from blocks.":'한글 번역을 보고, 준비되면 영어 문장을 블록으로 맞춰요.',
-'No hints. Build each sentence from the blocks, in the order you wrote them.':'힌트 없이 쓴 순서대로 블록으로 문장을 맞춰요.','Write a few English sentences first.':'먼저 영어 문장을 몇 개 써 주세요.','Remember this sentence':'이 문장을 기억하세요',"I'm ready":'도전!','Answer':'정답','Test again':'다시 테스트','Add the transcript first.':'먼저 자막을 추가하세요.','This video has no sentences long enough for a test.':'이 영상에는 테스트할 만큼 긴 문장이 없어요.',
+'No prompt. Build each sentence from the blocks, in the order you wrote them.':'문제 없이, 쓴 순서대로 블록으로 문장을 맞춰요.','The Korean stays on top. Build the English from blocks.':'위에 한국어가 계속 보여요. 블록으로 영어 문장을 만들어요.','↺ Reset':'↺ 초기화','Not quite':'아쉬워요','Write a few English sentences first.':'먼저 영어 문장을 몇 개 써 주세요.','Remember this sentence':'이 문장을 기억하세요',"I'm ready":'도전!','Answer':'정답','Test again':'다시 테스트','Add the transcript first.':'먼저 자막을 추가하세요.','This video has no sentences long enough for a test.':'이 영상에는 테스트할 만큼 긴 문장이 없어요.',
 'All sentences were asked before; starting a new round.':'모든 문장을 이미 풀었어요. 새로 한 바퀴 시작해요.',
 };
 const POS_KO={adjective:'형용사',noun:'명사',verb:'동사',adverb:'부사',preposition:'전치사',conjunction:'접속사',pronoun:'대명사',interjection:'감탄사',phrase:'구'};
