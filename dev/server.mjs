@@ -16,6 +16,10 @@ const KV = {
   delete: async k => { store.delete(k); },
 };
 store.set('wm:sess:11111111-2222-3333-4444-555555555555', JSON.stringify({ sub: 'u1', email: 's@example.com', name: 'Sammy', picture: '' }));
+// a second user (friend@example.com) for testing journal sharing: wm.session = 22222222-3333-4444-5555-666666666666
+store.set('wm:sess:22222222-3333-4444-5555-666666666666', JSON.stringify({ sub: 'u2', email: 'friend@example.com', name: 'Friend', picture: '' }));
+store.set('wm:email:s@example.com', JSON.stringify({ sub: 'u1', email: 's@example.com', name: 'Sammy', picture: '' }));
+store.set('wm:email:friend@example.com', JSON.stringify({ sub: 'u2', email: 'friend@example.com', name: 'Friend', picture: '' }));
 const MW = {
   galore: [{ meta: { id: 'galore', stems: ['galore'] }, hwi: { prs: [{ ipa: 'gəˈloɚ' }] }, fl: 'adjective', def: [{ sseq: [[['sense', { dt: [['text', '{bc}in large numbers or amounts'], ['vis', [{ t: 'The store promises bargains {it}galore{/it} during its weekend sale.' }]]] }]]] }] }],
   dubious: [{ meta: { id: 'dubious', stems: ['dubious'] }, hwi: { prs: [{ ipa: 'ˈduːbijəs' }] }, fl: 'adjective', def: [{ sseq: [[['sense', { dt: [['text', '{bc}unsure or uncertain'], ['vis', [{ t: 'I was {it}dubious{/it} about our chances for success.' }]]] }]]] }] }],

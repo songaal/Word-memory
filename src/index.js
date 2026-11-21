@@ -21,6 +21,9 @@ import { FREQ_WORDS } from './freq.js';
 //   wm:totp:<sub>      → authenticator-app secret {secret, lastStep, created}; wm:totpPending:<sub> during setup;
 //   wm:totpTry:<email> → wrong sign-in tries (10 minutes)
 //   wm:journal:<sub>   → journal entries (merged per entry on save)
+//   wm:inbox:<sub>     → journal entries other users shared with this user {items:[{id, at, from:{name,email}, entries:[{at,html}], status:new|accepted|declined, doneAt?}]}
+//                        (newest first, max 100). POST /api/share {email, entries} adds one; GET /api/inbox lists them (no html);
+//                        POST /api/inbox/accept {id} → {entries} once (then "used", 409); POST /api/inbox/decline {id}
 //   wm:note:<word>     → shared notes on a word (anyone signed in can edit) {text, at, by, history:[{at, by, text}]}
 //   wm:extra:<sub>     → saved sentences + video test results {sentences:[…], vtests:[…], updatedAt} (merged per item)
 //   wm:dict3:<word>    → cached dictionary entry (90 days; "not found" for 1 day)
@@ -59,6 +62,10 @@ export default {
       if (pathname === '/api/lookup' && method === 'GET') return await lookup(url, env);
       if (pathname === '/api/journal' && method === 'GET') return await getJournal(request, env);
       if (pathname === '/api/journal' && method === 'PUT') return await putJournal(request, env);
+      if (pathname === '/api/share' && method === 'POST') return await shareJournal(request, env);
+      if (pathname === '/api/inbox' && method === 'GET') return await getInbox(request, env);
+      if (pathname === '/api/inbox/accept' && method === 'POST') return await inboxAct(request, env, 'accepted');
+      if (pathname === '/api/inbox/decline' && method === 'POST') return await inboxAct(request, env, 'declined');
       if (pathname.startsWith('/api/video/')) return await video(request, env, url);
       if (pathname === '/api/note' && method === 'GET') return await getNote(url, env);
       if (pathname === '/api/note' && method === 'PUT') return await putNote(request, env, url);
@@ -306,6 +313,58 @@ async function putJournal(request, env) {
   return json(record);
 }
 
+
+// ── Sharing journal entries with another user (by the email they signed in with) ──
+const normMail = e => String(e || '').trim().toLowerCase();
+const plainTitle = html => String(html || '').replace(/<(div|p|li|br)[^>]*>/gi, '\n').replace(/<[^>]*>/g, '')
+  .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+  .split('\n').map(l => l.replace(/(^|[^\w&#])#[A-Za-z][\w-]*/g, '$1').replace(/\s+/g, ' ').trim()).filter(Boolean)[0] || '';
+async function shareJournal(request, env) {
+  const user = await currentUser(request, env);
+  if (!user) return json({ error: 'Not signed in' }, 401);
+  const text = await request.text();
+  if (text.length > 2 * 1024 * 1024) return json({ error: 'toolarge' }, 413);
+  let body; try { body = JSON.parse(text); } catch { return json({ error: 'Invalid JSON' }, 400); }
+  const email = normMail(body && body.email);
+  if (!email || email.length > 120 || !email.includes('@')) return json({ error: 'invalid' }, 400);
+  if (email === normMail(user.email)) return json({ error: 'self' }, 400);
+  const to = await env.WORDS.get(`wm:email:${email}`, 'json').catch(() => null);
+  if (!to || !to.sub) return json({ error: 'nouser' }, 404);
+  if (to.sub === user.sub) return json({ error: 'self' }, 400);
+  const entries = (Array.isArray(body.entries) ? body.entries : []).slice(0, 100)
+    .map(e => ({ at: String((e && e.at) || '').slice(0, 40), html: String((e && e.html) || '').slice(0, 200000) })).filter(e => e.html);
+  if (!entries.length) return json({ error: 'empty' }, 400);
+  const key = `wm:inbox:${to.sub}`;
+  const cur = await env.WORDS.get(key, 'json').catch(() => null) || { items: [] };
+  const item = { id: crypto.randomUUID(), at: new Date().toISOString(), from: { name: String(user.name || user.email || '').slice(0, 80), email: user.email || '' }, entries, status: 'new' };
+  cur.items = [item, ...(cur.items || [])].slice(0, 100);
+  await env.WORDS.put(key, JSON.stringify(cur));
+  return json({ ok: true, to: { name: to.name || email } });
+}
+async function getInbox(request, env) {
+  const user = await currentUser(request, env);
+  if (!user) return json({ error: 'Not signed in' }, 401);
+  const cur = await env.WORDS.get(`wm:inbox:${user.sub}`, 'json').catch(() => null) || { items: [] };
+  return json({ items: (cur.items || []).map(i => ({ id: i.id, at: i.at, from: i.from, status: i.status, doneAt: i.doneAt || null,
+    n: i.list ? i.n : (i.entries || []).length, list: i.list || inboxList(i.entries) })) });
+}
+const inboxList = es => (es || []).slice(0, 30).map(e => ({ at: e.at, t: plainTitle(e.html).slice(0, 120) }));
+// Accept (returns the entries) or decline — each share can be used once
+async function inboxAct(request, env, status) {
+  const user = await currentUser(request, env);
+  if (!user) return json({ error: 'Not signed in' }, 401);
+  let body; try { body = await request.json(); } catch { return json({ error: 'Invalid JSON' }, 400); }
+  const key = `wm:inbox:${user.sub}`;
+  const cur = await env.WORDS.get(key, 'json').catch(() => null) || { items: [] };
+  const it = (cur.items || []).find(i => i.id === (body && body.id));
+  if (!it) return json({ error: 'notfound' }, 404);
+  if (it.status !== 'new') return json({ error: 'used', status: it.status }, 409);
+  const entries = it.entries;
+  it.n = entries.length; it.list = inboxList(entries);
+  it.status = status; it.doneAt = new Date().toISOString(); it.entries = [];   // the entries now live in the user's journal
+  await env.WORDS.put(key, JSON.stringify(cur));
+  return json(status === 'accepted' ? { ok: true, entries } : { ok: true });
+}
 
 // ── Word notes (shared by everyone) ─────────────
 // GET /api/note?word= (no sign-in) → {text, at, by, history}; PUT {text} (signed in) saves and adds a history line.

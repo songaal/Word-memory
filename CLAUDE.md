@@ -5,7 +5,7 @@
 The app version is shown in the About card on the Me tab in `public/index.html`:
 
 ```html
-<span class="version-tag">v2.55.0</span> · <span class="version-date">2026/11/21</span>
+<span class="version-tag">v2.56.0</span> · <span class="version-date">2026/11/21</span>
 ```
 
 1. **Always bump the version** — no commit should leave the version unchanged.
@@ -13,7 +13,7 @@ The app version is shown in the About card on the Me tab in `public/index.html`:
 3. **Minor (second digit)**: new user-facing feature (reset patch to 0). e.g. v1.0.x → v1.1.0
 4. **Date**: update to today's date in `YYYY/MM/DD` format every time.
 
-**Current version: v2.55.0 — 2026/11/21**
+**Current version: v2.56.0 — 2026/11/21**
 
 ## How to start a new session (read this first)
 
@@ -56,7 +56,7 @@ word-memory/
 
 ### src/index.js — the Worker
 
-`export default { fetch }` routes `/api/*`; app screen paths (`APP_PATH`: `/story`, `/words/test`, `/me/voice` …) get `index.html`; anything else → `env.ASSETS`. Groups: auth (`login`, `newSession`, `linkEmail`, `logout`, `me`, `currentUser` reads `Authorization: Bearer <session>`), TOTP (`totp*`), words (`getWords`/`putWords` with the 409 conflict check), journal (`getJournal`/`putJournal`, per-entry merge), video (`video()` handles `/api/video/*`), settings (`getSettings`/`putSettings`, whitelist `SETTING_FIELDS`), dictionary (`lookup` → `fromMerriamWebster` + `fromThesaurus`, `freqRank`). Helpers: `json()`, `MAX_BODY`.
+`export default { fetch }` routes `/api/*`; app screen paths (`APP_PATH`: `/story`, `/words/test`, `/me/voice` …) get `index.html`; anything else → `env.ASSETS`. Groups: journal sharing (`shareJournal`, `getInbox`, `inboxAct`; `wm:inbox:<sub>`), auth (`login`, `newSession`, `linkEmail`, `logout`, `me`, `currentUser` reads `Authorization: Bearer <session>`), TOTP (`totp*`), words (`getWords`/`putWords` with the 409 conflict check), journal (`getJournal`/`putJournal`, per-entry merge), video (`video()` handles `/api/video/*`), settings (`getSettings`/`putSettings`, whitelist `SETTING_FIELDS`), dictionary (`lookup` → `fromMerriamWebster` + `fromThesaurus`, `freqRank`). Helpers: `json()`, `MAX_BODY`.
 
 ### Data (per user, KV `wm:words:<sub>`; plus `wm:extra:<sub>` and shared `wm:note:<word>`)
 
@@ -154,3 +154,5 @@ word-memory/
 - Words already tested today are practice and don't change the schedule.
 
   - **Journal reading mode, tags, block test v2** (v2.55.0): tapping a journal card opens **reading mode** `#jread` (`jrOpen`, history state `jread:1`; back closes it, or closes the editor/sheet on top first): ‹ Back · date · ✎ (`#jrEdit` → `openJournal`, Done returns to reading mode via `jrRender`) · ⋯ (`#jrMore` → `jnMenu` → Delete entry, asks first; the editor's header ⋯ `#jedDel` uses the same menu); the entry in large Literata (`.jrdoc`, tags as `.jtag` chips via `jrHTML`); bottom Learn / **Test**. **Tags**: `#word` anywhere (`JN_TAG`: starts with a letter, then letters/digits/_/-; stored lower-case), several per entry, usually on the first/last line. A line containing a tag is skipped by `jnSentences` (so Learn/Test ignore it) and left out of the list title/snippet (`jnNoTags`). List: time under the day/weekday, tags in the card foot; a horizontally scrolling filter row `#jnTags` on top: **ALL** + each tag with its entry count (most used first); several tags = AND; saved per device `wm.jnTags`. Editor: typing `#` (+ letters) shows existing tags not yet in the entry above the toolbar (`#jtagSug`, `jtagSuggest`); tapping one replaces the partial tag (`insertText`); new tags are typed. **Block test changes** (video + journal): journal modes are only **Korean → English** (the Korean stays on top in `.vtq`, no "I'm ready" popup) and **Memory** (EN→EN still exists for video tests; old `en` journal history/paused tests still work); **Skip** records "(skipped)" and goes straight to the next question (`vtSkip`/`vtNextQ`); **💡 Hint** (unlimited) makes the block of the next right word glow twice (`vtHint`, `.vblk.glow`); **↺ Reset** (`vtReset`) sends all placed blocks back; used pool blocks leave a gap (`visibility:hidden`) until the pool overflows, then `.vtpool.compact` closes the gaps for that question; the answer area is tinted (`--accent-soft`) and placed blocks are blue; when the last block is added (tap or drag from the pool, `VT.autoCheck`) it checks by itself (after Fix, Check is used); the result shows the answer **in the answer area** (`vtAnsReveal`: right words green, a wrong place shows the right word with yours struck through under it); the answer row `.vtrev` has no sentence text any more — just Correct!/Not quite, 🔊, translate (not in KO mode) and ♡.
+  - **Journal select mode, sharing, notifications** (v2.56.0): the journal count row has **Select** → select mode (`jnSel` Set, null = off; the tag filter row stays): cards get a check circle (`.jitem.sel`/`.on`, Learn/Test hidden), the row shows "n selected · Select all/none · Done", and a floating action bar `#jnActs` (FAB hidden, `#pane-jn.selmode`) has **# Tags** (`jnBulkTags`: add tags typed or picked — `jnHtmlAddTags` appends to a tag-only last line or adds one — or remove a tag from all, `jnHtmlRemoveTags`), **Share** (`jnBulkShare`: email → `POST /api/share` with tags stripped; errors nouser/self/toolarge; last email in `wm.shareTo`; signed-in only) and **Delete** (asks, tombstones). **Inbox** (worker: `wm:inbox:<sub>` `{items:[{id, at, from:{name,email}, entries, status:new|accepted|declined, doneAt, n, list}]}` newest first, max 100; `GET /api/inbox` returns items without html (`list` = first-line titles); `POST /api/inbox/accept|decline {id}` works once — after that 409 `used`; accepted entries are cleared from the inbox). Client: `inboxPoll()` every 30 s while visible (and on return to the app), `INBOX`; a new pending share (not yet announced, `wm.inboxTold`) slides a banner `#notif` down from the top (7 s, tap → inbox); 🔔 `.bellbtn` in the Home and Writing bars with a red count of pending shares (`bellPaint`); tap → **Notifications** sheet (`inboxOpen`: rows with New/Added/Declined) → `inboxItem`: sender, entry titles, optional tags input, **Accept** (entries added with new ids and their dates; all their tags removed, `#shared` + your tags added) / **Decline**; used shares say "Already used". `dev/server.mjs` has a second test user (friend@example.com, session `22222222-3333-4444-5555-666666666666`).
+  - Block test: a right answer moves on to the next question by itself after ~0.75 s (Next still works to go faster).
