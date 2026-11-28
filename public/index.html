@@ -758,6 +758,7 @@ body.vfull .voverlay{touch-action:none}
 .vrow .t{flex:1;min-width:0;font:800 14.5px/1.35 var(--f-ui);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .vrow .d{font:700 12px var(--f-ui);color:var(--muted);flex:none}
 .vrow .x{border:0;background:none;color:var(--muted);font-size:16px;padding:6px;cursor:pointer;flex:none}
+.vrow .vrd-read{flex:none;padding:6px 10px;font-size:13px}
 .vpaste textarea{width:100%;min-height:140px;font:13px/1.5 var(--f-mono)}
 #s-video.playing > .bar{display:none}
 /* video player scrolls the page itself (v2.52.0, body.vdoc): the browser's address bar can slide away;
@@ -1153,7 +1154,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.57.1</span> · <span class="version-date">2026/11/25</span></p>
+          <p class="note"><span class="version-tag">v2.58.0</span> · <span class="version-date">2026/11/28</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -1302,7 +1303,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
 </div>
 <div class="vread" id="vread" hidden>
   <div class="vrtop" id="vrTop"><div class="vrhead"><button class="linkbtn" id="vrBack" type="button">‹ Back</button><span class="vrt" id="vrTitle" data-noi18n></span>
-    <button class="vrb" id="vrTr" type="button" aria-pressed="false" aria-label="Translate"></button><button class="vrb" id="vrSetBtn" type="button" aria-pressed="false" aria-label="Reading settings">Aa</button></div>
+    <button class="vrb" id="vrLink" type="button" aria-label="Copy link"></button><button class="vrb" id="vrTr" type="button" aria-pressed="false" aria-label="Translate"></button><button class="vrb" id="vrSetBtn" type="button" aria-pressed="false" aria-label="Reading settings">Aa</button></div>
   <div class="vrset" id="vrSet" hidden>
     <div class="row2"><span class="lb">Layout</span><div class="vrseg" id="vrMode"><button type="button" data-vrmode="line">Line by line</button><button type="button" data-vrmode="para">Paragraphs</button></div></div>
     <div class="row2"><span class="lb">Text size</span><button type="button" class="vrsz" id="vrSzM" aria-label="Smaller">A−</button><input type="range" id="vrSz" min="14" max="32" step="1" aria-label="Text size"><button type="button" class="vrsz" id="vrSzP" aria-label="Larger">A+</button><span id="vrSzVal" data-noi18n></span></div>
@@ -2249,6 +2250,7 @@ function parseRoute(){
   if(r.tab==='story') r.story=sub==='test'?'test':'list';
   if(r.tab==='write'&&(old?sub:true)) r.write=old?URL_WRITE_OLD[sub]||'':urlInv(URL_WRITE)[sub]||'tr';
   if(r.tab==='me') r.page=sub;
+  if(r.tab==='video') r.read=sub==='read';
   return r;
 }
 const ROUTE=parseRoute();
@@ -2257,7 +2259,7 @@ function urlNow(){
   const path=[URL_TAB[curTab]],q=new URLSearchParams();
   if(curTab==='story'){if(storyPane==='test') path.push('test');else if(storyView) q.set('id',storyView)}
   else if(curTab==='dict') path.push(URL_DICT[dictPane]||'');
-  else if(curTab==='video'&&V.vid){q.set('v',V.vid);if(V.sents.length&&V.cur>=0) q.set('s',V.cur+1)}
+  else if(curTab==='video'&&V.vid){const rd=!$('vread').hidden;if(rd) path.push('read');q.set('v',V.vid);if(!rd&&V.sents.length&&V.cur>=0) q.set('s',V.cur+1)}
   else if(curTab==='write') path.push(URL_WRITE[writePane]||'');
   else if(curTab==='me'&&mePage&&mePage!=='main') path.push(encodeURIComponent(mePage));
   const p='/'+path.filter(Boolean).join('/'),t=q.toString();return p+(t?'?'+t:'');
@@ -2302,7 +2304,8 @@ function routeApply(r){
     if(r.tab==='write'&&r.write){writePane=r.write;lsSet('wm.writePane',writePane)}
     if(r.tab==='me') mePage=SETTINGS_MENU.some(m=>m.id===r.page)?r.page:'main';
     show(r.tab);
-    if(r.tab==='video'&&r.v&&r.v!==V.vid&&/^[A-Za-z0-9_-]{6,20}$/.test(r.v)){V.startS=r.s;openVideo(r.v)}
+    if(r.tab==='video'&&r.v&&r.v!==V.vid&&/^[A-Za-z0-9_-]{6,20}$/.test(r.v)){V.startS=r.s;if(r.read) V.after=()=>vrOpen();openVideo(r.v)}
+    else if(r.tab==='video'&&r.read&&r.v===V.vid&&V.sents.length&&$('vread').hidden) vrOpen();
   }finally{urlApplying=false}
   const u=urlNow();
   if(u!==location.pathname+location.search) try{window.history.replaceState({...(window.history.state||{}),...urlMarks(),u},'',u)}catch(e){}
@@ -2321,7 +2324,7 @@ function routeAfter(){
   const r=ROUTE;
   if(curTab==='story'&&storyPane==='list'&&r.id) routeStory();
   if(curTab==='me'&&r.page&&SETTINGS_MENU.some(m=>m.id===r.page)) openMePage(r.page,true);
-  if(curTab==='video'&&/^[A-Za-z0-9_-]{6,20}$/.test(r.v)){V.startS=r.s;openVideo(r.v)}
+  if(curTab==='video'&&/^[A-Za-z0-9_-]{6,20}$/.test(r.v)){V.startS=r.s;if(r.read) V.after=()=>vrOpen();openVideo(r.v)}
 }
 function routeStory(){
   if(!storyById(ROUTE.id)){routeStoryRetry=true;return}   // not in the cached copy yet: try once more when the account data arrives
@@ -2970,15 +2973,58 @@ async function vGet(kind,vid){
   return null;
 }
 function vPut(kind,vid,body){
+  if(kind==='transcript'&&body&&Array.isArray(body.sentences)&&body.sentences.length) trHas.add(vid);
   if(acct!=='cloud'){lsSet(`wm.v.${kind}.${vid}`,JSON.stringify(body));return Promise.resolve()}
   return api(`/api/video/${kind}?v=${vid}`,{method:'PUT',body:JSON.stringify(body)}).catch(()=>{});
 }
 function vDel(vid){
+  trHas.delete(vid);
   if(acct!=='cloud'){try{localStorage.removeItem(`wm.v.transcript.${vid}`);localStorage.removeItem(`wm.v.translations.${vid}`)}catch(e){}return}
   api(`/api/video/transcript?v=${vid}`,{method:'DELETE'}).catch(()=>{});
 }
 let vSaveT=0;
 function vSaveSents(){clearTimeout(vSaveT);const vid=V.vid,ss=V.sents;vSaveT=setTimeout(()=>vPut('transcript',vid,{sentences:ss,source:V.src}),600)}
+// ---- reading mode without the player: from a row of the list (Reading button), or a shared link with no sign-in ----
+let trHas=new Set(), trHasAt=0;   // recent videos that have a transcript (the list's Reading button only shows for these)
+async function vLoadHas(force){
+  if(!force&&Date.now()-trHasAt<15000) return;
+  const ids=V.hist.map(h=>h.videoId);
+  if(!ids.length) return;   // history not loaded yet: ask again on the next render
+  trHasAt=Date.now();
+  let found;
+  if(acct==='guest') found=ids.filter(id=>{const t=lsJSON(`wm.v.transcript.${id}`);return !!(t&&Array.isArray(t.sentences)&&t.sentences.length)});
+  else if(acct==='cloud'){try{const r=await api(`/api/video/has?ids=${ids.join(',')}`);if(!r.ok) return;found=(await r.json()).ids||[]}catch(e){return}}
+  else return;
+  const next=new Set(found);
+  if([...next].sort().join()===[...trHas].sort().join()) return;
+  trHas=next;
+  if(curTab==='video'&&!V.vid) renderVideoList();
+}
+const vReadUrl=vid=>'/video/read?v='+encodeURIComponent(vid);
+// transcript + saved translations: this browser for guests, the shared reader's endpoint otherwise (also for a shared link)
+async function vLoadReadable(vid){
+  let t=null,tr=null;
+  if(acct==='guest'){t=lsJSON(`wm.v.transcript.${vid}`);tr=lsJSON(`wm.v.translations.${vid}`)}
+  else{try{const r=await fetch(`/api/video/shared?v=${vid}`);if(r.ok){const j=await r.json();t={sentences:j.sentences};tr={translations:j.translations}}}catch(e){}}
+  if(!t||!Array.isArray(t.sentences)||!t.sentences.length) return false;
+  V.sents=t.sentences;V.src=t.source||'paste';
+  if(tr&&tr.translations) for(const [k,v] of Object.entries(tr.translations)) V.tr[+k]=v;
+  return true;
+}
+// listRead: opened from a list row (back to the list on close); shared: a link opened without signing in (close goes to the start page)
+async function vReadOnly(vid,shared){
+  vDestroy();
+  Object.assign(V,{vid,title:'',sents:[],cur:0,tr:{},loop:-1,pass:0,auto:false,on:true,blur:false,slow:false,time:false,trOn:false,cc:0,repeat:false,src:'paste',split:null,shared:!!shared,listRead:!shared});
+  const h=V.hist.find(x=>x.videoId===vid);
+  V.title=h&&h.title&&h.title!==vid?h.title:'';
+  const ok=await vLoadReadable(vid);
+  if(V.vid!==vid) return;
+  if(!ok&&!shared){toast('No transcript for this video yet.');V.vid=null;V.listRead=false;return}
+  if(h&&h.s>0&&h.s<=V.sents.length) V.cur=h.s-1;
+  if(!V.title) fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${vid}&format=json`).then(r=>r.ok?r.json():null).then(j=>{if(V.vid===vid&&j&&j.title){V.title=j.title;$('vrTitle').textContent=j.title}}).catch(()=>{});
+  vrOpen();
+}
+function openSharedReader(vid){showView('app');vReadOnly(vid,true)}
 // ---- history (recent videos) ----
 const vHistKey=()=>'wm.vhist.'+(acct==='cloud'?user.sub:'guest');
 async function vLoadHist(force){
@@ -3032,6 +3078,7 @@ function renderVideo(){
   xtLoad().then(()=>{if(curTab==='video'&&!V.vid) renderVideoList()});
 }
 function renderVideoList(){
+  vLoadHas();
   $('s-video').classList.remove('playing');$('vpane-list').hidden=false;$('vpane-play').hidden=true;
   const h=V.hist;
   const nt=xt().vtests.length;
@@ -3040,7 +3087,7 @@ function renderVideoList(){
     ${xtPaused()?`<button class="btn orange sm" id="vResumeBtn" type="button">▶ Continue test</button>`:h.length?`<button class="btn blue sm" id="vLatestBtn" type="button">${VI.test.replace('<svg ','<svg width="16" height="16" ')}<span>Test</span></button>`:''}</div>
     ${h.length?`<span class="label">Recent videos</span>${h.map(x=>`<div class="vrow" role="button" tabindex="0" data-vid="${esc(x.videoId)}">
       <img src="https://i.ytimg.com/vi/${esc(x.videoId)}/default.jpg" alt="" loading="lazy">
-      <span class="t" data-noi18n>${esc(x.title||x.videoId)}</span><span class="d">${esc(vHistDate(x.date))}</span>
+      <span class="t" data-noi18n>${esc(x.title||x.videoId)}</span><span class="d">${esc(vHistDate(x.date))}</span>${trHas.has(x.videoId)?`<button class="btn ghost sm vrd-read" type="button" data-vread="${esc(x.videoId)}" aria-label="Reading mode">${VI.read}<span>Reading</span></button>`:''}
       <button class="x" type="button" data-vdel="${esc(x.videoId)}" aria-label="Delete">✕</button></div>`).join('')}`
     :`<div class="card empty">No videos yet. Paste a YouTube link above.</div>`}`;
 }
@@ -3048,6 +3095,7 @@ $('vList').addEventListener('click',e=>{
   if(e.target.closest('#vHistBtn')){vtHistory(null);return}
   if(e.target.closest('#vResumeBtn')){vtResume();return}
   if(e.target.closest('#vLatestBtn')){vtStartLatest();return}
+  const rd=e.target.closest('[data-vread]');if(rd){e.stopPropagation();vReadOnly(rd.dataset.vread,false);return}
   const d=e.target.closest('[data-vdel]');
   if(d){e.stopPropagation();V.hist=V.hist.filter(h=>h.videoId!==d.dataset.vdel);vSaveHist();renderVideoList();return}
   const r=e.target.closest('[data-vid]');if(r) openVideo(r.dataset.vid);
@@ -3742,21 +3790,28 @@ function vrMark(i){   // follow the sentence playing in the player
   const el=document.querySelector(`#vrDoc [data-ri="${i}"]`);if(el){el.classList.add('on');vrScrollTo(i,true)}
 }
 function vrOpen(){
-  if(!V.vid||!V.sents.length) return;
-  $('vrTitle').textContent=V.title||$('vTitle').textContent||'';$('vrTr').innerHTML=TR_ICON;
+  if(!V.vid||(!V.sents.length&&!V.shared)) return;
+  $('vrTitle').textContent=V.title||$('vTitle').textContent||'';$('vrTr').innerHTML=TR_ICON;$('vrLink').innerHTML=LINK_ICON;
+  $('vrTr').hidden=!acct&&!Object.keys(V.tr).length;   // a shared link only shows the translations saved with the transcript
+  $('vrFab').hidden=!V.player;
   $('vrSet').hidden=true;$('vrSetBtn').setAttribute('aria-pressed','false');
   vrRender();$('vread').hidden=false;$('vrBody').scrollTop=0;
   vPPIcon(vIsPlaying());vSentInfo();try{vTimeInfo(V.player&&V.player.getCurrentTime?V.player.getCurrentTime():0)}catch(_){}
   vrDocSet(true);
   requestAnimationFrame(()=>vrScrollTo(V.cur,false));
   try{window.history.pushState({video:V.vid,vread:1},'')}catch(_){}
-  if(VR.tr&&V.sents.some((_,i)=>!V.tr[i])&&settings.translateKey) vFetchTr().then(ok=>{if(ok&&!$('vread').hidden) vrRender()});
+  urlSync();
+  if(VR.tr&&acct&&V.sents.some((_,i)=>!V.tr[i])&&settings.translateKey) vFetchTr().then(ok=>{if(ok&&!$('vread').hidden) vrRender()});
 }
 function vrClose(fromBack){
   if($('vread').hidden) return;
   $('vread').hidden=true;vrDocSet(false);
-  if(!fromBack&&window.history.state&&window.history.state.vread){popIgnore++;window.history.back()}
-  vScrollCur(false);
+  if(V.shared){location.replace('/');return}   // a shared link has no app behind it: go to the start page
+  const pop=!fromBack&&window.history.state&&window.history.state.vread;
+  if(pop){popIgnore++;window.history.back()}   // the back step itself brings back the list / player URL
+  if(V.listRead){V.vid=null;V.sents=[];V.tr={};V.listRead=false;document.body.classList.remove('vplay');if(curTab==='video') renderVideoList()}
+  else vScrollCur(false);
+  if(!pop) urlSync();
 }
 function vrDocSet(on){   // the page scrolls while reading (not in a short landscape window, where the app stays fixed)
   const root=document.documentElement;
@@ -3779,9 +3834,11 @@ window.addEventListener('scroll',()=>{   // header: hide while reading down, sho
 $('vReadBtn').onclick=vrOpen;
 $('vTopTest').onclick=()=>{vPause();vtStart()};
 $('vrBack').onclick=()=>vrClose();
+$('vrLink').onclick=()=>vCopy(location.origin+vReadUrl(V.vid));
 $('vrSetBtn').onclick=()=>{const h=!$('vrSet').hidden;$('vrSet').hidden=h;$('vrSetBtn').setAttribute('aria-pressed',!h)};
 $('vrTr').onclick=async()=>{
   if(VR.tr){VR.tr=false;vrSave();vrRender();return}
+  if(!acct){VR.tr=true;vrSave();vrRender();return}   // shared link: show what was saved, no new translation
   const b=$('vrTr');b.disabled=true;
   const ok=await vFetchTr();b.disabled=false;
   if(!ok) return;
@@ -3799,6 +3856,7 @@ $('vrBody').addEventListener('click',e=>{
   if(Date.now()-twLongAt<900) return;   // a long press on a word just opened the dictionary (twHold)
   const r=e.target.closest('[data-ri]');if(!r) return;
   const i=+r.dataset.ri;   // a sentence: play from it on to the end (v2.54.2); tap the playing one again to stop
+  if(!V.player){V.cur=i;vrMark(i);vSentInfo();return}   // reading only (a list row or a shared link): no sound
   if(vIsPlaying()&&V.cur===i){vPause();return}
   vPlaySingle(i,true);
 });
@@ -7037,6 +7095,7 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1) e.preventDefaul
 
 // ---------- Korean dictionary (exact interface strings, then patterns) ----------
 const I18N_KO={
+'Reading':'읽기','Reading mode':'읽기 모드','No transcript for this video yet.':'이 영상은 아직 자막이 없어요.',
 'Slash reading voice':'끊어읽기 목소리',"Slash reading reads each sentence in one go and pauses at every slash. This needs a Neural2 Google voice — the voice you picked can't mark the slashes.":'끊어읽기는 문장을 한 번에 읽고 / 마다 잠깐 쉬어요. 이 기능은 구글 Neural2 목소리에서만 돼요. 지금 고른 목소리는 / 위치를 표시할 수 없어요.','Choose a Neural2 voice in Me → Settings → Voice.':'나 → 설정 → 음성에서 Neural2 목소리를 골라 주세요.','Open Voice settings':'음성 설정 열기',
 'Reading mode':'읽기 모드','Reading settings':'읽기 설정','Layout':'보기','Line by line':'한 줄씩','Paragraphs':'이어붙여 읽기','Background':'배경','Auto':'자동','No transcript yet.':'아직 자막이 없어요.','Clean up transcript':'자막 정리하기','Undo +0.5 s shift':'+0.5초 밀기 되돌리기','Shift sentences 0.5 s later':'문장 0.5초 뒤로 밀기','Sentence times moved back 0.5 s earlier.':'문장 시간을 0.5초 앞으로 되돌렸어요.','Every sentence now plays 0.5 s later.':'모든 문장을 0.5초 뒤로 밀었어요.','The transcript is already clean.':'자막이 이미 깔끔해요.',
 // tabs, bars, common
@@ -7319,6 +7378,7 @@ $('retryBtn').onclick=()=>loadCloud();
 $('loadOut').onclick=signOut;
 if(acct==='cloud') loadCloud();
 else if(acct==='guest') loadGuest();
+else if(ROUTE.read&&/^[A-Za-z0-9_-]{11}$/.test(ROUTE.v)) openSharedReader(ROUTE.v);   // a shared reading link: no sign-in needed
 else showView('gate');
 </script>
 <script src="https://accounts.google.com/gsi/client" async defer onload="onGsiLoad()"></script>

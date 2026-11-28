@@ -66,6 +66,7 @@ export default {
       if (pathname === '/api/inbox' && method === 'GET') return await getInbox(request, env);
       if (pathname === '/api/inbox/accept' && method === 'POST') return await inboxAct(request, env, 'accepted');
       if (pathname === '/api/inbox/decline' && method === 'POST') return await inboxAct(request, env, 'declined');
+      if (pathname === '/api/video/shared' && method === 'GET') return await videoShared(url, env);
       if (pathname.startsWith('/api/video/')) return await video(request, env, url);
       if (pathname === '/api/note' && method === 'GET') return await getNote(url, env);
       if (pathname === '/api/note' && method === 'PUT') return await putNote(request, env, url);
@@ -445,6 +446,25 @@ async function putExtra(request, env) {
 // ── Video (YouTube repeat listening) ───────────
 const VIDEO_TTL = 60 * 60 * 24 * 365;
 const oldVideo = (env, key) => env.VIDEO_CACHE ? env.VIDEO_CACHE.get(key, 'json').catch(() => null) : null;
+// The transcript of a video (shared by every user), or null when there is none
+async function readTranscript(env, vid) {
+  const t = await env.WORDS.get(`wm:vt:${vid}`, 'json').catch(() => null);
+  if (t && t.deleted) return null;
+  const d = t || await oldVideo(env, vid);
+  const sentences = Array.isArray(d) ? d : d && d.sentences;
+  return Array.isArray(sentences) && sentences.length ? sentences : null;
+}
+// GET /api/video/shared?v=  — no sign-in: the transcript and its saved translations, for reading mode on a shared link
+async function videoShared(url, env) {
+  const vid = url.searchParams.get('v') || '';
+  if (!/^[A-Za-z0-9_-]{11}$/.test(vid)) return json({ error: 'v required' }, 400);
+  const sentences = await readTranscript(env, vid);
+  if (!sentences) return json({ error: 'not cached' }, 404);
+  const t = await env.WORDS.get(`wm:vt:${vid}`, 'json').catch(() => null);
+  let tr = await env.WORDS.get(`wm:vtr:${vid}`, 'json').catch(() => null);
+  if (!tr && !t) tr = await oldVideo(env, `tr:${vid}`);   // old translations only go with the old transcript
+  return json({ sentences, translations: tr && typeof tr === 'object' ? tr : {} });
+}
 async function video(request, env, url) {
   const user = await currentUser(request, env);
   if (!user) return json({ error: 'Not signed in' }, 401);
@@ -470,6 +490,11 @@ async function video(request, env, url) {
       return json({ ok: true });
     }
     return json({ error: 'Method not allowed' }, 405);
+  }
+  if (kind === 'has' && method === 'GET') {   // which of these videos have a transcript (the list's Reading button)
+    const ids = (url.searchParams.get('ids') || '').split(',').filter(x => /^[A-Za-z0-9_-]{11}$/.test(x)).slice(0, 100);
+    const found = await Promise.all(ids.map(id => readTranscript(env, id).then(s => (s ? id : null))));
+    return json({ ids: found.filter(Boolean) });
   }
   const vid = url.searchParams.get('v') || '';
   if (!/^[A-Za-z0-9_-]{11}$/.test(vid)) return json({ error: 'v required' }, 400);
