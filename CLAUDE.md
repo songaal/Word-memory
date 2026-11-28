@@ -5,7 +5,7 @@
 The app version is shown in the About card on the Me tab in `public/index.html`:
 
 ```html
-<span class="version-tag">v2.58.0</span> · <span class="version-date">2026/11/28</span>
+<span class="version-tag">v2.58.1</span> · <span class="version-date">2026/11/28</span>
 ```
 
 1. **Always bump the version** — no commit should leave the version unchanged.
@@ -13,7 +13,7 @@ The app version is shown in the About card on the Me tab in `public/index.html`:
 3. **Minor (second digit)**: new user-facing feature (reset patch to 0). e.g. v1.0.x → v1.1.0
 4. **Date**: update to today's date in `YYYY/MM/DD` format every time.
 
-**Current version: v2.58.0 — 2026/11/28**
+**Current version: v2.58.1 — 2026/11/28**
 
 ## How to start a new session (read this first)
 
@@ -135,7 +135,7 @@ word-memory/
   - `GET/PUT /api/extra` — saved sentences + test results + the paused test (`wm:extra:<sub>`); PUT merges with the stored copy (sentences by `updated`, tombstones 60 days, max 2000; tests by id, newest 300 — video tests need a valid `vid`, journal tests `kind:'jn'` + `jid`; `paused` by newer `at`, data <200 KB) and returns the merged record
   - `GET/PUT /api/journal` — the user's journal (`wm:journal:<sub>` → `{entries, updatedAt}`); PUT merges with the stored copy per entry (later `updated` wins; deletions kept as tombstones for 60 days) and returns the merged list
   - `POST /api/auth/totp`, `GET/DELETE /api/totp`, `POST /api/totp/setup`, `POST /api/totp/confirm` — authenticator-app sign-in (see Auth)
-  - `GET /api/video/shared?v=` (no sign-in: transcript + saved translations for reading mode on a shared link, 404 without a transcript), `GET /api/video/has?ids=a,b` (signed in: which of these have a transcript, for the list's Reading button), `GET/PUT/DELETE /api/video/transcript?v=`, `GET/PUT /api/video/translations?v=`, `GET/PUT /api/video/history` (signed in): transcripts `wm:vt:<vid>` and translations `wm:vtr:<vid>` are shared per video (1 year; DELETE leaves a `{deleted:true}` marker); history `wm:vhist:<sub>` (max 100). Falls back to the old app's KV (binding `VIDEO_CACHE`, read only: `<vid>`, `tr:<vid>`, `hist:<email>`).
+  - `GET /api/video/shared?v=` (no sign-in: transcript + saved translations for reading mode on a shared link, 404 without a transcript), `GET /api/video/has?ids=a,b` (signed in: which of these have a transcript, for the list's small book-icon Reading button `.vrd-read`, 36px, icon only), `GET/PUT/DELETE /api/video/transcript?v=`, `GET/PUT /api/video/translations?v=`, `GET/PUT /api/video/history` (signed in): transcripts `wm:vt:<vid>` and translations `wm:vtr:<vid>` are shared per video (1 year; DELETE leaves a `{deleted:true}` marker); history `wm:vhist:<sub>` (max 100). Falls back to the old app's KV (binding `VIDEO_CACHE`, read only: `<vid>`, `tr:<vid>`, `hist:<email>`).
   - `GET/PUT /api/settings` — the signed-in user's settings, Google Translate API key, AI provider and keys (`wm:settings:<google sub>` → `{translateKey, aiProvider, openaiKey, openaiModel, geminiKey, geminiModel, claudeKey, claudeModel, slashLevel, slashTr, slashRate, slashPause, videoRewind, videoForward, videoSlow}`; `SETTING_FIELDS`). Guests keep settings in localStorage.
   - `GET /api/lookup?word=` — Merriam-Webster Learner's (definition, examples, pronunciation) + Merriam-Webster Thesaurus (similar words), asked together. **Similar words: at most 3** — up to 8 candidates from the thesaurus's main sense (topped up from other senses only if fewer than 3), ranked by `freqRank` (word-frequency list `src/freq.js`, 20k most common English words from google-10000-english, personal/educational use) and the 3 most common kept; empty when MW has none. Cached in KV (`wm:dict3:<word>`, 90 days) once the Thesaurus has answered. `&fresh=1` skips the cache; `&debug=1` adds a `sources` report.
   - No other similar-word source (Datamuse was removed): similar words are optional. The 3-word limit applies only when words are generated (lookup, photo import); existing cards keep and show all their similar words.
