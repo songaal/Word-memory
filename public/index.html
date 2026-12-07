@@ -1228,7 +1228,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.59.2</span> · <span class="version-date">2026/12/07</span></p>
+          <p class="note"><span class="version-tag">v2.59.3</span> · <span class="version-date">2026/12/07</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -2442,7 +2442,7 @@ function showIn(name){
   if(name==='story') renderStoryTab();
   if(name==='dict'){renderDict();if(dictPane==='search') $('searchIn').focus()}
   if(name==='me') renderMe();
-  if(name==='repeat'){renderRepeat();xtLoad()}else rpStopAll();
+  if(name==='repeat'){renderRepeat();xtLoad();rpLoadShared()}else rpStopAll();
   if(name==='write') renderWrite();
   if(name==='video') renderVideo();else{vPause();document.body.classList.remove('vplay');vrClose();vDocSync()}
 }
@@ -6618,7 +6618,7 @@ function bulkResult(added,skipped,failed,updated=[]){
 }
 
 // ---------- repeat: listen twice, then say it from memory (v2.59.0) ----------
-// Repeat tab (s-repeat): a list of short stories, level 1–5 (built-in RP_BUILTIN + your own, XT.rstories).
+// Repeat tab (s-repeat): a list of short stories, level 1–5 (shared RP_SHARED from the database + your own older ones, XT.rstories).
 // Picking one opens the full-screen #rp overlay: ready → listen (the story is read twice, text hidden) → a beep →
 // speak (Web Speech API, en-US, continuous; 60 s, Done to finish early) → result (word-by-word match with the story).
 // Every try is saved in XT.rtries {id, at, sid, title, level, ok, total, score, said} (best score per story in the list).
@@ -6633,26 +6633,24 @@ const RP_GUIDE={
   3:'60-80 words. A small everyday story in the past tense with a little twist, linking words like suddenly, then, to make matters worse, thanks to.',
   4:'80-100 words. Varied sentences with some subordinate clauses (when, although, because), natural everyday vocabulary.',
   5:'100-120 words. Complex sentences, relative clauses, past perfect, a few natural idioms.'};
-const RP_BUILTIN=[
-  {id:'b1-cat',level:1,title:'My Cat',text:'I have a small cat. Her name is Coco. She is white and soft. Every morning, she sits by the window and watches the birds. Then she sleeps all day.'},
-  {id:'b1-morning',level:1,title:'My Morning',text:'I wake up at seven. I wash my face and brush my teeth. Then I eat bread and drink milk. My mom makes eggs for me. I say thank you and go to school.'},
-  {id:'b1-park',level:1,title:'At the Park',text:'It is a sunny day. I go to the park with my dad. We play with a red ball. My dog runs very fast. After that, we eat ice cream under a big tree.'},
-  {id:'b2-rain',level:2,title:'A Rainy Day',text:'This morning it was raining hard. I forgot my umbrella at home, so I got wet on the way to school. My teacher gave me a towel. At lunch, the rain stopped and the sun came out. I was happy again.'},
-  {id:'b2-dinner',level:2,title:'Shopping for Dinner',text:'After work, I went to the supermarket. I bought some chicken, potatoes, and a bag of carrots. The line was very long, so I waited for ten minutes. When I got home, I cooked dinner for my family. Everyone said it was delicious.'},
-  {id:'b2-bike',level:2,title:'My New Bike',text:'Last weekend, my parents bought me a new blue bike. At first, I was scared to ride it. My brother held the back of the seat and ran with me. After an hour, I could ride by myself. Now I ride it every day.'},
-  {id:'b3-keys',level:3,title:'The Spare Key',text:'I locked my front door and walked to my car. Suddenly, I realized my car keys were still on the kitchen table. To make matters worse, I had also left my house keys inside. I panicked for a second, then remembered my neighbor had a spare key. I knocked on her door, and she kindly let me borrow it. Thanks to her, I finally got my keys and made it to work on time.'},
-  {id:'b3-bus',level:3,title:'The Wrong Bus',text:'On Monday morning, I was in a hurry and jumped on the first bus I saw. After about ten minutes, I noticed that the streets looked unfamiliar. I asked the driver, and he told me I was on the wrong bus. I got off at the next stop and took a taxi. I was a little late, but my boss just laughed when I told her the story.'},
-  {id:'b3-party',level:3,title:'Birthday Surprise',text:'My sister\'s birthday was on Saturday, so I planned a surprise party. I invited her best friends and asked them to come at six. I decorated the living room with balloons and baked a chocolate cake. When she opened the door, everyone shouted, "Surprise!" She was so shocked that she almost dropped her bag. Then she started laughing and hugged all of us.'},
-  {id:'b4-shirt',level:4,title:'The Job Interview',text:'Last month, I had an important job interview at a large company downtown. I prepared for days, practicing my answers in front of the mirror. On the morning of the interview, I spilled coffee all over my white shirt. There was no time to go home, so I bought a cheap shirt at a store nearby. Surprisingly, the interviewer noticed it was brand new and asked about it. I told her the whole story, and she smiled. A week later, she called to offer me the job.'},
-  {id:'b4-map',level:4,title:'Lost in the City',text:'During my first trip to Tokyo, my phone battery died while I was exploring a quiet neighborhood. Without a map, I had no idea how to get back to my hotel. I tried asking a few people for directions, but most of them didn\'t understand English. Finally, an elderly man drew a simple map on a piece of paper and even walked with me to the nearest station. I still keep that map in my wallet to remind me of his kindness.'},
-  {id:'b4-cook',level:4,title:'Learning to Cook',text:'When I moved into my own apartment, I realized I couldn\'t cook anything except instant noodles. I decided to learn one new recipe every week. The first few attempts were terrible. I burned the rice and put too much salt in the soup. However, I kept practicing and watched videos to learn from my mistakes. After a few months, I invited my friends over for dinner. They were amazed, and one of them even asked me for the recipe.'},
-  {id:'b5-power',level:5,title:'The Power Outage',text:'Late one evening, while I was finishing an important report, the power suddenly went out across the entire neighborhood. My laptop battery was almost empty, and I hadn\'t saved my work for nearly an hour. Instead of panicking, I lit a few candles and called a colleague, who suggested that I check the automatic backup folder. Fortunately, most of the document had been recovered. Since the deadline was the next morning, I went to an all-night cafe, rewrote the missing sections, and submitted the report just before sunrise. Ever since that night, I have saved my files every few minutes.'},
-  {id:'b5-sailor',level:5,title:'An Unexpected Friendship',text:'When I started volunteering at the local library, I was asked to help an elderly man who wanted to learn how to use a computer. At first, he was impatient and easily frustrated, and I wondered whether I had made a mistake by signing up. Gradually, however, he began to open up and told me stories about traveling around the world as a sailor. In return for my help, he taught me how to read old maps and tie complicated knots. What began as a simple volunteer job turned into one of the most meaningful friendships of my life.'},
-  {id:'b5-flight',level:5,title:'The Missed Flight',text:'Because of a traffic jam on the highway, I arrived at the airport only twenty minutes before my flight was scheduled to leave. Although I ran through the terminal as fast as I could, the gate had already closed by the time I got there. Feeling exhausted and disappointed, I went to the airline counter, expecting to pay a huge fee. To my surprise, the agent explained that the flight had been overbooked and offered me a free seat on the next plane, along with a meal voucher. In the end, missing my flight turned out to be a small piece of luck.'},
-];
+// Shared stories (v2.59.3): in the database (wm:rp:stories), the same for every user; only the admin adds / edits / deletes them.
+// Cached on the device (wm.rpShared) so the list shows at once; refreshed from GET /api/repeat when the tab opens.
+let RP_SHARED=(()=>{const c=lsJSON('wm.rpShared');return c&&Array.isArray(c.stories)?c.stories:[]})();
+let RP_ADMIN=false,RP_OPEN=false,rpLoadedAt=0,rpLoading=false;
+async function rpLoadShared(force){
+  if(rpLoading||(!force&&Date.now()-rpLoadedAt<15000)) return;
+  rpLoading=true;
+  try{
+    const r=await (acct==='cloud'?api('/api/repeat'):fetch('/api/repeat'));
+    if(r.ok){const j=await r.json();RP_SHARED=Array.isArray(j.stories)?j.stories:[];RP_ADMIN=!!j.admin;RP_OPEN=!!j.adminOpen;rpLoadedAt=Date.now();lsSet('wm.rpShared',JSON.stringify({stories:RP_SHARED}))}
+  }catch(e){}
+  rpLoading=false;
+  if(curTab==='repeat'&&$('rp').hidden) renderRepeat();
+}
+
 const rpDayKo=iso=>{const l=dayLabel(iso);return l==='today'?'오늘':l==='yesterday'?'어제':l};
 const rpMine=()=>xt().rstories.filter(x=>!x.deleted);
-const rpAll=()=>[...RP_BUILTIN,...rpMine().sort((a,b)=>(a.created||0)-(b.created||0))];
+const rpAll=()=>[...RP_SHARED,...rpMine().sort((a,b)=>(a.created||0)-(b.created||0))];
 const rpById=id=>rpAll().find(s=>s.id===id)||null;
 const rpWords=t=>String(t||'').split(/\s+/).filter(w=>/[A-Za-z0-9]/.test(w)).length;
 const rpTries=id=>xt().rtries.filter(t=>t.sid===id).sort((a,b)=>a.at<b.at?1:-1);
@@ -6663,13 +6661,20 @@ let rpLvSel=lsGet('wm.rpLv')||'all';
 // ---- the list (Repeat tab)
 function renderRepeat(){
   if(!$('rpSpeed').firstChild) $('rpSpeed').innerHTML=RP_SPEED_ICON;
+  $('rpAdd').hidden=!RP_ADMIN;   // only the admin adds shared stories
   const all=rpAll(),cnt=l=>all.filter(s=>s.level===l).length;
   if(rpLvSel!=='all'&&!cnt(+rpLvSel)) rpLvSel='all';
   const shown=all.filter(s=>rpLvSel==='all'||s.level===+rpLvSel).sort((a,b)=>a.level-b.level);
   const chip=(v,label,n)=>`<button type="button" data-rplv="${v}" aria-selected="${String(rpLvSel)===String(v)}">${label}<span>${n}</span></button>`;
-  $('rpList').innerHTML=`<p class="note" style="padding:0 4px;font-size:13px">Listen to a short story twice. After the beep, say it back from memory. You have 1 minute.</p>
+  $('rpList').innerHTML=`<p class="note" style="padding:0 4px;font-size:13px">Listen to a short story twice. After the ding-dong, say it back from memory. You have 1 minute.</p>
     <div class="lfilter" role="tablist">${chip('all','All',all.length)}${[1,2,3,4,5].map(l=>cnt(l)?chip(l,'Lv '+l,cnt(l)):'').join('')}</div>
-    <div class="slist">${shown.map(rpRow).join('')||'<div class="card empty">No stories at this level yet.</div>'}</div>`;
+    ${RP_OPEN&&acct==='cloud'?`<div class="card" style="gap:8px"><b style="font:900 15px var(--f-ui)">No admin yet</b><p class="note" style="font-size:13px">The stories here are shared by everyone. The admin adds and edits them. Become the admin with this account? Only one account can, and only once.</p><button class="btn purple" id="rpClaim" type="button">Become the admin</button></div>`:''}
+    <div class="slist">${shown.map(rpRow).join('')||`<div class="card empty">${all.length||rpLoadedAt?'No stories at this level yet.':'Loading stories…'}</div>`}</div>`;
+  if($('rpClaim')) $('rpClaim').onclick=async()=>{
+    const b=$('rpClaim');b.disabled=true;
+    try{const r=await api('/api/repeat/claim',{method:'POST',body:'{}'});if(r.ok){RP_ADMIN=true;RP_OPEN=false;toast('You are the admin now.')}else{RP_OPEN=false;toast('Someone is already the admin.',2500)}}catch(e){toast('Could not reach the server.');b.disabled=false}
+    renderRepeat();
+  };
 }
 function rpRow(s){
   const b=rpBest(s.id),g=rpGrade(b);
@@ -6686,6 +6691,7 @@ $('rpList').addEventListener('click',e=>{
   const r=e.target.closest('[data-rp]');if(r) rpOpen(r.dataset.rp);
 });
 $('rpAdd').onclick=()=>rpForm(null);
+$('rpAdd').hidden=true;
 $('rpSpeed').onclick=()=>rpSpeedOpen();   // its icon is drawn by renderRepeat (RP_SPEED_ICON is defined further down)
 
 // ---- sounds
@@ -6744,7 +6750,7 @@ function rpSpeedOpen(){
 let rpTryTok=0;
 async function rpTry(){   // two sentences of the open story (or a sample) with the current settings
   rpStopAudio();const t=++rpTryTok,c=rpCfg();
-  const ss=rpSentences(RP?RP.s.text:RP_BUILTIN[6].text).slice(0,2);
+  const ss=rpSentences(RP?RP.s.text:(RP_SHARED[0]||{text:'I locked my front door and walked to my car. Suddenly, I realized my car keys were still on the kitchen table.'}).text).slice(0,2);
   for(let i=0;i<ss.length;i++){
     if(t!==rpTryTok) return;
     await rpSayOne(ss[i],c.rate,ss[i+1]);
@@ -6886,7 +6892,7 @@ function rpHead(){
 }
 function rpRender(){
   if(!RP) return;
-  const s=RP.s,el=$('rp'),mine=s.id.startsWith('u');
+  const s=RP.s,el=$('rp'),mine=s.id.startsWith('u')||RP_ADMIN;   // your old personal story, or any story for the admin
   let body='',foot='';
   if(RP.phase==='ready'){
     const b=rpBest(s.id);
@@ -6894,7 +6900,7 @@ function rpRender(){
       <div class="rpstage">${rpRing('listen',RP_SPK,0)}
         <div class="card" style="text-align:left;gap:6px;max-width:460px">
           <div style="font:800 15px var(--f-ui)">1. Listen to the story twice. The text stays hidden.</div>
-          <div style="font:800 15px var(--f-ui)">2. After the beep, say it back as closely as you can.</div>
+          <div style="font:800 15px var(--f-ui)">2. After the ding-dong, say it back as closely as you can.</div>
           <div style="font:800 15px var(--f-ui)">3. You have 1 minute. Tap Done when you finish.</div>
         </div>
         ${RP_SR?'':'<div class="rpmsg">Speech recognition is not available in this browser. Try Safari or Chrome.</div>'}
@@ -6906,7 +6912,7 @@ function rpRender(){
       <div class="rpstage">${rpRing('listen pulse',RP_SPK,RP.pass/2)}
         <div class="rpbig" data-noi18n>${RK('Listen','듣기')} ${RP.pass} / 2</div>
         <div class="rpdots"><i class="${RP.pass>1?'done':'on'}"></i><i class="${RP.pass===2?'on':''}"></i></div>
-        <div class="rpsub">${RP.pass<2?'Listen carefully. It plays once more.':'Last time. Get ready to speak after the beep.'}</div>
+        <div class="rpsub">${RP.pass<2?'Listen carefully. It plays once more.':'Last time. Get ready to speak after the ding-dong.'}</div>
       </div>`;
     foot=`<button class="btn ghost" id="rpSkip" type="button">Skip to speaking</button>`;
   }else if(RP.phase==='speak'){
@@ -7131,6 +7137,7 @@ function rpForm(s){
     const title=$('rfTitle').value.trim(),text=$('rfText').value.replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,' ').trim();
     if(!text){msg('Write the story first.',true);return}
     if(rpWords(text)>200){msg('Keep it under 200 words so you can say it in 1 minute.',true);return}
+    if(!(s&&s.id.startsWith('u'))){rpSaveShared(s,{title:title||'Untitled',level:lv,text},msg);return}   // shared story (admin)
     const now=Date.now(),x=xt();
     let it=s&&x.rstories.find(r=>r.id===s.id);
     if(it) Object.assign(it,{title:title||'Untitled',level:lv,text,updated:now});
@@ -7143,12 +7150,37 @@ function rpForm(s){
   };
   if($('rfDel')) $('rfDel').onclick=()=>{
     const b=$('rfDel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}
+    if(!s.id.startsWith('u')){rpDeleteShared(s);return}
     const x=xt(),it=x.rstories.find(r=>r.id===s.id);
     if(it){for(const k of Object.keys(it)) if(k!=='id') delete it[k];Object.assign(it,{deleted:true,updated:Date.now()})}
     xtPush();closeSheet();
     if(RP&&RP.s.id===s.id) rpClose();
     if(curTab==='repeat') renderRepeat();
   };
+}
+async function rpSaveShared(s,v,msg){
+  const b=$('rfSave');if(b) b.disabled=true;msg('Saving…');
+  try{
+    const r=await api('/api/repeat/story',{method:'PUT',body:JSON.stringify({id:s?s.id:undefined,...v})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(r.status===403?'Only the admin can change shared stories.':(j.error||'Could not save.'));
+    RP_SHARED=j.stories;lsSet('wm.rpShared',JSON.stringify({stories:RP_SHARED}));
+    closeSheet();
+    if(RP&&s&&RP.s.id===s.id){RP.s=rpById(s.id);rpRender()}
+    else{rpLvSel=String(v.level);lsSet('wm.rpLv',rpLvSel)}
+    if(curTab==='repeat') renderRepeat();
+    toast('Saved');
+  }catch(e){msg(e.message||'Could not save.',true);if(b) b.disabled=false}
+}
+async function rpDeleteShared(s){
+  try{
+    const r=await api('/api/repeat/story?id='+encodeURIComponent(s.id),{method:'DELETE'});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(r.status===403?'Only the admin can change shared stories.':(j.error||'Could not delete.'));
+    RP_SHARED=j.stories;lsSet('wm.rpShared',JSON.stringify({stories:RP_SHARED}));
+    closeSheet();if(RP&&RP.s.id===s.id) rpClose();
+    if(curTab==='repeat') renderRepeat();
+  }catch(e){toast(e.message,2500)}
 }
 // leaving the app: listening goes back to the start screen, speaking is checked with what was said so far
 document.addEventListener('visibilitychange',()=>{
@@ -7728,7 +7760,7 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1) e.preventDefaul
 
 // ---------- Korean dictionary (exact interface strings, then patterns) ----------
 const I18N_KO={
-'Speaking speed':'말 속도','Pause between sentences':'문장 사이 쉬는 시간','Saved on this device. The next playback uses it.':'이 기기에만 저장돼요. 다음 재생부터 적용돼요.','🔊 Try it':'🔊 들어보기','Skip to speaking':'바로 말하기','Add a Google Translate key in Me → Settings → Google Translate.':'나 → 설정 → Google 번역에서 Google 번역 키를 넣어 주세요.','Write the story first.':'먼저 스토리를 써 주세요.','Listen to a short story twice. After the beep, say it back from memory. You have 1 minute.':'짧은 스토리를 두 번 들려줘요. 삐 소리가 나면 기억나는 대로 똑같이 말해 보세요. 시간은 1분이에요.','No stories at this level yet.':'이 레벨에는 아직 스토리가 없어요.','1. Listen to the story twice. The text stays hidden.':'1. 스토리를 두 번 들어요. 글은 보이지 않아요.','2. After the beep, say it back as closely as you can.':'2. 삐 소리가 나면 최대한 똑같이 따라 말해요.','3. You have 1 minute. Tap Done when you finish.':'3. 시간은 1분이에요. 다 말했으면 완료를 누르세요.','Show the story':'스토리 보기','Speech recognition is not available in this browser. Try Safari or Chrome.':'이 브라우저에서는 음성 인식을 쓸 수 없어요. Safari나 Chrome에서 해 보세요.','Speak now':'지금 말하세요','Speak now ':'지금 말하세요','Listen carefully. It plays once more.':'잘 들어보세요. 한 번 더 들려줘요.','Last time. Get ready to speak after the beep.':'마지막이에요. 삐 소리 뒤에 바로 말할 준비를 하세요.','Tap to speak':'눌러서 말하기','Checking…':'확인 중…','The microphone or speech recognition was blocked. Allow it for this site, then tap to speak.':'마이크나 음성 인식이 막혀 있어요. 이 사이트에 허용한 뒤 눌러서 말하세요.','No microphone was found.':'마이크를 찾지 못했어요.','Speech recognition needs an internet connection.':'음성 인식은 인터넷 연결이 필요해요.','Speech recognition stopped. Tap to speak.':'음성 인식이 멈췄어요. 눌러서 다시 말하세요.','The story':'스토리','What you said':'내가 말한 것','■ said':'■ 맞음','■ different word (what you said)':'■ 다른 단어 (내가 말한 것)','■ missed':'■ 빠뜨림','Hide translation':'번역 숨기기','Add an AI key in Me → Settings → AI to write stories with AI.':'AI로 스토리를 쓰려면 나 → 설정 → AI에서 AI 키를 넣어 주세요.','Paste or type a short story in English.':'짧은 영어 스토리를 붙여넣거나 입력하세요.','e.g. The Spare Key':'예: The Spare Key','Keep it under 200 words so you can say it in 1 minute.':'1분 안에 말할 수 있게 200단어 이하로 써 주세요.','The AI sent nothing usable. Try again.':'AI가 쓸 만한 답을 보내지 않았어요. 다시 해 보세요.','Could not write a story.':'스토리를 쓰지 못했어요.',
+'No admin yet':'아직 관리자가 없어요','The stories here are shared by everyone. The admin adds and edits them. Become the admin with this account? Only one account can, and only once.':'여기 스토리는 모든 사용자가 함께 써요. 관리자가 추가하고 수정해요. 이 계정을 관리자로 할까요? 한 계정만, 한 번만 할 수 있어요.','Become the admin':'관리자 되기','You are the admin now.':'이제 관리자예요.','Someone is already the admin.':'이미 관리자가 있어요.','Could not reach the server.':'서버에 연결하지 못했어요.','Loading stories…':'스토리를 불러오는 중…','Only the admin can change shared stories.':'공유 스토리는 관리자만 바꿀 수 있어요.','Could not save.':'저장하지 못했어요.','Could not delete.':'삭제하지 못했어요.','Speaking speed':'말 속도','Pause between sentences':'문장 사이 쉬는 시간','Saved on this device. The next playback uses it.':'이 기기에만 저장돼요. 다음 재생부터 적용돼요.','🔊 Try it':'🔊 들어보기','Skip to speaking':'바로 말하기','Add a Google Translate key in Me → Settings → Google Translate.':'나 → 설정 → Google 번역에서 Google 번역 키를 넣어 주세요.','Write the story first.':'먼저 스토리를 써 주세요.','Listen to a short story twice. After the ding-dong, say it back from memory. You have 1 minute.':'짧은 스토리를 두 번 들려줘요. 딩동 소리가 나면 기억나는 대로 똑같이 말해 보세요. 시간은 1분이에요.','No stories at this level yet.':'이 레벨에는 아직 스토리가 없어요.','1. Listen to the story twice. The text stays hidden.':'1. 스토리를 두 번 들어요. 글은 보이지 않아요.','2. After the ding-dong, say it back as closely as you can.':'2. 딩동 소리가 나면 최대한 똑같이 따라 말해요.','3. You have 1 minute. Tap Done when you finish.':'3. 시간은 1분이에요. 다 말했으면 완료를 누르세요.','Show the story':'스토리 보기','Speech recognition is not available in this browser. Try Safari or Chrome.':'이 브라우저에서는 음성 인식을 쓸 수 없어요. Safari나 Chrome에서 해 보세요.','Speak now':'지금 말하세요','Speak now ':'지금 말하세요','Listen carefully. It plays once more.':'잘 들어보세요. 한 번 더 들려줘요.','Last time. Get ready to speak after the ding-dong.':'마지막이에요. 딩동 소리 뒤에 바로 말할 준비를 하세요.','Tap to speak':'눌러서 말하기','Checking…':'확인 중…','The microphone or speech recognition was blocked. Allow it for this site, then tap to speak.':'마이크나 음성 인식이 막혀 있어요. 이 사이트에 허용한 뒤 눌러서 말하세요.','No microphone was found.':'마이크를 찾지 못했어요.','Speech recognition needs an internet connection.':'음성 인식은 인터넷 연결이 필요해요.','Speech recognition stopped. Tap to speak.':'음성 인식이 멈췄어요. 눌러서 다시 말하세요.','The story':'스토리','What you said':'내가 말한 것','■ said':'■ 맞음','■ different word (what you said)':'■ 다른 단어 (내가 말한 것)','■ missed':'■ 빠뜨림','Hide translation':'번역 숨기기','Add an AI key in Me → Settings → AI to write stories with AI.':'AI로 스토리를 쓰려면 나 → 설정 → AI에서 AI 키를 넣어 주세요.','Paste or type a short story in English.':'짧은 영어 스토리를 붙여넣거나 입력하세요.','e.g. The Spare Key':'예: The Spare Key','Keep it under 200 words so you can say it in 1 minute.':'1분 안에 말할 수 있게 200단어 이하로 써 주세요.','The AI sent nothing usable. Try again.':'AI가 쓸 만한 답을 보내지 않았어요. 다시 해 보세요.','Could not write a story.':'스토리를 쓰지 못했어요.',
 'Reading':'읽기','Reading mode':'읽기 모드','No transcript for this video yet.':'이 영상은 아직 자막이 없어요.',
 'Slash reading voice':'끊어읽기 목소리',"Slash reading reads each sentence in one go and pauses at every slash. This needs a Neural2 Google voice — the voice you picked can't mark the slashes.":'끊어읽기는 문장을 한 번에 읽고 / 마다 잠깐 쉬어요. 이 기능은 구글 Neural2 목소리에서만 돼요. 지금 고른 목소리는 / 위치를 표시할 수 없어요.','Choose a Neural2 voice in Me → Settings → Voice.':'나 → 설정 → 음성에서 Neural2 목소리를 골라 주세요.','Open Voice settings':'음성 설정 열기',
 'Reading mode':'읽기 모드','Reading settings':'읽기 설정','Layout':'보기','Line by line':'한 줄씩','Paragraphs':'이어붙여 읽기','Background':'배경','Auto':'자동','No transcript yet.':'아직 자막이 없어요.','Clean up transcript':'자막 정리하기','Undo +0.5 s shift':'+0.5초 밀기 되돌리기','Shift sentences 0.5 s later':'문장 0.5초 뒤로 밀기','Sentence times moved back 0.5 s earlier.':'문장 시간을 0.5초 앞으로 되돌렸어요.','Every sentence now plays 0.5 s later.':'모든 문장을 0.5초 뒤로 밀었어요.','The transcript is already clean.':'자막이 이미 깔끔해요.',

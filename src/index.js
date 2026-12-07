@@ -72,6 +72,10 @@ export default {
       if (pathname === '/api/note' && method === 'PUT') return await putNote(request, env, url);
       if (pathname === '/api/extra' && method === 'GET') return await getExtra(request, env);
       if (pathname === '/api/extra' && method === 'PUT') return await putExtra(request, env);
+      if (pathname === '/api/repeat' && method === 'GET') return await getRepeat(request, env);
+      if (pathname === '/api/repeat/story' && method === 'PUT') return await putRepeatStory(request, env);
+      if (pathname === '/api/repeat/story' && method === 'DELETE') return await deleteRepeatStory(request, env, url);
+      if (pathname === '/api/repeat/claim' && method === 'POST') return await claimRepeatAdmin(request, env);
       if (pathname === '/api/settings' && method === 'GET') return await getSettings(request, env);
       if (pathname === '/api/settings' && method === 'PUT') return await putSettings(request, env);
       if (pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
@@ -780,4 +784,85 @@ async function fromThesaurus(word, apiKey) {
   for (let i = 0; i < 4 && cand.length < 3; i++) for (const g of groups.slice(1)) if (cand.length < 3) add(g[i]);
   const list = cand.map((w, i) => ({ w, i, r: freqRank(w) })).sort((a, b) => a.r - b.r || a.i - b.i).slice(0, 3).map(x => x.w);
   return { list };
+}
+
+// ── Repeat tab: shared stories ─────────────────
+// wm:rp:stories → {stories:[{id, title, level 1-5, text, created, updated}], updatedAt}, the same for every user.
+// Only admins may change them: the Google accounts in wm:rp:admins ({subs:[…]}) or in the ADMIN_EMAILS variable
+// (comma-separated, optional). While nobody is admin, the first signed-in user may claim it once (POST /api/repeat/claim).
+// The first read seeds the list with the stories that used to be built into the app (same ids, so old scores still match).
+const RP_SEED = [
+  {id:'b1-cat',level:1,title:'My Cat',text:'I have a small cat. Her name is Coco. She is white and soft. Every morning, she sits by the window and watches the birds. Then she sleeps all day.'},
+  {id:'b1-morning',level:1,title:'My Morning',text:'I wake up at seven. I wash my face and brush my teeth. Then I eat bread and drink milk. My mom makes eggs for me. I say thank you and go to school.'},
+  {id:'b1-park',level:1,title:'At the Park',text:'It is a sunny day. I go to the park with my dad. We play with a red ball. My dog runs very fast. After that, we eat ice cream under a big tree.'},
+  {id:'b2-rain',level:2,title:'A Rainy Day',text:'This morning it was raining hard. I forgot my umbrella at home, so I got wet on the way to school. My teacher gave me a towel. At lunch, the rain stopped and the sun came out. I was happy again.'},
+  {id:'b2-dinner',level:2,title:'Shopping for Dinner',text:'After work, I went to the supermarket. I bought some chicken, potatoes, and a bag of carrots. The line was very long, so I waited for ten minutes. When I got home, I cooked dinner for my family. Everyone said it was delicious.'},
+  {id:'b2-bike',level:2,title:'My New Bike',text:'Last weekend, my parents bought me a new blue bike. At first, I was scared to ride it. My brother held the back of the seat and ran with me. After an hour, I could ride by myself. Now I ride it every day.'},
+  {id:'b3-keys',level:3,title:'The Spare Key',text:'I locked my front door and walked to my car. Suddenly, I realized my car keys were still on the kitchen table. To make matters worse, I had also left my house keys inside. I panicked for a second, then remembered my neighbor had a spare key. I knocked on her door, and she kindly let me borrow it. Thanks to her, I finally got my keys and made it to work on time.'},
+  {id:'b3-bus',level:3,title:'The Wrong Bus',text:'On Monday morning, I was in a hurry and jumped on the first bus I saw. After about ten minutes, I noticed that the streets looked unfamiliar. I asked the driver, and he told me I was on the wrong bus. I got off at the next stop and took a taxi. I was a little late, but my boss just laughed when I told her the story.'},
+  {id:'b3-party',level:3,title:'Birthday Surprise',text:'My sister\'s birthday was on Saturday, so I planned a surprise party. I invited her best friends and asked them to come at six. I decorated the living room with balloons and baked a chocolate cake. When she opened the door, everyone shouted, "Surprise!" She was so shocked that she almost dropped her bag. Then she started laughing and hugged all of us.'},
+  {id:'b4-shirt',level:4,title:'The Job Interview',text:'Last month, I had an important job interview at a large company downtown. I prepared for days, practicing my answers in front of the mirror. On the morning of the interview, I spilled coffee all over my white shirt. There was no time to go home, so I bought a cheap shirt at a store nearby. Surprisingly, the interviewer noticed it was brand new and asked about it. I told her the whole story, and she smiled. A week later, she called to offer me the job.'},
+  {id:'b4-map',level:4,title:'Lost in the City',text:'During my first trip to Tokyo, my phone battery died while I was exploring a quiet neighborhood. Without a map, I had no idea how to get back to my hotel. I tried asking a few people for directions, but most of them didn\'t understand English. Finally, an elderly man drew a simple map on a piece of paper and even walked with me to the nearest station. I still keep that map in my wallet to remind me of his kindness.'},
+  {id:'b4-cook',level:4,title:'Learning to Cook',text:'When I moved into my own apartment, I realized I couldn\'t cook anything except instant noodles. I decided to learn one new recipe every week. The first few attempts were terrible. I burned the rice and put too much salt in the soup. However, I kept practicing and watched videos to learn from my mistakes. After a few months, I invited my friends over for dinner. They were amazed, and one of them even asked me for the recipe.'},
+  {id:'b5-power',level:5,title:'The Power Outage',text:'Late one evening, while I was finishing an important report, the power suddenly went out across the entire neighborhood. My laptop battery was almost empty, and I hadn\'t saved my work for nearly an hour. Instead of panicking, I lit a few candles and called a colleague, who suggested that I check the automatic backup folder. Fortunately, most of the document had been recovered. Since the deadline was the next morning, I went to an all-night cafe, rewrote the missing sections, and submitted the report just before sunrise. Ever since that night, I have saved my files every few minutes.'},
+  {id:'b5-sailor',level:5,title:'An Unexpected Friendship',text:'When I started volunteering at the local library, I was asked to help an elderly man who wanted to learn how to use a computer. At first, he was impatient and easily frustrated, and I wondered whether I had made a mistake by signing up. Gradually, however, he began to open up and told me stories about traveling around the world as a sailor. In return for my help, he taught me how to read old maps and tie complicated knots. What began as a simple volunteer job turned into one of the most meaningful friendships of my life.'},
+  {id:'b5-flight',level:5,title:'The Missed Flight',text:'Because of a traffic jam on the highway, I arrived at the airport only twenty minutes before my flight was scheduled to leave. Although I ran through the terminal as fast as I could, the gate had already closed by the time I got there. Feeling exhausted and disappointed, I went to the airline counter, expecting to pay a huge fee. To my surprise, the agent explained that the flight had been overbooked and offered me a free seat on the next plane, along with a meal voucher. In the end, missing my flight turned out to be a small piece of luck.'},
+];
+async function rpAdmins(env) {
+  const a = await env.WORDS.get('wm:rp:admins', 'json').catch(() => null);
+  return a && Array.isArray(a.subs) ? a.subs : [];
+}
+async function rpIsAdmin(user, env) {
+  if (!user) return false;
+  const mails = String(env.ADMIN_EMAILS || '').toLowerCase().split(',').map(x => x.trim()).filter(Boolean);
+  if (user.email && mails.includes(String(user.email).toLowerCase())) return true;
+  return (await rpAdmins(env)).includes(user.sub);
+}
+async function rpStories(env) {
+  let d = await env.WORDS.get('wm:rp:stories', 'json').catch(() => null);
+  if (!d || !Array.isArray(d.stories)) {
+    const now = Date.now();
+    d = { stories: RP_SEED.map((x, i) => ({ ...x, created: now + i, updated: now })), updatedAt: new Date().toISOString() };
+    await env.WORDS.put('wm:rp:stories', JSON.stringify(d));
+  }
+  return d;
+}
+async function getRepeat(request, env) {
+  const user = await currentUser(request, env);
+  const d = await rpStories(env);
+  const open = !String(env.ADMIN_EMAILS || '').trim() && !(await rpAdmins(env)).length;
+  return json({ stories: d.stories, admin: await rpIsAdmin(user, env), adminOpen: !!user && open });
+}
+async function putRepeatStory(request, env) {
+  const user = await currentUser(request, env);
+  if (!user) return json({ error: 'Not signed in' }, 401);
+  if (!(await rpIsAdmin(user, env))) return json({ error: 'Admins only' }, 403);
+  let b; try { b = await request.json(); } catch { return json({ error: 'Invalid JSON' }, 400); }
+  const text = String(b && b.text || '').replace(/\s+/g, ' ').trim().slice(0, 3000);
+  if (!text) return json({ error: 'text required' }, 400);
+  const d = await rpStories(env), now = Date.now();
+  const id = typeof b.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(b.id) ? b.id : 's' + crypto.randomUUID().slice(0, 12);
+  const story = { id, title: String(b.title || 'Untitled').slice(0, 120), level: Math.min(5, Math.max(1, Math.round(+b.level) || 3)), text, created: now, updated: now };
+  const i = d.stories.findIndex(x => x.id === id);
+  if (i >= 0) d.stories[i] = { ...story, created: d.stories[i].created || now }; else d.stories.push(story);
+  d.stories = d.stories.slice(-500); d.updatedAt = new Date().toISOString();
+  await env.WORDS.put('wm:rp:stories', JSON.stringify(d));
+  return json({ story: i >= 0 ? d.stories[i] : story, stories: d.stories });
+}
+async function deleteRepeatStory(request, env, url) {
+  const user = await currentUser(request, env);
+  if (!user) return json({ error: 'Not signed in' }, 401);
+  if (!(await rpIsAdmin(user, env))) return json({ error: 'Admins only' }, 403);
+  const id = url.searchParams.get('id') || '';
+  const d = await rpStories(env);
+  d.stories = d.stories.filter(x => x.id !== id); d.updatedAt = new Date().toISOString();
+  await env.WORDS.put('wm:rp:stories', JSON.stringify(d));
+  return json({ stories: d.stories });
+}
+async function claimRepeatAdmin(request, env) {
+  const user = await currentUser(request, env);
+  if (!user) return json({ error: 'Not signed in' }, 401);
+  if (String(env.ADMIN_EMAILS || '').trim() || (await rpAdmins(env)).length) return json({ error: 'taken' }, 409);
+  await env.WORDS.put('wm:rp:admins', JSON.stringify({ subs: [user.sub], at: new Date().toISOString(), by: user.email || '' }));
+  return json({ admin: true });
 }
