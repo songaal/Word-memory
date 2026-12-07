@@ -5,7 +5,7 @@
 The app version is shown in the About card on the Me tab in `public/index.html`:
 
 ```html
-<span class="version-tag">v2.59.0</span> · <span class="version-date">2026/12/07</span>
+<span class="version-tag">v2.59.1</span> · <span class="version-date">2026/12/07</span>
 ```
 
 1. **Always bump the version** — no commit should leave the version unchanged.
@@ -13,7 +13,7 @@ The app version is shown in the About card on the Me tab in `public/index.html`:
 3. **Minor (second digit)**: new user-facing feature (reset patch to 0). e.g. v1.0.x → v1.1.0
 4. **Date**: update to today's date in `YYYY/MM/DD` format every time.
 
-**Current version: v2.59.0 — 2026/12/07**
+**Current version: v2.59.1 — 2026/12/07**
 
 ## How to start a new session (read this first)
 
@@ -153,6 +153,7 @@ word-memory/
 - Stories: `RP_BUILTIN` (15 original stories, 3 per level; ids `b<level>-…`; Lv 3 "The Spare Key" is the user's example) + your own `XT.rstories` (ids `u…`, synced through `/api/extra`). Levels `RP_LV` / `RP_LV_KO` (Beginner … Advanced), length/grammar guide `RP_GUIDE` (used by the AI writer).
 - `rpForm(s)` (sheet): title, level 1–5 (`.rplvpick`), text (≤200 words, newlines flattened), **✦ Write with <AI>** (`aiComplete`, JSON `{title, text}`, level guide + title as topic), Save, Delete (tap twice, tombstone). Your stories show Edit on the start screen.
 - Practice overlay `#rp` (history state `rp:1`, back closes; `RP` state, `RP.tok` cancels async steps): **ready** (steps card, Show the story `<details>`, Start) → **listen** (`rpListen`: the story is read twice with the text hidden — Google voice via `gSay` when a Google key is set (`gSent()`), else device voice sentence by sentence `lpDevice`; 1.3 s between; **Skip to speaking**) → `rpBeep` (880 Hz, Web Audio; `rpAudioPrime` creates/resumes `actx` and `gPrime` on the Start tap for iOS) → **speak** (`rpSpeak`: `rpRecognizer` = Web Speech API en-US, continuous + interim, restarts a session the browser ends by itself (same as Speak Up); 60 s ring countdown `RP_SECS`, red under 10 s; live transcript; **Done** or time-out → `rpStopSpeak` → `rpFinish` (2.5 s safety); an error with nothing heard (`not-allowed`, no mic, network) shows `rpErrText` + **Tap to speak**; unsupported browser says so) → **result** (`rpScore`: tokenizer like Speak Up — contractions, numbers ≤99 as words, `$`, `%`, possessive 's — then word-level Levenshtein: each story word ok / part / bad (shown with what was said) / miss; score = (ok + part/2) / story words; big %, coloured story, "What you said" with extra words grey, 🔊 Listen, Translate (Google key, `translateManyKo`), Try again / Done; `chime` at 70%+, + `fanfare` at 90%+). Each try → `XT.rtries` (`xtPush`). Leaving the app while listening goes back to ready; while speaking it finishes with what was heard.
+- **Speed settings** (v2.59.1): a speed icon `.rpspd` (`RP_SPEED_ICON`) in the Repeat header (`#rpSpeed`) and in the practice overlay's header (`#rpSpeedIn`) opens `rpSpeedOpen` (sheet `#rpSpBox`): speaking speed `RP_RATES` 0.5–1.2× and pause between sentences `RP_PAUSES` 0–3 s, 🔊 Try it (`rpTry`, first two sentences). **Per device only**, localStorage `wm.rpCfg` `{rate, pause}` (`rpCfg`/`rpCfgSet`), default 0.7× and 1 s — not synced on purpose. `rpSay` reads sentence by sentence (`rpSayOne`: `gSay(sen, null, rate)` with the next sentence prefetched by `gFetchUrl`, else `lpDevice(sen, false, rate)`) with the pause between; the gap between the two passes is max(1.5 s, pause + 0.8 s).
 - Worker `/api/extra` merges `rstories` (by `updated`, tombstones 60 days, max 300) and `rtries` (by id, newest 500).
 
 ## Review schedule
