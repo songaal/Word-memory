@@ -1016,6 +1016,64 @@ html.vrd .vrbody{overflow:visible;min-height:0}
 #codeIn::placeholder,#totpCode::placeholder{letter-spacing:normal;font:600 16px var(--f-ui)}
 #totpCode{letter-spacing:.3em;text-align:center;font:800 20px var(--f-mono)}
 #gsiBtn{min-height:44px;display:flex;justify-content:center}
+/* ---- Me button on Home (v2.59.0: Me left the tab bar) ---- */
+.mebtn{flex:none;width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;cursor:pointer;padding:0;overflow:hidden;margin-left:4px;font:900 15px var(--f-ui)}
+.mebtn img{width:100%;height:100%;object-fit:cover}
+.mebtn svg{width:22px;height:22px}
+.barl{display:flex;align-items:center;gap:6px}
+.meback{border:0;background:none;color:var(--fg);font:900 30px/1 var(--f-ui);padding:0 6px 4px 0;cursor:pointer}
+
+/* ---- Repeat tab (v2.59.0): listen twice, then say it from memory ---- */
+.rp-lv{display:inline-block;font:900 11px var(--f-ui);padding:2px 8px;border-radius:9px;background:var(--purple-soft);color:var(--purple-d);margin-right:6px;vertical-align:2px;letter-spacing:.03em}
+.si.rpi .sic{font-size:16px}
+.si.rpi .meta{grid-column:2 / 4}
+.rpadd{display:flex;gap:8px;justify-content:flex-end}
+.rpo{z-index:45}
+.rpo .rpbody{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:8px 0 10px}
+.rpo .rpfoot{display:flex;gap:10px}
+.rpo .rpfoot .btn{flex:1}
+.rptitle{font:900 24px/1.2 var(--f-ui);margin:4px 0 0;text-align:center;text-wrap:balance}
+.rpsub{text-align:center;font:800 14px var(--f-ui);color:var(--muted)}
+.rpstage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;min-height:260px}
+.rpring{position:relative;width:180px;height:180px;display:grid;place-items:center}
+.rpring svg.ring{position:absolute;inset:0;transform:rotate(-90deg)}
+.rpring .rbg{stroke:var(--line)}
+.rpring .rfg{stroke:var(--purple);transition:stroke-dashoffset .25s linear,stroke .3s}
+.rpring.low .rfg{stroke:var(--red)}
+.rpring .rin{width:118px;height:118px;border-radius:50%;display:grid;place-items:center;background:var(--purple);color:#fff;box-shadow:0 5px 0 var(--purple-d)}
+.rpring .rin svg{width:54px;height:54px}
+.rpring.listen .rin{background:var(--blue);box-shadow:0 5px 0 var(--blue-d)}
+.rpring.listen .rfg{stroke:var(--blue)}
+.rpring.pulse .rin{animation:rppulse 1.4s ease-in-out infinite}
+@keyframes rppulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.rpbig{font:900 30px/1 var(--f-ui);font-variant-numeric:tabular-nums}
+.rpbig.low{color:var(--red)}
+.rpdots{display:flex;gap:8px;justify-content:center}
+.rpdots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.rpdots i.on{background:var(--blue)}
+.rpdots i.done{background:var(--good)}
+.rplive{font:400 17px/1.6 var(--f-word);color:var(--fg);max-width:560px;min-height:3em;padding:0 6px}
+.rplive .it{color:var(--muted)}
+.rpscore{text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.rpscore b{font:900 56px/1 var(--f-ui);font-variant-numeric:tabular-nums}
+.rpscore span{font:800 14px var(--f-ui);color:var(--muted)}
+.rpdoc{font:400 18px/1.85 var(--f-word)}
+.rpdoc .w{border-radius:4px;padding:0 1px}
+.rpdoc .w.ok{color:var(--good)}
+.rpdoc .w.miss{color:var(--bad);text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.8}
+.rpdoc .w.bad{color:var(--orange-d);background:var(--orange-soft)}
+.rpdoc .w.bad small{font:700 12px var(--f-ui);color:var(--muted);margin-left:2px}
+.rpdoc .w.extra{color:var(--muted)}
+.rplegend{display:flex;flex-wrap:wrap;gap:6px 12px;font:700 12px var(--f-ui);color:var(--muted)}
+.rplegend .ok{color:var(--good)} .rplegend .bad{color:var(--orange-d)} .rplegend .miss{color:var(--bad)}
+.rpko{font:400 15px/1.7 var(--f-ui);color:var(--muted)}
+.rpmsg{font:700 14px var(--f-ui);color:var(--bad);text-align:center}
+.rptools{display:flex;gap:8px;flex-wrap:wrap}
+.rptools .btn{flex:1;min-width:120px}
+.rplvpick{display:flex;gap:6px}
+.rplvpick button{flex:1;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 0;font:900 15px var(--f-ui);color:var(--muted);cursor:pointer}
+.rplvpick button[aria-pressed="true"]{border-color:var(--purple);background:var(--purple-soft);color:var(--purple-d)}
+.rpform textarea{min-height:150px;resize:vertical;font:400 16px/1.55 var(--f-word)}
 </style>
 </head>
 <body>
@@ -1046,7 +1104,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
 <div class="view" id="app" hidden>
   <!-- Home -->
   <section class="screen" id="s-home">
-    <div class="bar"><h1>Home</h1><span class="sync" id="syncHome"></span><button class="bellbtn" type="button" aria-label="Notifications" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i hidden></i></button></div>
+    <div class="bar"><h1>Home</h1><span class="sync" id="syncHome"></span><button class="bellbtn" type="button" aria-label="Notifications" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i hidden></i></button><button class="mebtn" id="meBtn" type="button" aria-label="Me"></button></div>
     <div class="scroll"><div class="stack" id="homeBody"></div></div>
   </section>
 
@@ -1126,6 +1184,12 @@ html.vrd .vrbody{overflow:visible;min-height:0}
     </div>
   </section>
 
+  <!-- Repeat (listen twice, say it from memory) -->
+  <section class="screen" id="s-repeat" hidden>
+    <div class="bar"><h1><span class="rplabel" data-noi18n>Repeat</span></h1><button class="btn ghost" id="rpAdd" type="button" style="padding:8px 12px;margin:0 0 2px">+ Add</button></div>
+    <div class="scroll" id="rpScroll"><div class="stack" id="rpList"></div></div>
+  </section>
+
   <section class="screen" id="s-write" hidden>
     <div class="bar"><h1>Writing</h1><span class="wbar" id="wBar"></span><button class="bellbtn" type="button" aria-label="Notifications" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i hidden></i></button></div>
     <div class="seg" role="tablist">
@@ -1146,7 +1210,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
   <section class="screen" id="s-me" hidden>
     <!-- Me: main page -->
     <div class="mepage" id="me-main">
-      <div class="bar"><h1>Me</h1></div>
+      <div class="bar"><div class="barl"><button class="meback" id="meHome" type="button" aria-label="Home">‹</button><h1>Me</h1></div></div>
       <div class="scroll"><div class="stack">
         <div class="card profile" id="profile"></div>
         <div class="group">
@@ -1156,7 +1220,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.58.1</span> · <span class="version-date">2026/11/28</span></p>
+          <p class="note"><span class="version-tag">v2.59.0</span> · <span class="version-date">2026/12/07</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -1284,10 +1348,10 @@ html.vrd .vrbody{overflow:visible;min-height:0}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3"/><path class="cut" d="M9 8h7M9 11.5h5"/></svg>Words<span class="n" id="dueBadge" hidden></span></button>
     <button role="tab" id="tab-video" aria-selected="false" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="f" x="2.5" y="5" width="19" height="14" rx="4"/><path class="cut" d="M10 9.2v5.6l4.8-2.8z"/></svg>Video</button>
+    <button role="tab" id="tab-repeat" aria-selected="false" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-4.5 3.5V17H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path class="cut" d="M8.5 9.5a3.6 3.6 0 0 1 6.3-1.6M15.5 11.5a3.6 3.6 0 0 1-6.3 1.6M14.9 6.2v1.9H13M9.1 14.8v-1.9H11"/></svg><span class="rplabel" data-noi18n>Repeat</span></button>
     <button role="tab" id="tab-write" aria-selected="false" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M4 20h4L19 9l-4-4L4 16z"/><path class="cut" d="M13.5 6.5l4 4"/></svg>Writing</button>
-    <button role="tab" id="tab-me" aria-selected="false" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="f" cx="12" cy="8" r="4"/><path class="f" d="M4 21c0-4 3.6-7 8-7s8 3 8 7z"/></svg>Me</button>
   </nav>
 </div>
 
@@ -1296,6 +1360,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
   <div class="syn" id="hintPopWords"></div>
   <p class="note">Tap a blank to keep typing.</p>
 </div>
+<div class="learn rpo" id="rp" hidden></div>
 <div class="learn" id="learn" hidden>
   <div class="lhead"><button class="linkbtn" id="lnQuit" type="button">Quit</button><span class="lcount" id="lnCount"></span><span class="ltmr" id="lnTmr">⏱ 0:00</span></div>
   <div class="lbar"><i id="lnBar"></i></div>
@@ -2228,7 +2293,7 @@ document.addEventListener('click',e=>{
 },true);
 
 // ---------- tabs ----------
-const TABS=['home','story','dict','video','write','me'];
+const TABS=['home','story','dict','video','repeat','write','me'];   // 'me' has no tab button since v2.59.0 (Home's top-right button opens it)
 let curTab='home';
 // ---------- page URLs ----------
 // Every main screen has its own path, so a copied link opens the same screen on another tab or device
@@ -2237,7 +2302,7 @@ let curTab='home';
 //   /writing (Translate)  /writing/journal  /writing/sentences  ·  /me  /me/<settings page id>
 // Old links (?tab=…&view=…&page=…, v2.49.0) are still read and rewritten to the new form.
 // urlSync() rewrites the address (replaceState, history.state kept) after each screen change; ROUTE is the URL read at start, applied once on the first render.
-const URL_TAB={home:'',story:'story',dict:'words',video:'video',write:'writing',me:'me'};
+const URL_TAB={home:'',story:'story',dict:'words',video:'video',repeat:'repeat',write:'writing',me:'me'};
 const URL_DICT={search:'dictionary',list:'',test:'test'};
 const URL_WRITE={tr:'',jn:'journal',sn:'sentences'};
 const URL_DICT_OLD={dictionary:'search',words:'list',test:'test'},URL_WRITE_OLD={translate:'tr',journal:'jn',sentences:'sn'};
@@ -2363,16 +2428,19 @@ function showIn(name){
   if(name!=='story') hideStoryHint();
   setTimeout(tmrSync,0);
   curTab=name;
-  for(const t of TABS){$('tab-'+t).setAttribute('aria-selected',t===name);$('s-'+t).hidden=t!==name}
+  for(const t of TABS){const b=$('tab-'+t);if(b) b.setAttribute('aria-selected',t===name);$('s-'+t).hidden=t!==name}
   if(name==='home') renderHome();
   document.body.classList.remove('intest');
   if(name==='story') renderStoryTab();
   if(name==='dict'){renderDict();if(dictPane==='search') $('searchIn').focus()}
   if(name==='me') renderMe();
+  if(name==='repeat'){renderRepeat();xtLoad()}else rpStopAll();
   if(name==='write') renderWrite();
   if(name==='video') renderVideo();else{vPause();document.body.classList.remove('vplay');vrClose();vDocSync()}
 }
-for(const t of TABS) $('tab-'+t).onclick=()=>{if(t==='dict'&&!inTest) dictPane='list';show(t)};   // the Words tab always opens on the word list
+for(const t of TABS) if($('tab-'+t)) $('tab-'+t).onclick=()=>{if(t==='dict'&&!inTest) dictPane='list';show(t)};
+$('meBtn').onclick=()=>{mePage='main';show('me')};
+$('meHome').onclick=()=>show('home');   // the Words tab always opens on the word list
 function renderBadge(){
   const n=allItems().filter(it=>isDue(it.d)).length;
   $('dueBadge').hidden=!n;$('dueBadge').textContent=n>99?'99+':n;
@@ -2399,6 +2467,7 @@ function nextStory(){
   return low||null;
 }
 function renderHome(){
+  meBtnPaint();
   const items=allItems();
   const due=items.filter(it=>isDue(it.d)).length;
   const doneToday=log[today()]?log[today()].ok+log[today()].no:0;
@@ -3910,7 +3979,7 @@ for(const k of ['tr','jn','sn']) $('wseg-'+k).onclick=()=>{writePane=k;lsSet('wm
 // Kept in this browser (wm.extra.<sub|guest>) and, signed in, in /api/extra (merged per item on the server, like the journal).
 let XT=null,xtLoadedAt=0,xtPushT=null;
 const xtKey=()=>'wm.extra.'+(acct==='cloud'&&user?user.sub:'guest');
-function xt(){if(!XT){const d=lsJSON(xtKey())||{};XT={sentences:Array.isArray(d.sentences)?d.sentences:[],vtests:Array.isArray(d.vtests)?d.vtests:[],paused:d.paused&&typeof d.paused.at==='number'?d.paused:{at:0,data:null}}}return XT}
+function xt(){if(!XT){const d=lsJSON(xtKey())||{};XT={sentences:Array.isArray(d.sentences)?d.sentences:[],vtests:Array.isArray(d.vtests)?d.vtests:[],paused:d.paused&&typeof d.paused.at==='number'?d.paused:{at:0,data:null},rstories:Array.isArray(d.rstories)?d.rstories:[],rtries:Array.isArray(d.rtries)?d.rtries:[]}}return XT}
 // one test saved for later ({at, data}); the newer `at` wins when copies meet, data:null = nothing paused
 const xtPaused=()=>xt().paused&&xt().paused.data||null;
 function xtSetPaused(data){xt().paused={at:Date.now(),data:data||null};xtPush()}
@@ -3922,6 +3991,12 @@ function xtMerge(d){
   const tm=new Map(x.vtests.map(a=>[a.id,a]));for(const r of (d&&d.vtests)||[]) if(!tm.has(r.id)) tm.set(r.id,r);
   x.vtests=[...tm.values()].sort((a,b)=>a.at<b.at?1:-1).slice(0,300);
   if(d&&d.paused&&typeof d.paused.at==='number'&&d.paused.at>((x.paused&&x.paused.at)||0)) x.paused=d.paused;
+  // Repeat tab (v2.59.0): your stories by `updated` (tombstones), tries by id
+  const rm=new Map(x.rstories.map(a=>[a.id,a]));
+  for(const r of (d&&d.rstories)||[]){const l=rm.get(r.id);if(!l||r.updated>l.updated) rm.set(r.id,r)}
+  x.rstories=[...rm.values()];
+  const rt=new Map(x.rtries.map(a=>[a.id,a]));for(const r of (d&&d.rtries)||[]) if(!rt.has(r.id)) rt.set(r.id,r);
+  x.rtries=[...rt.values()].sort((a,b)=>a.at<b.at?1:-1).slice(0,500);
 }
 async function xtLoad(force){
   if(acct!=='cloud'||(!force&&Date.now()-xtLoadedAt<15000)) return;
@@ -3936,7 +4011,7 @@ function xtPush(){
     try{const r=await api('/api/extra',{method:'PUT',body:JSON.stringify(xt())});if(r.ok){xtMerge(await r.json());xtSaveLocal()}}catch(_){}
   },900);
 }
-function xtRedraw(){if(curTab==='write'&&writePane==='sn'&&!snBusy()) renderSentences();if(curTab==='write') renderWriteBar();if(curTab==='video'&&!V.vid) renderVideoList()}
+function xtRedraw(){if(curTab==='repeat'&&$('rp').hidden) renderRepeat();if(curTab==='write'&&writePane==='sn'&&!snBusy()) renderSentences();if(curTab==='write') renderWriteBar();if(curTab==='video'&&!V.vid) renderVideoList()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&curTab==='write'&&writePane==='sn') xtLoad()});
 const xtId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const snNorm=t=>String(t||'').replace(/\s+/g,' ').trim();
@@ -6534,6 +6609,432 @@ function bulkResult(added,skipped,failed,updated=[]){
   $('bulkDone').onclick=closeSheet;
 }
 
+// ---------- repeat: listen twice, then say it from memory (v2.59.0) ----------
+// Repeat tab (s-repeat): a list of short stories, level 1–5 (built-in RP_BUILTIN + your own, XT.rstories).
+// Picking one opens the full-screen #rp overlay: ready → listen (the story is read twice, text hidden) → a beep →
+// speak (Web Speech API, en-US, continuous; 60 s, Done to finish early) → result (word-by-word match with the story).
+// Every try is saved in XT.rtries {id, at, sid, title, level, ok, total, score, said} (best score per story in the list).
+const RP_SECS=60;
+const RK=(en,ko)=>LANG==='ko'?ko:en;   // composite strings (numbers inside) are written in both languages here, shown with data-noi18n
+document.querySelectorAll('.rplabel').forEach(e=>e.textContent=RK('Repeat',e.closest('.tabbar')?'따라하기':'따라 말하기'));
+const RP_LV=['','Beginner','Elementary','Intermediate','Upper-intermediate','Advanced'];
+const RP_LV_KO=['','입문','초급','중급','중상급','고급'];
+const RP_GUIDE={
+  1:'30-40 words in 4-6 very short sentences. Present simple only, the most common everyday words.',
+  2:'40-55 words. Simple past and present, common everyday words, short sentences joined with and, but, so.',
+  3:'60-80 words. A small everyday story in the past tense with a little twist, linking words like suddenly, then, to make matters worse, thanks to.',
+  4:'80-100 words. Varied sentences with some subordinate clauses (when, although, because), natural everyday vocabulary.',
+  5:'100-120 words. Complex sentences, relative clauses, past perfect, a few natural idioms.'};
+const RP_BUILTIN=[
+  {id:'b1-cat',level:1,title:'My Cat',text:'I have a small cat. Her name is Coco. She is white and soft. Every morning, she sits by the window and watches the birds. Then she sleeps all day.'},
+  {id:'b1-morning',level:1,title:'My Morning',text:'I wake up at seven. I wash my face and brush my teeth. Then I eat bread and drink milk. My mom makes eggs for me. I say thank you and go to school.'},
+  {id:'b1-park',level:1,title:'At the Park',text:'It is a sunny day. I go to the park with my dad. We play with a red ball. My dog runs very fast. After that, we eat ice cream under a big tree.'},
+  {id:'b2-rain',level:2,title:'A Rainy Day',text:'This morning it was raining hard. I forgot my umbrella at home, so I got wet on the way to school. My teacher gave me a towel. At lunch, the rain stopped and the sun came out. I was happy again.'},
+  {id:'b2-dinner',level:2,title:'Shopping for Dinner',text:'After work, I went to the supermarket. I bought some chicken, potatoes, and a bag of carrots. The line was very long, so I waited for ten minutes. When I got home, I cooked dinner for my family. Everyone said it was delicious.'},
+  {id:'b2-bike',level:2,title:'My New Bike',text:'Last weekend, my parents bought me a new blue bike. At first, I was scared to ride it. My brother held the back of the seat and ran with me. After an hour, I could ride by myself. Now I ride it every day.'},
+  {id:'b3-keys',level:3,title:'The Spare Key',text:'I locked my front door and walked to my car. Suddenly, I realized my car keys were still on the kitchen table. To make matters worse, I had also left my house keys inside. I panicked for a second, then remembered my neighbor had a spare key. I knocked on her door, and she kindly let me borrow it. Thanks to her, I finally got my keys and made it to work on time.'},
+  {id:'b3-bus',level:3,title:'The Wrong Bus',text:'On Monday morning, I was in a hurry and jumped on the first bus I saw. After about ten minutes, I noticed that the streets looked unfamiliar. I asked the driver, and he told me I was on the wrong bus. I got off at the next stop and took a taxi. I was a little late, but my boss just laughed when I told her the story.'},
+  {id:'b3-party',level:3,title:'Birthday Surprise',text:'My sister\'s birthday was on Saturday, so I planned a surprise party. I invited her best friends and asked them to come at six. I decorated the living room with balloons and baked a chocolate cake. When she opened the door, everyone shouted, "Surprise!" She was so shocked that she almost dropped her bag. Then she started laughing and hugged all of us.'},
+  {id:'b4-shirt',level:4,title:'The Job Interview',text:'Last month, I had an important job interview at a large company downtown. I prepared for days, practicing my answers in front of the mirror. On the morning of the interview, I spilled coffee all over my white shirt. There was no time to go home, so I bought a cheap shirt at a store nearby. Surprisingly, the interviewer noticed it was brand new and asked about it. I told her the whole story, and she smiled. A week later, she called to offer me the job.'},
+  {id:'b4-map',level:4,title:'Lost in the City',text:'During my first trip to Tokyo, my phone battery died while I was exploring a quiet neighborhood. Without a map, I had no idea how to get back to my hotel. I tried asking a few people for directions, but most of them didn\'t understand English. Finally, an elderly man drew a simple map on a piece of paper and even walked with me to the nearest station. I still keep that map in my wallet to remind me of his kindness.'},
+  {id:'b4-cook',level:4,title:'Learning to Cook',text:'When I moved into my own apartment, I realized I couldn\'t cook anything except instant noodles. I decided to learn one new recipe every week. The first few attempts were terrible. I burned the rice and put too much salt in the soup. However, I kept practicing and watched videos to learn from my mistakes. After a few months, I invited my friends over for dinner. They were amazed, and one of them even asked me for the recipe.'},
+  {id:'b5-power',level:5,title:'The Power Outage',text:'Late one evening, while I was finishing an important report, the power suddenly went out across the entire neighborhood. My laptop battery was almost empty, and I hadn\'t saved my work for nearly an hour. Instead of panicking, I lit a few candles and called a colleague, who suggested that I check the automatic backup folder. Fortunately, most of the document had been recovered. Since the deadline was the next morning, I went to an all-night cafe, rewrote the missing sections, and submitted the report just before sunrise. Ever since that night, I have saved my files every few minutes.'},
+  {id:'b5-sailor',level:5,title:'An Unexpected Friendship',text:'When I started volunteering at the local library, I was asked to help an elderly man who wanted to learn how to use a computer. At first, he was impatient and easily frustrated, and I wondered whether I had made a mistake by signing up. Gradually, however, he began to open up and told me stories about traveling around the world as a sailor. In return for my help, he taught me how to read old maps and tie complicated knots. What began as a simple volunteer job turned into one of the most meaningful friendships of my life.'},
+  {id:'b5-flight',level:5,title:'The Missed Flight',text:'Because of a traffic jam on the highway, I arrived at the airport only twenty minutes before my flight was scheduled to leave. Although I ran through the terminal as fast as I could, the gate had already closed by the time I got there. Feeling exhausted and disappointed, I went to the airline counter, expecting to pay a huge fee. To my surprise, the agent explained that the flight had been overbooked and offered me a free seat on the next plane, along with a meal voucher. In the end, missing my flight turned out to be a small piece of luck.'},
+];
+const rpDayKo=iso=>{const l=dayLabel(iso);return l==='today'?'오늘':l==='yesterday'?'어제':l};
+const rpMine=()=>xt().rstories.filter(x=>!x.deleted);
+const rpAll=()=>[...RP_BUILTIN,...rpMine().sort((a,b)=>(a.created||0)-(b.created||0))];
+const rpById=id=>rpAll().find(s=>s.id===id)||null;
+const rpWords=t=>String(t||'').split(/\s+/).filter(w=>/[A-Za-z0-9]/.test(w)).length;
+const rpTries=id=>xt().rtries.filter(t=>t.sid===id).sort((a,b)=>a.at<b.at?1:-1);
+function rpBest(id){const t=rpTries(id);return t.length?{best:Math.max(...t.map(x=>x.score)),last:t[0],n:t.length}:null}
+function rpGrade(b){if(!b) return {g:'new',icon:'✦'};return b.best>=90?{g:'perfect',icon:'👑'}:b.best>=70?{g:'good',icon:'✓'}:{g:'low',icon:'↻'}}
+let rpLvSel=lsGet('wm.rpLv')||'all';
+
+// ---- the list (Repeat tab)
+function renderRepeat(){
+  const all=rpAll(),cnt=l=>all.filter(s=>s.level===l).length;
+  if(rpLvSel!=='all'&&!cnt(+rpLvSel)) rpLvSel='all';
+  const shown=all.filter(s=>rpLvSel==='all'||s.level===+rpLvSel).sort((a,b)=>a.level-b.level);
+  const chip=(v,label,n)=>`<button type="button" data-rplv="${v}" aria-selected="${String(rpLvSel)===String(v)}">${label}<span>${n}</span></button>`;
+  $('rpList').innerHTML=`<p class="note" style="padding:0 4px;font-size:13px">Listen to a short story twice. After the beep, say it back from memory. You have 1 minute.</p>
+    <div class="lfilter" role="tablist">${chip('all','All',all.length)}${[1,2,3,4,5].map(l=>cnt(l)?chip(l,'Lv '+l,cnt(l)):'').join('')}</div>
+    <div class="slist">${shown.map(rpRow).join('')||'<div class="card empty">No stories at this level yet.</div>'}</div>`;
+}
+function rpRow(s){
+  const b=rpBest(s.id),g=rpGrade(b);
+  return `<button class="si rpi g-${g.g}" type="button" data-rp="${esc(s.id)}">
+    <span class="sic" aria-hidden="true">${g.icon}</span>
+    <span class="t"><span class="rp-lv">Lv ${s.level}</span><span data-noi18n>${esc(s.title)}</span></span>
+    ${b?`<span class="sc">${b.best}%</span>`:`<span class="sc" style="color:var(--muted)" data-noi18n>${RK('New','새 스토리')}</span>`}
+    <span class="meta" data-noi18n>${RK(rpWords(s.text)+' words',rpWords(s.text)+'단어')}${b?RK(` · best <b>${b.best}%</b> · ${b.n} ${b.n===1?'try':'tries'} · ${esc(dayLabel(b.last.at))}`,` · 최고 <b>${b.best}%</b> · ${b.n}회 · ${esc(rpDayKo(b.last.at))}`):RK(' · not tried yet',' · 아직 안 해봤어요')}${s.id.startsWith('u')?RK(' · yours',' · 내 스토리'):''}</span>
+  </button>`;
+}
+$('rpList').addEventListener('click',e=>{
+  const c=e.target.closest('[data-rplv]');
+  if(c){rpLvSel=c.dataset.rplv;lsSet('wm.rpLv',rpLvSel);renderRepeat();return}
+  const r=e.target.closest('[data-rp]');if(r) rpOpen(r.dataset.rp);
+});
+$('rpAdd').onclick=()=>rpForm(null);
+
+// ---- sounds
+function rpAudioPrime(){
+  gPrime();
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended') actx.resume()}catch(e){}
+}
+function rpBeep(){
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended') actx.resume();
+    const t=actx.currentTime+.02,o=actx.createOscillator(),g=actx.createGain();
+    o.type='sine';o.frequency.value=880;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.015);g.gain.setValueAtTime(.5,t+.3);g.gain.exponentialRampToValueAtTime(.0008,t+.42);
+    o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.45);
+  }catch(e){}
+}
+const rpSentences=t=>(String(t).replace(/\s+/g,' ').match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g)||[t]).map(x=>x.trim()).filter(Boolean);
+// Read the whole story once: the Google voice when a Google key is set (one request, cached), else the device voice sentence by sentence
+async function rpSay(text,tok){
+  if(gSent()){
+    try{await gSay(text);gLastError='';return}catch(e){gLastError=e.message}
+  }
+  for(const s of rpSentences(text)){if(!RP||RP.tok!==tok) return;await lpDevice(s,false)}
+}
+function rpStopAudio(){gStop();try{speechSynthesis.cancel()}catch(e){}}
+
+// ---- speech recognition (same approach as Speak Up: continuous + interim, a session the browser ends by itself is restarted)
+const RP_SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function rpRecognizer(o){
+  let rec=null,live=false,fin=true,stopReq=false,base='',finalText='',interim='';
+  const done=()=>{if(fin) return;fin=true;live=false;o.onEnd((finalText+' '+interim).trim())};
+  function go(){
+    rec=new RP_SR();rec.lang='en-US';rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
+    rec.onresult=e=>{
+      let f='',it='';
+      for(let i=0;i<e.results.length;i++){const r=e.results[i];if(r.isFinal) f+=r[0].transcript+' ';else it+=r[0].transcript}
+      finalText=(base+' '+f).replace(/\s+/g,' ').trim();interim=it.trim();o.onUpdate(finalText,interim);
+    };
+    rec.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted') return;stopReq=true;o.onError(e.error)};
+    rec.onend=()=>{
+      if(live&&!stopReq&&!fin){base=(finalText+' '+interim).trim();finalText=base;interim='';try{go();return}catch(_){}}
+      done();
+    };
+    rec.start();
+  }
+  return {
+    start(){if(!RP_SR){o.onError('unsupported');return}fin=false;live=true;stopReq=false;base=finalText=interim='';try{go()}catch(e){fin=true;live=false;o.onError('start')}},
+    stop(){if(fin) return;stopReq=true;try{rec.stop()}catch(e){done()}},
+    abort(){if(fin) return;stopReq=true;fin=true;live=false;try{rec.abort()}catch(e){}},
+    text:()=>(finalText+' '+interim).trim(),
+  };
+}
+
+// ---- scoring: both texts are tokenized the same way ("I'm" = "i am", "10" = "ten", "$5" = "5 dollars"),
+// aligned word by word (Levenshtein), and every story word is ok / part / bad (another word said) / miss.
+// score = story words said right / story words (a word split into two tokens, said half right, counts half).
+const RP_CONTR={"i'm":"i am","you're":"you are","we're":"we are","they're":"they are","he's":"he is","she's":"she is","it's":"it is",
+"that's":"that is","what's":"what is","where's":"where is","who's":"who is","there's":"there is","here's":"here is",
+"i've":"i have","you've":"you have","we've":"we have","they've":"they have","i'll":"i will","you'll":"you will","we'll":"we will",
+"they'll":"they will","he'll":"he will","she'll":"she will","it'll":"it will","i'd":"i would","you'd":"you would","we'd":"we would",
+"they'd":"they would","he'd":"he would","she'd":"she would","don't":"do not","doesn't":"does not","didn't":"did not","can't":"can not",
+"cannot":"can not","won't":"will not","wouldn't":"would not","shouldn't":"should not","couldn't":"could not","isn't":"is not",
+"aren't":"are not","wasn't":"was not","weren't":"were not","haven't":"have not","hasn't":"has not","hadn't":"had not","let's":"let us",
+"gonna":"going to","wanna":"want to","ok":"okay","mr":"mister","mrs":"missus","dr":"doctor"};
+const RP_NUM=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+const RP_TENS={20:'twenty',30:'thirty',40:'forty',50:'fifty',60:'sixty',70:'seventy',80:'eighty',90:'ninety'};
+const rpNumW=n=>{n=+n;if(n<=20) return RP_NUM[n];const t=Math.floor(n/10)*10,o=n%10;return RP_TENS[t]+(o?' '+RP_NUM[o]:'')};
+function rpTok(text){
+  text=String(text||'').replace(/\$(\d+)(?:\.(\d{1,2}))?/g,(_,d,c)=>`${d} dollars`+(c&&+c?` and ${+c} cents`:''));
+  const words=text.trim().split(/\s+/).filter(Boolean),toks=[];
+  words.forEach((w,wi)=>{
+    const s=w.toLowerCase().replace(/[’‘`]/g,"'").replace(/%/g,' percent ').replace(/[^a-z0-9' ]/g,'').replace(/^'+|'+$/g,'');
+    s.split(' ').forEach(part=>{
+      if(!part) return;
+      let o=RP_CONTR[part]||part;
+      if(/^\d+$/.test(o)&&+o<100) o=rpNumW(o);
+      else if(/^[a-z]+'s$/.test(o)) o=o.slice(0,-2)+' s';
+      o.split(' ').forEach(t=>{if(t) toks.push({t,w:wi})});
+    });
+  });
+  return {words,toks};
+}
+function rpAlign(ref,hyp){
+  const n=ref.length,m=hyp.length,D=Array.from({length:n+1},()=>new Int32Array(m+1));
+  for(let i=0;i<=n;i++) D[i][0]=i;for(let j=0;j<=m;j++) D[0][j]=j;
+  for(let i=1;i<=n;i++) for(let j=1;j<=m;j++) D[i][j]=Math.min(D[i-1][j-1]+(ref[i-1]===hyp[j-1]?0:1),D[i-1][j]+1,D[i][j-1]+1);
+  const refSt=new Array(n).fill('miss'),hypSt=new Array(m).fill('extra'),refSaid=new Array(n).fill(null);
+  let i=n,j=m;
+  while(i>0||j>0){
+    if(i>0&&j>0&&ref[i-1]===hyp[j-1]&&D[i][j]===D[i-1][j-1]){refSt[i-1]='ok';hypSt[j-1]='ok';i--;j--}
+    else if(i>0&&j>0&&D[i][j]===D[i-1][j-1]+1){refSt[i-1]='bad';hypSt[j-1]='bad';refSaid[i-1]=hyp[j-1];i--;j--}
+    else if(i>0&&D[i][j]===D[i-1][j]+1){refSt[i-1]='miss';i--}
+    else{hypSt[j-1]='extra';j--}
+  }
+  return {refSt,hypSt,refSaid};
+}
+function rpScore(answer,heardText){
+  const ref=rpTok(answer),h=rpTok(heardText),set=new Set(ref.toks.map(t=>t.t));
+  const ht=[];   // "off peak" heard for "off-peak": join two heard tokens when the joined form is in the story
+  for(let i=0;i<h.toks.length;i++){const a=h.toks[i],b=h.toks[i+1];if(b&&(!set.has(a.t)||!set.has(b.t))&&set.has(a.t+b.t)){ht.push({t:a.t+b.t,w:a.w});i++}else ht.push(a)}
+  const a=rpAlign(ref.toks.map(t=>t.t),ht.map(t=>t.t));
+  const per=ref.words.map(()=>({ok:0,total:0,said:[]}));
+  ref.toks.forEach((tk,k)=>{const p=per[tk.w];p.total++;if(a.refSt[k]==='ok') p.ok++;if(a.refSaid[k]) p.said.push(a.refSaid[k])});
+  const st=per.map(p=>!p.total||p.ok===p.total?'ok':p.ok?'part':p.said.length?'bad':'miss');
+  const said=per.map((p,k)=>st[k]==='bad'||st[k]==='part'?p.said.join(' '):'');
+  const hw=h.words.map(()=>[]);ht.forEach((tk,k)=>hw[tk.w].push(a.hypSt[k]));
+  const ok=st.filter(s=>s==='ok').length,part=st.filter(s=>s==='part').length,total=st.length;
+  return {st,said,words:ref.words,ok,part,total,score:total?Math.round((ok+part/2)/total*100):0,
+    heard:h.words.map((w,k)=>({w,st:!hw[k].length||hw[k].every(x=>x==='ok')?'ok':hw[k].every(x=>x==='extra')?'extra':'bad'}))};
+}
+
+// ---- the practice overlay
+let RP=null;   // {s, phase:'ready'|'listen'|'speak'|'result', tok, pass, rec, iv, t0, left, final, interim, err, res, ko}
+const RP_SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+const RP_MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11.5" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>';
+const RP_C=2*Math.PI*80;
+const rpRing=(cls,icon,frac)=>`<div class="rpring ${cls}" id="rpRing"><svg class="ring" viewBox="0 0 180 180" aria-hidden="true"><circle class="rbg" cx="90" cy="90" r="80" stroke-width="10" fill="none"/><circle class="rfg" id="rpArc" cx="90" cy="90" r="80" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${RP_C}" stroke-dashoffset="${RP_C*(1-frac)}"/></svg><div class="rin">${icon}</div></div>`;
+function rpOpen(id){
+  const s=rpById(id);if(!s) return;
+  rpStopAll();
+  RP={s,phase:'ready',tok:0,pass:0};
+  $('rp').hidden=false;
+  try{window.history.pushState({rp:1},'')}catch(e){}
+  rpRender();
+}
+function rpStopAll(){
+  if(!RP) return;
+  RP.tok++;clearInterval(RP.iv);clearTimeout(RP.safety);rpStopAudio();
+  if(RP.rec){RP.rec.abort();RP.rec=null}
+}
+function rpClose(fromBack){
+  if($('rp').hidden) return;
+  rpStopAll();RP=null;$('rp').hidden=true;$('rp').innerHTML='';
+  if(!fromBack&&window.history.state&&window.history.state.rp){popIgnore++;window.history.back()}
+  if(curTab==='repeat') renderRepeat();
+}
+function rpHead(){
+  const s=RP.s;
+  return `<div class="lhead"><button class="linkbtn" id="rpQuit" type="button">${RP.phase==='result'||RP.phase==='ready'?'Close':'Quit'}</button><span class="lcount" data-noi18n><span class="rp-lv">Lv ${s.level}</span>${esc(RK(RP_LV[s.level],RP_LV_KO[s.level]))}</span><span style="width:44px"></span></div>`;
+}
+function rpRender(){
+  if(!RP) return;
+  const s=RP.s,el=$('rp'),mine=s.id.startsWith('u');
+  let body='',foot='';
+  if(RP.phase==='ready'){
+    const b=rpBest(s.id);
+    body=`<h2 class="rptitle" data-noi18n>${esc(s.title)}</h2><div class="rpsub" data-noi18n>${RK(rpWords(s.text)+' words',rpWords(s.text)+'단어')}${b?RK(` · best ${b.best}% · ${b.n} ${b.n===1?'try':'tries'}`,` · 최고 ${b.best}% · ${b.n}회`):''}</div>
+      <div class="rpstage">${rpRing('listen',RP_SPK,0)}
+        <div class="card" style="text-align:left;gap:6px;max-width:460px">
+          <div style="font:800 15px var(--f-ui)">1. Listen to the story twice. The text stays hidden.</div>
+          <div style="font:800 15px var(--f-ui)">2. After the beep, say it back as closely as you can.</div>
+          <div style="font:800 15px var(--f-ui)">3. You have 1 minute. Tap Done when you finish.</div>
+        </div>
+        ${RP_SR?'':'<div class="rpmsg">Speech recognition is not available in this browser. Try Safari or Chrome.</div>'}
+      </div>
+      <details class="card" style="gap:8px"><summary style="font:800 14px var(--f-ui);color:var(--muted);cursor:pointer">Show the story</summary><div class="rpdoc" data-noi18n>${esc(s.text)}</div></details>`;
+    foot=`${mine?'<button class="btn ghost" id="rpEdit" type="button">Edit</button>':''}<button class="btn purple" id="rpGo" type="button">Start</button>`;
+  }else if(RP.phase==='listen'){
+    body=`<h2 class="rptitle" data-noi18n>${esc(s.title)}</h2>
+      <div class="rpstage">${rpRing('listen pulse',RP_SPK,RP.pass/2)}
+        <div class="rpbig" data-noi18n>${RK('Listen','듣기')} ${RP.pass} / 2</div>
+        <div class="rpdots"><i class="${RP.pass>1?'done':'on'}"></i><i class="${RP.pass===2?'on':''}"></i></div>
+        <div class="rpsub">${RP.pass<2?'Listen carefully. It plays once more.':'Last time. Get ready to speak after the beep.'}</div>
+      </div>`;
+    foot=`<button class="btn ghost" id="rpSkip" type="button">Skip to speaking</button>`;
+  }else if(RP.phase==='speak'){
+    const err=RP.err;
+    body=`<h2 class="rptitle" data-noi18n>${esc(s.title)}</h2>
+      <div class="rpstage">${rpRing((err?'':'pulse')+(RP.left<=10?' low':''),RP_MIC,RP.left/RP_SECS)}
+        <div class="rpbig${RP.left<=10?' low':''}" id="rpLeft">${err?'':RP.left}</div>
+        ${err?`<div class="rpmsg">${esc(rpErrText(err))}</div>`:`<div class="rpsub" id="rpHint">${RP.final||RP.interim?'':'Speak now'}</div>`}
+        <div class="rplive" id="rpLive" data-noi18n></div>
+      </div>`;
+    foot=err&&err!=='unsupported'?`<button class="btn purple" id="rpMicGo" type="button">Tap to speak</button>`:err?'':`<button class="btn purple" id="rpDone" type="button">Done</button>`;
+  }else{
+    const r=RP.res,lbl=r.score>=90?'Excellent!':r.score>=70?'Great job!':r.score>=40?'Good try!':'Keep practicing!';
+    const doc=r.words.map((w,k)=>{const st=r.st[k];return st==='ok'?`<span class="w ok">${esc(w)}</span>`:st==='miss'?`<span class="w miss">${esc(w)}</span>`:`<span class="w bad">${esc(w)}${r.said[k]?`<small>(${esc(r.said[k])})</small>`:''}</span>`}).join(' ');
+    const heard=r.heard.length?r.heard.map(h=>`<span class="w ${h.st==='ok'?'ok':h.st==='extra'?'extra':'bad'}">${esc(h.w)}</span>`).join(' '):`<span class="w extra">${RK('(nothing was heard)','(들린 말이 없어요)')}</span>`;
+    const b=rpBest(s.id);
+    body=`<h2 class="rptitle" data-noi18n>${esc(s.title)}</h2>
+      <div class="rpscore"><b style="color:${pctColor(r.score)}">${r.score}%</b><span data-noi18n>${RK(lbl,{'Excellent!':'훌륭해요!','Great job!':'잘했어요!','Good try!':'좋은 시도예요!','Keep practicing!':'조금 더 연습해 봐요!'}[lbl])} · ${RK(`${r.ok}${r.part?' (+'+r.part+' partly)':''} / ${r.total} words`,`${r.total}단어 중 ${r.ok}${r.part?' (+일부 '+r.part+')':''}`)}${b&&b.n>1?RK(` · best ${b.best}%`,` · 최고 ${b.best}%`):''}</span></div>
+      <div class="card"><span class="label">The story</span><div class="rpdoc" data-noi18n>${doc}</div>
+        <div class="rplegend"><span class="ok">■ said</span><span class="bad">■ different word (what you said)</span><span class="miss">■ missed</span></div>
+        <div class="rpko" id="rpKo" data-noi18n ${RP.ko?'':'hidden'}>${esc(RP.ko||'')}</div>
+        <div class="rptools"><button class="btn ghost" id="rpHear" type="button">🔊 Listen</button><button class="btn ghost" id="rpTr" type="button">${RP.ko?'Hide translation':'Translate'}</button></div></div>
+      <div class="card"><span class="label">What you said</span><div class="rpdoc" data-noi18n style="font-size:16px">${heard}</div></div>`;
+    foot=`<button class="btn ghost" id="rpEnd" type="button">Done</button><button class="btn purple" id="rpAgain" type="button">Try again</button>`;
+  }
+  el.innerHTML=rpHead()+`<div class="rpbody">${body}</div><div class="rpfoot">${foot}</div>`;
+  if(RP.phase==='speak') rpPaintLive();
+}
+function rpErrText(c){
+  if(c==='unsupported') return 'Speech recognition is not available in this browser. Try Safari or Chrome.';
+  if(c==='not-allowed'||c==='service-not-allowed') return 'The microphone or speech recognition was blocked. Allow it for this site, then tap to speak.';
+  if(c==='audio-capture') return 'No microphone was found.';
+  if(c==='network') return 'Speech recognition needs an internet connection.';
+  return 'Speech recognition stopped. Tap to speak.';
+}
+function rpPaintLive(){
+  const l=$('rpLive');if(!l||!RP) return;
+  l.innerHTML=esc(RP.final)+(RP.interim?` <span class="it">${esc(RP.interim)}</span>`:'');
+  const h=$('rpHint');if(h) h.textContent=RP.final||RP.interim?'':'Speak now';
+}
+function rpPaintTime(){
+  const n=$('rpLeft'),a=$('rpArc'),g=$('rpRing');if(!n||!RP) return;
+  n.textContent=RP.left;n.classList.toggle('low',RP.left<=10);
+  if(a) a.setAttribute('stroke-dashoffset',RP_C*(1-RP.left/RP_SECS));
+  if(g) g.classList.toggle('low',RP.left<=10);
+}
+$('rp').addEventListener('click',e=>{
+  const id=e.target.closest('button')&&e.target.closest('button').id;if(!id||!RP) return;
+  if(id==='rpQuit'||id==='rpEnd') rpClose();
+  else if(id==='rpGo'||id==='rpAgain'){rpAudioPrime();rpListen()}
+  else if(id==='rpSkip'){rpAudioPrime();RP.tok++;rpStopAudio();rpGoSpeak(RP.tok)}
+  else if(id==='rpDone') rpStopSpeak();
+  else if(id==='rpMicGo'){rpAudioPrime();rpSpeak()}
+  else if(id==='rpEdit') rpForm(RP.s);
+  else if(id==='rpHear'){rpAudioPrime();rpStopAudio();const tok=++RP.tok;rpSay(RP.s.text,tok)}
+  else if(id==='rpTr') rpTranslate();
+});
+async function rpListen(){
+  rpStopAll();
+  const tok=RP.tok;
+  RP.phase='listen';RP.pass=1;RP.err='';RP.res=null;RP.ko='';
+  for(let k=1;k<=2;k++){
+    RP.pass=k;rpRender();
+    await rpSay(RP.s.text,tok);
+    if(!RP||RP.tok!==tok) return;
+    if(k<2) await srWait(1300);
+    if(!RP||RP.tok!==tok) return;
+  }
+  await srWait(350);
+  if(!RP||RP.tok!==tok) return;
+  rpGoSpeak(tok);
+}
+async function rpGoSpeak(tok){
+  rpBeep();
+  await srWait(480);   // let the beep finish before the microphone opens
+  if(!RP||RP.tok!==tok) return;
+  rpSpeak();
+}
+function rpSpeak(){
+  rpStopAll();
+  const tok=RP.tok;
+  Object.assign(RP,{phase:'speak',left:RP_SECS,final:'',interim:'',err:'',stopping:false});
+  rpRender();
+  RP.rec=rpRecognizer({
+    onUpdate(f,i){if(!RP||RP.tok!==tok) return;RP.final=f;RP.interim=i;rpPaintLive()},
+    onError(code){if(!RP||RP.tok!==tok) return;clearInterval(RP.iv);if(!RP.final&&!RP.interim){RP.err=code;rpRender()}},
+    onEnd(text){if(!RP||RP.tok!==tok||RP.phase!=='speak') return;if(!text&&RP.err&&!RP.stopping) return;rpFinish(text)},
+  });
+  RP.rec.start();
+  if(RP.err) return;
+  RP.t0=Date.now();
+  RP.iv=setInterval(()=>{
+    if(!RP||RP.tok!==tok) return;
+    RP.left=Math.max(0,RP_SECS-Math.floor((Date.now()-RP.t0)/1000));rpPaintTime();
+    if(RP.left<=0) rpStopSpeak();
+  },250);
+}
+function rpStopSpeak(){
+  if(!RP||RP.phase!=='speak'||RP.stopping) return;
+  RP.stopping=true;clearInterval(RP.iv);
+  const tok=RP.tok,b=$('rpDone');if(b){b.disabled=true;b.textContent='Checking…'}
+  if(RP.rec) RP.rec.stop();
+  RP.safety=setTimeout(()=>{if(RP&&RP.tok===tok&&RP.phase==='speak') rpFinish(RP.rec?RP.rec.text():(RP.final+' '+RP.interim).trim())},2500);   // some browsers never end the session
+}
+function rpFinish(text){
+  clearInterval(RP.iv);clearTimeout(RP.safety);
+  if(RP.rec){RP.rec.abort();RP.rec=null}
+  RP.tok++;
+  const s=RP.s,said=String(text||(RP.final+' '+RP.interim)).replace(/\s+/g,' ').trim();
+  RP.res=rpScore(s.text,said);RP.phase='result';
+  const x=xt();
+  x.rtries.unshift({id:xtId(),at:new Date().toISOString(),sid:s.id,title:s.title,level:s.level,ok:RP.res.ok,total:RP.res.total,score:RP.res.score,said:said.slice(0,3000)});
+  x.rtries=x.rtries.slice(0,500);xtPush();
+  rpRender();
+  if(RP.res.score>=90){chime();setTimeout(fanfare,250)}else if(RP.res.score>=70) chime();
+}
+async function rpTranslate(){
+  if(RP.ko){RP.ko='';rpRender();return}
+  if(!settings.translateKey){toast('Add a Google Translate key in Me → Settings → Google Translate.',3000);return}
+  const b=$('rpTr');if(b){b.disabled=true;b.textContent='Translating…'}
+  try{RP.ko=(await translateManyKo([RP.s.text]))[0];if(RP.ko) RP.ko=RP.ko.replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,'&')}catch(e){toast(e.message,3000)}
+  if(RP) rpRender();
+}
+
+// ---- add / edit your own story (synced with XT.rstories)
+function rpForm(s){
+  const lv0=s?s.level:(rpLvSel!=='all'?+rpLvSel:3);
+  const ai=aiKey();
+  openSheet(s?'Edit story':'New story',`<div class="rpform" style="display:flex;flex-direction:column;gap:10px">
+    <span class="fieldlabel">Title</span><input class="input bigin" id="rfTitle" maxlength="120" placeholder="e.g. The Spare Key" value="${s?esc(s.title):''}" autocomplete="off">
+    <span class="fieldlabel">Level</span><div class="rplvpick" id="rfLv">${[1,2,3,4,5].map(l=>`<button type="button" data-l="${l}" aria-pressed="${l===lv0}">${l}</button>`).join('')}</div>
+    <div class="note" id="rfLvName" style="font-size:13px" data-noi18n></div>
+    <span class="fieldlabel">Story</span><textarea id="rfText" rows="7" maxlength="3000" placeholder="Paste or type a short story in English." autocomplete="off">${s?esc(s.text):''}</textarea>
+    <div class="note" id="rfCount" data-noi18n></div>
+    ${ai?`<button class="btn ghost" id="rfAi" type="button" data-noi18n>${RK('✦ Write with '+esc(AI[aiProv()].name),'✦ '+esc(AI[aiProv()].name)+'로 쓰기')}</button>`:'<p class="note">Add an AI key in Me → Settings → AI to write stories with AI.</p>'}
+    <div class="msg" id="rfMsg"></div>
+    <div class="row" style="gap:10px">${s?'<button class="btn danger" id="rfDel" type="button" style="flex:1">Delete</button>':''}<button class="btn purple" id="rfSave" type="button" style="flex:2">Save</button></div>
+  </div>`);
+  let lv=lv0;
+  const paintLv=()=>{$('rfLv').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===lv));$('rfLvName').textContent=`Lv ${lv} · ${RK(RP_LV[lv],RP_LV_KO[lv])}`};
+  const paintN=()=>{const n=rpWords($('rfText').value);$('rfCount').textContent=RK(n+' words',n+'단어')};
+  paintLv();paintN();
+  $('rfLv').onclick=e=>{const b=e.target.closest('[data-l]');if(b){lv=+b.dataset.l;paintLv()}};
+  $('rfText').oninput=paintN;
+  const msg=(t,err)=>{$('rfMsg').className='msg'+(err?' err':'');$('rfMsg').textContent=t};
+  if($('rfAi')) $('rfAi').onclick=async()=>{
+    const b=$('rfAi');b.disabled=true;msg('Writing…');
+    const topic=$('rfTitle').value.trim();
+    try{
+      const raw=await aiComplete('You write short original English stories for a listen-and-retell speaking drill: the learner hears the story twice, then retells it from memory. Use first person, everyday situations, a clear order of events and a small twist or ending. Plain text, no dialogue lines, no line breaks. Reply with JSON only: {"title": "...", "text": "..."}',
+        `Level ${lv} of 5 (${RP_LV[lv]}): ${RP_GUIDE[lv]}${topic?`\nTopic or title: ${topic}`:'\nPick a fresh everyday topic.'}`);
+      const m=String(raw).match(/\{[\s\S]*\}/);const j=JSON.parse(m?m[0]:raw);
+      if(!j||!j.text) throw new Error('The AI sent nothing usable. Try again.');
+      $('rfText').value=String(j.text).replace(/\s+/g,' ').trim();if(!topic&&j.title) $('rfTitle').value=String(j.title).slice(0,120);
+      paintN();msg('');
+    }catch(e){msg(e.message||'Could not write a story.',true)}
+    b.disabled=false;b.textContent=RK('✦ Write again','✦ 다시 쓰기');
+  };
+  $('rfSave').onclick=()=>{
+    const title=$('rfTitle').value.trim(),text=$('rfText').value.replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,' ').trim();
+    if(!text){msg('Write the story first.',true);return}
+    if(rpWords(text)>200){msg('Keep it under 200 words so you can say it in 1 minute.',true);return}
+    const now=Date.now(),x=xt();
+    let it=s&&x.rstories.find(r=>r.id===s.id);
+    if(it) Object.assign(it,{title:title||'Untitled',level:lv,text,updated:now});
+    else{it={id:'u'+xtId(),title:title||'Untitled',level:lv,text,created:now,updated:now};x.rstories.push(it)}
+    xtPush();closeSheet();
+    if(RP&&s&&RP.s.id===it.id){RP.s=rpById(it.id);rpRender()}
+    else{rpLvSel=String(lv);lsSet('wm.rpLv',rpLvSel)}
+    if(curTab==='repeat') renderRepeat();
+    toast('Saved');
+  };
+  if($('rfDel')) $('rfDel').onclick=()=>{
+    const b=$('rfDel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}
+    const x=xt(),it=x.rstories.find(r=>r.id===s.id);
+    if(it){for(const k of Object.keys(it)) if(k!=='id') delete it[k];Object.assign(it,{deleted:true,updated:Date.now()})}
+    xtPush();closeSheet();
+    if(RP&&RP.s.id===s.id) rpClose();
+    if(curTab==='repeat') renderRepeat();
+  };
+}
+// leaving the app: listening goes back to the start screen, speaking is checked with what was said so far
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'||!RP) return;
+  if(RP.phase==='listen'){rpStopAll();RP.phase='ready';rpRender()}
+  else if(RP.phase==='speak'&&!RP.err) rpStopSpeak();
+});
+// Home's top-right button (v2.59.0): your Google picture, or a person icon; opens Me
+function meBtnPaint(){
+  const b=$('meBtn');if(!b) return;
+  if(acct==='cloud'&&user&&user.picture) b.innerHTML=`<img src="${esc(user.picture)}" alt="" referrerpolicy="no-referrer">`;
+  else if(acct==='cloud'&&user) b.textContent=(user.name||user.email||'?')[0].toUpperCase();
+  else b.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7z"/></svg>';
+}
+
 // ---------- me ----------
 // Settings menu: add new settings here; each opens its own page with a back button.
 const SETTINGS_MENU=[
@@ -6768,6 +7269,7 @@ window.addEventListener('popstate',e=>{
   if(!$('pop').hidden){closePop();urlRestore();return}   // sheets and the word popup have no history entry of their own
   if(!$('sheet').hidden){closeSheet();urlRestore();return}
   if(!$('vread').hidden){vrClose(true);return}
+  if(!$('rp').hidden){if(!$('sheet').hidden) closeSheet();rpClose(true);return}
   routeApply(parseRoute());
 });
 async function loadSettings(){
@@ -7097,6 +7599,7 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1) e.preventDefaul
 
 // ---------- Korean dictionary (exact interface strings, then patterns) ----------
 const I18N_KO={
+'Skip to speaking':'바로 말하기','Add a Google Translate key in Me → Settings → Google Translate.':'나 → 설정 → Google 번역에서 Google 번역 키를 넣어 주세요.','Write the story first.':'먼저 스토리를 써 주세요.','Listen to a short story twice. After the beep, say it back from memory. You have 1 minute.':'짧은 스토리를 두 번 들려줘요. 삐 소리가 나면 기억나는 대로 똑같이 말해 보세요. 시간은 1분이에요.','No stories at this level yet.':'이 레벨에는 아직 스토리가 없어요.','1. Listen to the story twice. The text stays hidden.':'1. 스토리를 두 번 들어요. 글은 보이지 않아요.','2. After the beep, say it back as closely as you can.':'2. 삐 소리가 나면 최대한 똑같이 따라 말해요.','3. You have 1 minute. Tap Done when you finish.':'3. 시간은 1분이에요. 다 말했으면 완료를 누르세요.','Show the story':'스토리 보기','Speech recognition is not available in this browser. Try Safari or Chrome.':'이 브라우저에서는 음성 인식을 쓸 수 없어요. Safari나 Chrome에서 해 보세요.','Speak now':'지금 말하세요','Speak now ':'지금 말하세요','Listen carefully. It plays once more.':'잘 들어보세요. 한 번 더 들려줘요.','Last time. Get ready to speak after the beep.':'마지막이에요. 삐 소리 뒤에 바로 말할 준비를 하세요.','Tap to speak':'눌러서 말하기','Checking…':'확인 중…','The microphone or speech recognition was blocked. Allow it for this site, then tap to speak.':'마이크나 음성 인식이 막혀 있어요. 이 사이트에 허용한 뒤 눌러서 말하세요.','No microphone was found.':'마이크를 찾지 못했어요.','Speech recognition needs an internet connection.':'음성 인식은 인터넷 연결이 필요해요.','Speech recognition stopped. Tap to speak.':'음성 인식이 멈췄어요. 눌러서 다시 말하세요.','The story':'스토리','What you said':'내가 말한 것','■ said':'■ 맞음','■ different word (what you said)':'■ 다른 단어 (내가 말한 것)','■ missed':'■ 빠뜨림','Hide translation':'번역 숨기기','Add an AI key in Me → Settings → AI to write stories with AI.':'AI로 스토리를 쓰려면 나 → 설정 → AI에서 AI 키를 넣어 주세요.','Paste or type a short story in English.':'짧은 영어 스토리를 붙여넣거나 입력하세요.','e.g. The Spare Key':'예: The Spare Key','Keep it under 200 words so you can say it in 1 minute.':'1분 안에 말할 수 있게 200단어 이하로 써 주세요.','The AI sent nothing usable. Try again.':'AI가 쓸 만한 답을 보내지 않았어요. 다시 해 보세요.','Could not write a story.':'스토리를 쓰지 못했어요.',
 'Reading':'읽기','Reading mode':'읽기 모드','No transcript for this video yet.':'이 영상은 아직 자막이 없어요.',
 'Slash reading voice':'끊어읽기 목소리',"Slash reading reads each sentence in one go and pauses at every slash. This needs a Neural2 Google voice — the voice you picked can't mark the slashes.":'끊어읽기는 문장을 한 번에 읽고 / 마다 잠깐 쉬어요. 이 기능은 구글 Neural2 목소리에서만 돼요. 지금 고른 목소리는 / 위치를 표시할 수 없어요.','Choose a Neural2 voice in Me → Settings → Voice.':'나 → 설정 → 음성에서 Neural2 목소리를 골라 주세요.','Open Voice settings':'음성 설정 열기',
 'Reading mode':'읽기 모드','Reading settings':'읽기 설정','Layout':'보기','Line by line':'한 줄씩','Paragraphs':'이어붙여 읽기','Background':'배경','Auto':'자동','No transcript yet.':'아직 자막이 없어요.','Clean up transcript':'자막 정리하기','Undo +0.5 s shift':'+0.5초 밀기 되돌리기','Shift sentences 0.5 s later':'문장 0.5초 뒤로 밀기','Sentence times moved back 0.5 s earlier.':'문장 시간을 0.5초 앞으로 되돌렸어요.','Every sentence now plays 0.5 s later.':'모든 문장을 0.5초 뒤로 밀었어요.','The transcript is already clean.':'자막이 이미 깔끔해요.',

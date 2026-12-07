@@ -25,7 +25,7 @@ import { FREQ_WORDS } from './freq.js';
 //                        (newest first, max 100). POST /api/share {email, entries} adds one; GET /api/inbox lists them (no html);
 //                        POST /api/inbox/accept {id} → {entries} once (then "used", 409); POST /api/inbox/decline {id}
 //   wm:note:<word>     → shared notes on a word (anyone signed in can edit) {text, at, by, history:[{at, by, text}]}
-//   wm:extra:<sub>     → saved sentences + video test results {sentences:[…], vtests:[…], updatedAt} (merged per item)
+//   wm:extra:<sub>     → saved sentences + video test results + Repeat tab {sentences:[…], vtests:[…], paused, rstories:[…], rtries:[…], updatedAt} (merged per item)
 //   wm:dict3:<word>    → cached dictionary entry (90 days; "not found" for 1 day)
 //   wm:vt:<videoId>    → video transcript {sentences:[{text,start,end}], source} (shared by video, 1 year)
 //   wm:vtr:<videoId>   → Korean translations of that transcript {index: text} (1 year)
@@ -83,7 +83,7 @@ export default {
     return env.ASSETS.fetch(request);
   },
 };
-const APP_PATH = /^\/(story|words|video|writing|me)(\/[A-Za-z0-9_-]{1,32})?\/?$/;
+const APP_PATH = /^\/(story|words|video|repeat|writing|me)(\/[A-Za-z0-9_-]{1,32})?\/?$/;
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -401,7 +401,7 @@ async function getExtra(request, env) {
   const user = await currentUser(request, env);
   if (!user) return json({ error: 'Not signed in' }, 401);
   const d = await env.WORDS.get(`wm:extra:${user.sub}`, 'json').catch(() => null);
-  return json(d || { sentences: [], vtests: [], paused: { at: 0, data: null }, updatedAt: null });
+  return json(d || { sentences: [], vtests: [], paused: { at: 0, data: null }, rstories: [], rtries: [], updatedAt: null });
 }
 async function putExtra(request, env) {
   const user = await currentUser(request, env);
@@ -438,7 +438,27 @@ async function putExtra(request, env) {
   const okP = p => p && typeof p === 'object' && typeof p.at === 'number' && (p.data === null || (typeof p.data === 'object' && JSON.stringify(p.data).length < 200000));
   let paused = okP(cur.paused) ? cur.paused : { at: 0, data: null };
   if (body && okP(body.paused) && body.paused.at > paused.at) paused = body.paused;
-  const rec = { sentences, vtests, paused, updatedAt: new Date().toISOString() };
+  // Repeat tab: your own stories (by `updated`, tombstones 60 days, max 300) and tries (by id, newest 500)
+  const rsm = new Map();
+  for (const x of [...(cur.rstories || []), ...((body && body.rstories) || [])]) {
+    if (!idOk(x)) continue;
+    const c = x.deleted ? { id: x.id, updated: Number(x.updated) || 0, deleted: true } : {
+      id: x.id, title: String(x.title || '').slice(0, 120), level: Math.min(5, Math.max(1, Math.round(+x.level) || 3)),
+      text: String(x.text || '').slice(0, 3000), created: Number(x.created) || 0, updated: Number(x.updated) || 0 };
+    const o = rsm.get(c.id);
+    if (!o || c.updated >= o.updated) rsm.set(c.id, c);
+  }
+  const rstories = [...rsm.values()].filter(x => !x.deleted || x.updated > cutoff).slice(-300);
+  const rtm = new Map();
+  for (const x of [...(cur.rtries || []), ...((body && body.rtries) || [])]) {
+    if (!idOk(x) || typeof x.sid !== 'string' || !x.sid || x.sid.length > 40) continue;
+    if (rtm.has(x.id)) continue;
+    rtm.set(x.id, { id: x.id, at: String(x.at || '').slice(0, 40), sid: x.sid, title: String(x.title || '').slice(0, 120),
+      level: Math.min(5, Math.max(1, Math.round(+x.level) || 3)), ok: +x.ok || 0, total: +x.total || 0,
+      score: Math.min(100, Math.max(0, Math.round(+x.score) || 0)), said: String(x.said || '').slice(0, 3000) });
+  }
+  const rtries = [...rtm.values()].sort((a, b) => a.at < b.at ? 1 : -1).slice(0, 500);
+  const rec = { sentences, vtests, paused, rstories, rtries, updatedAt: new Date().toISOString() };
   await env.WORDS.put(key, JSON.stringify(rec));
   return json(rec);
 }
