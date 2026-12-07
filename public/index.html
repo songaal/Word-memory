@@ -1037,6 +1037,10 @@ html.vrd .vrbody{overflow:visible;min-height:0}
 .rpstage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;min-height:260px}
 .rpring{position:relative;width:180px;height:180px;display:grid;place-items:center}
 .rpring svg.ring{position:absolute;inset:0;transform:rotate(-90deg)}
+.rpring.count svg.ring{transform:scaleX(-1) rotate(-90deg)}   /* the time ring empties from the right */
+.rpmeter{display:flex;align-items:center;justify-content:center;gap:4px;height:44px}
+.rpmeter i{width:6px;height:44px;border-radius:3px;background:var(--purple);transform:scaleY(.08);transform-origin:center;transition:transform .06s linear}
+.rpring.low~.rpmeter i{background:var(--red)}
 .rpring .rbg{stroke:var(--line)}
 .rpring .rfg{stroke:var(--purple);transition:stroke-dashoffset .25s linear,stroke .3s}
 .rpring.low .rfg{stroke:var(--red)}
@@ -1224,7 +1228,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.59.1</span> · <span class="version-date">2026/12/07</span></p>
+          <p class="note"><span class="version-tag">v2.59.2</span> · <span class="version-date">2026/12/07</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -6689,16 +6693,26 @@ function rpAudioPrime(){
   gPrime();
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended') actx.resume()}catch(e){}
 }
-function rpBeep(){
+// "Ding-dong" (v2.59.2): before each of the two readings and before the microphone opens (it replaced the beep)
+function rpDingDong(){
   try{
     actx=actx||new (window.AudioContext||window.webkitAudioContext)();
     if(actx.state==='suspended') actx.resume();
-    const t=actx.currentTime+.02,o=actx.createOscillator(),g=actx.createGain();
-    o.type='sine';o.frequency.value=880;
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.015);g.gain.setValueAtTime(.5,t+.3);g.gain.exponentialRampToValueAtTime(.0008,t+.42);
-    o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.45);
+    const t=actx.currentTime+.02,out=actx.createGain();out.gain.value=.8;out.connect(actx.destination);
+    const bell=(f,at,len,vol)=>{
+      [[1,1],[2,.22],[3,.06]].forEach(([m,v])=>{
+        const o=actx.createOscillator(),g=actx.createGain();
+        o.type='sine';o.frequency.value=f*m;
+        g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol*v,at+.008);
+        g.gain.exponentialRampToValueAtTime(.0008,at+len/(m>1?m*.8:1));
+        o.connect(g);g.connect(out);o.start(at);o.stop(at+len+.05);
+      });
+    };
+    bell(1318.5,t,.7,.36);       // ding (E6)
+    bell(1046.5,t+.32,1.0,.36);  // dong (C6)
   }catch(e){}
 }
+async function rpDing(tok){rpDingDong();await srWait(1100);return !!RP&&RP.tok===tok}
 const rpSentences=t=>(String(t).replace(/\s+/g,' ').match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g)||[t]).map(x=>x.trim()).filter(Boolean);
 // Read the whole story once: the Google voice when a Google key is set (one request, cached), else the device voice sentence by sentence
 // Speed and the pause between sentences (v2.59.1): per device only, localStorage wm.rpCfg {rate, pause}; default 0.7× and 1 s
@@ -6857,7 +6871,7 @@ function rpOpen(id){
 }
 function rpStopAll(){
   if(!RP) return;
-  RP.tok++;clearInterval(RP.iv);clearTimeout(RP.safety);rpStopAudio();
+  RP.tok++;clearInterval(RP.iv);clearTimeout(RP.safety);rpStopAudio();rpMeterStop();
   if(RP.rec){RP.rec.abort();RP.rec=null}
 }
 function rpClose(fromBack){
@@ -6898,7 +6912,8 @@ function rpRender(){
   }else if(RP.phase==='speak'){
     const err=RP.err;
     body=`<h2 class="rptitle" data-noi18n>${esc(s.title)}</h2>
-      <div class="rpstage">${rpRing((err?'':'pulse')+(RP.left<=10?' low':''),RP_MIC,RP.left/RP_SECS)}
+      <div class="rpstage">${rpRing('count'+(err?'':' pulse')+(RP.left<=10?' low':''),RP_MIC,RP.left/RP_SECS)}
+        ${err?'':rpMeterHTML()}
         <div class="rpbig${RP.left<=10?' low':''}" id="rpLeft">${err?'':RP.left}</div>
         ${err?`<div class="rpmsg">${esc(rpErrText(err))}</div>`:`<div class="rpsub" id="rpHint">${RP.final||RP.interim?'':'Speak now'}</div>`}
         <div class="rplive" id="rpLive" data-noi18n></div>
@@ -6957,6 +6972,7 @@ async function rpListen(){
   RP.phase='listen';RP.pass=1;RP.err='';RP.res=null;RP.ko='';
   for(let k=1;k<=2;k++){
     RP.pass=k;rpRender();
+    if(!await rpDing(tok)) return;   // ding-dong before each reading
     await rpSay(RP.s.text,tok);
     if(!RP||RP.tok!==tok) return;
     if(k<2) await srWait(Math.max(1500,rpCfg().pause*1000+800));
@@ -6967,9 +6983,7 @@ async function rpListen(){
   rpGoSpeak(tok);
 }
 async function rpGoSpeak(tok){
-  rpBeep();
-  await srWait(480);   // let the beep finish before the microphone opens
-  if(!RP||RP.tok!==tok) return;
+  if(!await rpDing(tok)) return;   // let the ding-dong finish before the microphone opens
   rpSpeak();
 }
 function rpSpeak(){
@@ -6977,12 +6991,7 @@ function rpSpeak(){
   const tok=RP.tok;
   Object.assign(RP,{phase:'speak',left:RP_SECS,final:'',interim:'',err:'',stopping:false});
   rpRender();
-  RP.rec=rpRecognizer({
-    onUpdate(f,i){if(!RP||RP.tok!==tok) return;RP.final=f;RP.interim=i;rpPaintLive()},
-    onError(code){if(!RP||RP.tok!==tok) return;clearInterval(RP.iv);if(!RP.final&&!RP.interim){RP.err=code;rpRender()}},
-    onEnd(text){if(!RP||RP.tok!==tok||RP.phase!=='speak') return;if(!text&&RP.err&&!RP.stopping) return;rpFinish(text)},
-  });
-  RP.rec.start();
+  rpRecBegin(tok);
   if(RP.err) return;
   RP.t0=Date.now();
   RP.iv=setInterval(()=>{
@@ -6991,15 +7000,81 @@ function rpSpeak(){
     if(RP.left<=0) rpStopSpeak();
   },250);
 }
+function rpRecBegin(tok){
+  const g=RP.gen=(RP.gen||0)+1;   // a restarted recognizer makes the old one's late events stale
+  RP.rec=rpRecognizer({
+    onUpdate(f,i){if(!RP||RP.tok!==tok||RP.gen!==g) return;RP.final=f;RP.interim=i;rpPaintLive();rpMeterBump()},
+    onError(code){
+      if(!RP||RP.tok!==tok||RP.gen!==g) return;
+      // the level meter holds the microphone and the recognizer could not get it: drop the meter on this device and try again
+      if(code==='audio-capture'&&rpMeter&&rpMeter.stream&&!RP.final&&!RP.interim){rpMeterConflict(tok);return}
+      clearInterval(RP.iv);rpMeterStop();if(!RP.final&&!RP.interim){RP.err=code;rpRender()}
+    },
+    onEnd(text){if(!RP||RP.tok!==tok||RP.gen!==g||RP.phase!=='speak') return;if(!text&&RP.err&&!RP.stopping) return;rpFinish(text)},
+  });
+  RP.rec.start();
+  if(!RP.err) rpMeterStart(tok);
+}
+// ---- level meter while speaking (v2.59.2): the microphone level through Web Audio (getUserMedia + AnalyserNode),
+// opened 0.4 s after the recognizer; without it (no permission, or turned off for this device) the bars jump on recognizer results.
+// If the meter seems to take the microphone from the recognizer (sound but no words for 4 s), it is turned off on this device (wm.rpNoMeter).
+let rpMeter=null;
+const RP_BARS=17;
+function rpMeterHTML(){return `<div class="rpmeter" id="rpMeter" aria-hidden="true">${'<i></i>'.repeat(RP_BARS)}</div>`}
+function rpMeterStart(tok){
+  rpMeterStop();
+  const M={lvl:0,pulse:0,raf:0,stream:null,an:null,src:null,buf:null,dead:false,loud:0,last:performance.now(),tok};rpMeter=M;
+  const shape=[...Array(RP_BARS)].map((_,i)=>.35+.65*Math.sin(Math.PI*(i+.5)/RP_BARS));
+  const draw=now=>{
+    if(M.dead) return;
+    const dt=Math.min(100,(now||performance.now())-M.last);M.last=now||performance.now();
+    let v=0;
+    if(M.an){M.an.getByteTimeDomainData(M.buf);let q=0;for(let i=0;i<M.buf.length;i++){const x=(M.buf[i]-128)/128;q+=x*x}v=Math.min(1,Math.sqrt(q/M.buf.length)*5)}
+    M.pulse*=.92;
+    const L=Math.max(v,M.pulse);M.lvl=L>M.lvl?M.lvl*.4+L*.6:M.lvl*.85+L*.15;
+    if(M.an&&RP&&RP.tok===M.tok&&!RP.final&&!RP.interim){if(v>.12) M.loud+=dt;if(M.loud>4000){rpMeterConflict(M.tok);return}}
+    const el=$('rpMeter');
+    if(el) el.querySelectorAll('i').forEach((b,i)=>{const h=Math.max(.08,Math.min(1,M.lvl*shape[i]*(.75+Math.random()*.5)));b.style.transform=`scaleY(${h.toFixed(3)})`});
+    M.raf=requestAnimationFrame(draw);
+  };
+  M.raf=requestAnimationFrame(draw);
+  if(lsGet('wm.rpNoMeter')||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)) return;
+  setTimeout(()=>{
+    if(M.dead) return;
+    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).then(st=>{
+      if(M.dead){st.getTracks().forEach(t=>t.stop());return}
+      M.stream=st;
+      try{
+        actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended') actx.resume();
+        M.src=actx.createMediaStreamSource(st);M.an=actx.createAnalyser();M.an.fftSize=1024;M.buf=new Uint8Array(M.an.fftSize);M.src.connect(M.an);
+      }catch(e){}
+    }).catch(()=>{});
+  },400);
+}
+function rpMeterBump(){if(rpMeter) rpMeter.pulse=Math.min(1,.55+Math.random()*.4)}
+function rpMeterStop(){
+  const M=rpMeter;if(!M) return;
+  M.dead=true;cancelAnimationFrame(M.raf);
+  try{M.src&&M.src.disconnect()}catch(e){}
+  if(M.stream) M.stream.getTracks().forEach(t=>t.stop());
+  rpMeter=null;
+}
+function rpMeterConflict(tok){
+  rpMeterStop();lsSet('wm.rpNoMeter','1');
+  if(!RP||RP.tok!==tok||RP.phase!=='speak') return;
+  if(RP.rec) RP.rec.abort();RP.rec=null;
+  rpRecBegin(tok);   // same timer; the bars now follow the recognizer only
+}
 function rpStopSpeak(){
   if(!RP||RP.phase!=='speak'||RP.stopping) return;
   RP.stopping=true;clearInterval(RP.iv);
   const tok=RP.tok,b=$('rpDone');if(b){b.disabled=true;b.textContent='Checking…'}
   if(RP.rec) RP.rec.stop();
+  rpMeterStop();
   RP.safety=setTimeout(()=>{if(RP&&RP.tok===tok&&RP.phase==='speak') rpFinish(RP.rec?RP.rec.text():(RP.final+' '+RP.interim).trim())},2500);   // some browsers never end the session
 }
 function rpFinish(text){
-  clearInterval(RP.iv);clearTimeout(RP.safety);
+  clearInterval(RP.iv);clearTimeout(RP.safety);rpMeterStop();
   if(RP.rec){RP.rec.abort();RP.rec=null}
   RP.tok++;
   const s=RP.s,said=String(text||(RP.final+' '+RP.interim)).replace(/\s+/g,' ').trim();
