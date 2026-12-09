@@ -422,6 +422,10 @@ button.chip:active{filter:brightness(.92)}
 .jtf small{font:800 11px var(--f-ui);color:var(--muted);background:var(--bg);border-radius:99px;padding:1px 6px;margin-left:2px}
 .jtf.on{background:var(--accent);border-color:var(--accent);border-bottom-color:var(--blue-d);color:#fff}
 .jtf.on small{background:#fff3;color:#fff}
+.rptags{margin:0 -2px -4px}
+#rfTagSug:empty{display:none}
+.si.rpi .rprowtags{grid-column:2 / 4;display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.si.rpi .rprowtags .jtag{font-size:11.5px}
 .jtag{display:inline-block;font:800 .82em var(--f-ui);color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:1px 8px;margin:0 1px;white-space:nowrap}
 .jitem .jd i{font:700 10.5px/1.25 var(--f-ui);font-style:normal;color:var(--muted);margin-top:6px;text-align:center}
 .jitem .jfoot .jtl{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:4px}
@@ -1228,7 +1232,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.59.3</span> · <span class="version-date">2026/12/07</span></p>
+          <p class="note"><span class="version-tag">v2.60.0</span> · <span class="version-date">2026/12/09</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -6657,19 +6661,39 @@ const rpTries=id=>xt().rtries.filter(t=>t.sid===id).sort((a,b)=>a.at<b.at?1:-1);
 function rpBest(id){const t=rpTries(id);return t.length?{best:Math.max(...t.map(x=>x.score)),last:t[0],n:t.length}:null}
 function rpGrade(b){if(!b) return {g:'new',icon:'✦'};return b.best>=90?{g:'perfect',icon:'👑'}:b.best>=70?{g:'good',icon:'✓'}:{g:'low',icon:'↻'}}
 let rpLvSel=lsGet('wm.rpLv')||'all';
+// tags (v2.60.0): s.tags = ['daily','travel'…]; the tag row above the level chips picks several, a story shows if it has ANY of them (OR)
+const rpTagsOf=s=>Array.isArray(s&&s.tags)?s.tags:[];
+const rpTagKey=t=>String(t).toLowerCase();
+let rpTagSel=(()=>{try{const a=JSON.parse(lsGet('wm.rpTags'));return Array.isArray(a)?a:[]}catch(_){return []}})();
+function rpAllTags(list){   // [[tag, count]] most used first; tags that differ only in case count as one
+  const m=new Map();
+  for(const s of list) for(const t of rpTagsOf(s)){const k=rpTagKey(t),o=m.get(k);if(o) o[1]++;else m.set(k,[t,1])}
+  return [...m.values()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+}
+function rpParseTags(v){   // "daily, travel #food" → ['daily','travel','food']
+  const out=[];
+  for(const t of String(v||'').split(/[,\s]+/)){const x=t.replace(/^#+/,'').trim().slice(0,24);if(x&&!out.some(o=>rpTagKey(o)===rpTagKey(x))) out.push(x)}
+  return out.slice(0,10);
+}
 
 // ---- the list (Repeat tab)
 function renderRepeat(){
   if(!$('rpSpeed').firstChild) $('rpSpeed').innerHTML=RP_SPEED_ICON;
   $('rpAdd').hidden=!RP_ADMIN;   // only the admin adds shared stories
-  const all=rpAll(),cnt=l=>all.filter(s=>s.level===l).length;
+  const all=rpAll(),tags=rpAllTags(all);
+  rpTagSel=rpTagSel.filter(t=>tags.some(([x])=>rpTagKey(x)===rpTagKey(t)));
+  const sel=new Set(rpTagSel.map(rpTagKey));
+  const tagged=sel.size?all.filter(s=>rpTagsOf(s).some(t=>sel.has(rpTagKey(t)))):all;   // OR between tags
+  const cnt=l=>tagged.filter(s=>s.level===l).length;
   if(rpLvSel!=='all'&&!cnt(+rpLvSel)) rpLvSel='all';
-  const shown=all.filter(s=>rpLvSel==='all'||s.level===+rpLvSel).sort((a,b)=>a.level-b.level);
+  const shown=tagged.filter(s=>rpLvSel==='all'||s.level===+rpLvSel).sort((a,b)=>a.level-b.level);
+  const tagRow=tags.length?`<div class="jtags rptags" id="rpTags"><button type="button" class="jtf${sel.size?'':' on'}" data-rptag="">ALL <small>${all.length}</small></button>${
+    tags.map(([t,n])=>`<button type="button" class="jtf${sel.has(rpTagKey(t))?' on':''}" data-rptag="${esc(t)}" data-noi18n>#${esc(t)} <small>${n}</small></button>`).join('')}</div>`:'';
   const chip=(v,label,n)=>`<button type="button" data-rplv="${v}" aria-selected="${String(rpLvSel)===String(v)}">${label}<span>${n}</span></button>`;
   $('rpList').innerHTML=`<p class="note" style="padding:0 4px;font-size:13px">Listen to a short story twice. After the ding-dong, say it back from memory. You have 1 minute.</p>
-    <div class="lfilter" role="tablist">${chip('all','All',all.length)}${[1,2,3,4,5].map(l=>cnt(l)?chip(l,'Lv '+l,cnt(l)):'').join('')}</div>
+    ${tagRow}<div class="lfilter" role="tablist">${chip('all','All',tagged.length)}${[1,2,3,4,5].map(l=>cnt(l)?chip(l,'Lv '+l,cnt(l)):'').join('')}</div>
     ${RP_OPEN&&acct==='cloud'?`<div class="card" style="gap:8px"><b style="font:900 15px var(--f-ui)">No admin yet</b><p class="note" style="font-size:13px">The stories here are shared by everyone. The admin adds and edits them. Become the admin with this account? Only one account can, and only once.</p><button class="btn purple" id="rpClaim" type="button">Become the admin</button></div>`:''}
-    <div class="slist">${shown.map(rpRow).join('')||`<div class="card empty">${all.length||rpLoadedAt?'No stories at this level yet.':'Loading stories…'}</div>`}</div>`;
+    <div class="slist">${shown.map(rpRow).join('')||`<div class="card empty">${sel.size&&!tagged.length?'No stories with these tags.':all.length||rpLoadedAt?'No stories at this level yet.':'Loading stories…'}</div>`}</div>`;
   if($('rpClaim')) $('rpClaim').onclick=async()=>{
     const b=$('rpClaim');b.disabled=true;
     try{const r=await api('/api/repeat/claim',{method:'POST',body:'{}'});if(r.ok){RP_ADMIN=true;RP_OPEN=false;toast('You are the admin now.')}else{RP_OPEN=false;toast('Someone is already the admin.',2500)}}catch(e){toast('Could not reach the server.');b.disabled=false}
@@ -6683,9 +6707,17 @@ function rpRow(s){
     <span class="t"><span class="rp-lv">Lv ${s.level}</span><span data-noi18n>${esc(s.title)}</span></span>
     ${b?`<span class="sc">${b.best}%</span>`:`<span class="sc" style="color:var(--muted)" data-noi18n>${RK('New','새 스토리')}</span>`}
     <span class="meta" data-noi18n>${RK(rpWords(s.text)+' words',rpWords(s.text)+'단어')}${b?RK(` · best <b>${b.best}%</b> · ${b.n} ${b.n===1?'try':'tries'} · ${esc(dayLabel(b.last.at))}`,` · 최고 <b>${b.best}%</b> · ${b.n}회 · ${esc(rpDayKo(b.last.at))}`):RK(' · not tried yet',' · 아직 안 해봤어요')}${s.id.startsWith('u')?RK(' · yours',' · 내 스토리'):''}</span>
+    ${rpTagsOf(s).length?`<span class="rprowtags" data-noi18n>${rpTagsOf(s).map(t=>`<span class="jtag">#${esc(t)}</span>`).join('')}</span>`:''}
   </button>`;
 }
 $('rpList').addEventListener('click',e=>{
+  const tg=e.target.closest('[data-rptag]');
+  if(tg){
+    const t=tg.dataset.rptag,sl=$('rpTags').scrollLeft;
+    if(!t) rpTagSel=[];
+    else{const i=rpTagSel.findIndex(x=>rpTagKey(x)===rpTagKey(t));if(i>=0) rpTagSel.splice(i,1);else rpTagSel.push(t)}
+    lsSet('wm.rpTags',JSON.stringify(rpTagSel));renderRepeat();if($('rpTags')) $('rpTags').scrollLeft=sl;return;
+  }
   const c=e.target.closest('[data-rplv]');
   if(c){rpLvSel=c.dataset.rplv;lsSet('wm.rpLv',rpLvSel);renderRepeat();return}
   const r=e.target.closest('[data-rp]');if(r) rpOpen(r.dataset.rp);
@@ -7109,6 +7141,8 @@ function rpForm(s){
     <div class="note" id="rfLvName" style="font-size:13px" data-noi18n></div>
     <span class="fieldlabel">Story</span><textarea id="rfText" rows="7" maxlength="3000" placeholder="Paste or type a short story in English." autocomplete="off">${s?esc(s.text):''}</textarea>
     <div class="note" id="rfCount" data-noi18n></div>
+    <span class="fieldlabel">Tags</span><input class="input bigin" id="rfTags" maxlength="300" placeholder="e.g. daily, travel" value="${s?esc(rpTagsOf(s).join(', ')):''}" autocomplete="off" autocapitalize="off">
+    <div class="jtags" id="rfTagSug"></div>
     ${ai?`<button class="btn ghost" id="rfAi" type="button" data-noi18n>${RK('✦ Write with '+esc(AI[aiProv()].name),'✦ '+esc(AI[aiProv()].name)+'로 쓰기')}</button>`:'<p class="note">Add an AI key in Me → Settings → AI to write stories with AI.</p>'}
     <div class="msg" id="rfMsg"></div>
     <div class="row" style="gap:10px">${s?'<button class="btn danger" id="rfDel" type="button" style="flex:1">Delete</button>':''}<button class="btn purple" id="rfSave" type="button" style="flex:2">Save</button></div>
@@ -7119,6 +7153,12 @@ function rpForm(s){
   paintLv();paintN();
   $('rfLv').onclick=e=>{const b=e.target.closest('[data-l]');if(b){lv=+b.dataset.l;paintLv()}};
   $('rfText').oninput=paintN;
+  const paintSug=()=>{   // existing tags not in the box yet; tap to add
+    const have=new Set(rpParseTags($('rfTags').value).map(rpTagKey));
+    $('rfTagSug').innerHTML=rpAllTags(rpAll()).filter(([t])=>!have.has(rpTagKey(t))).map(([t])=>`<button type="button" class="jtf" data-rfadd="${esc(t)}" data-noi18n>+ #${esc(t)}</button>`).join('');
+  };
+  paintSug();$('rfTags').oninput=paintSug;
+  $('rfTagSug').onclick=e=>{const b=e.target.closest('[data-rfadd]');if(!b) return;$('rfTags').value=[...rpParseTags($('rfTags').value),b.dataset.rfadd].join(', ');paintSug()};
   const msg=(t,err)=>{$('rfMsg').className='msg'+(err?' err':'');$('rfMsg').textContent=t};
   if($('rfAi')) $('rfAi').onclick=async()=>{
     const b=$('rfAi');b.disabled=true;msg('Writing…');
@@ -7137,11 +7177,12 @@ function rpForm(s){
     const title=$('rfTitle').value.trim(),text=$('rfText').value.replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,' ').trim();
     if(!text){msg('Write the story first.',true);return}
     if(rpWords(text)>200){msg('Keep it under 200 words so you can say it in 1 minute.',true);return}
-    if(!(s&&s.id.startsWith('u'))){rpSaveShared(s,{title:title||'Untitled',level:lv,text},msg);return}   // shared story (admin)
+    const tags=rpParseTags($('rfTags').value);
+    if(!(s&&s.id.startsWith('u'))){rpSaveShared(s,{title:title||'Untitled',level:lv,text,tags},msg);return}   // shared story (admin)
     const now=Date.now(),x=xt();
     let it=s&&x.rstories.find(r=>r.id===s.id);
-    if(it) Object.assign(it,{title:title||'Untitled',level:lv,text,updated:now});
-    else{it={id:'u'+xtId(),title:title||'Untitled',level:lv,text,created:now,updated:now};x.rstories.push(it)}
+    if(it) Object.assign(it,{title:title||'Untitled',level:lv,text,tags,updated:now});
+    else{it={id:'u'+xtId(),title:title||'Untitled',level:lv,text,tags,created:now,updated:now};x.rstories.push(it)}
     xtPush();closeSheet();
     if(RP&&s&&RP.s.id===it.id){RP.s=rpById(it.id);rpRender()}
     else{rpLvSel=String(lv);lsSet('wm.rpLv',rpLvSel)}
@@ -7760,7 +7801,7 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1) e.preventDefaul
 
 // ---------- Korean dictionary (exact interface strings, then patterns) ----------
 const I18N_KO={
-'No admin yet':'아직 관리자가 없어요','The stories here are shared by everyone. The admin adds and edits them. Become the admin with this account? Only one account can, and only once.':'여기 스토리는 모든 사용자가 함께 써요. 관리자가 추가하고 수정해요. 이 계정을 관리자로 할까요? 한 계정만, 한 번만 할 수 있어요.','Become the admin':'관리자 되기','You are the admin now.':'이제 관리자예요.','Someone is already the admin.':'이미 관리자가 있어요.','Could not reach the server.':'서버에 연결하지 못했어요.','Loading stories…':'스토리를 불러오는 중…','Only the admin can change shared stories.':'공유 스토리는 관리자만 바꿀 수 있어요.','Could not save.':'저장하지 못했어요.','Could not delete.':'삭제하지 못했어요.','Speaking speed':'말 속도','Pause between sentences':'문장 사이 쉬는 시간','Saved on this device. The next playback uses it.':'이 기기에만 저장돼요. 다음 재생부터 적용돼요.','🔊 Try it':'🔊 들어보기','Skip to speaking':'바로 말하기','Add a Google Translate key in Me → Settings → Google Translate.':'나 → 설정 → Google 번역에서 Google 번역 키를 넣어 주세요.','Write the story first.':'먼저 스토리를 써 주세요.','Listen to a short story twice. After the ding-dong, say it back from memory. You have 1 minute.':'짧은 스토리를 두 번 들려줘요. 딩동 소리가 나면 기억나는 대로 똑같이 말해 보세요. 시간은 1분이에요.','No stories at this level yet.':'이 레벨에는 아직 스토리가 없어요.','1. Listen to the story twice. The text stays hidden.':'1. 스토리를 두 번 들어요. 글은 보이지 않아요.','2. After the ding-dong, say it back as closely as you can.':'2. 딩동 소리가 나면 최대한 똑같이 따라 말해요.','3. You have 1 minute. Tap Done when you finish.':'3. 시간은 1분이에요. 다 말했으면 완료를 누르세요.','Show the story':'스토리 보기','Speech recognition is not available in this browser. Try Safari or Chrome.':'이 브라우저에서는 음성 인식을 쓸 수 없어요. Safari나 Chrome에서 해 보세요.','Speak now':'지금 말하세요','Speak now ':'지금 말하세요','Listen carefully. It plays once more.':'잘 들어보세요. 한 번 더 들려줘요.','Last time. Get ready to speak after the ding-dong.':'마지막이에요. 딩동 소리 뒤에 바로 말할 준비를 하세요.','Tap to speak':'눌러서 말하기','Checking…':'확인 중…','The microphone or speech recognition was blocked. Allow it for this site, then tap to speak.':'마이크나 음성 인식이 막혀 있어요. 이 사이트에 허용한 뒤 눌러서 말하세요.','No microphone was found.':'마이크를 찾지 못했어요.','Speech recognition needs an internet connection.':'음성 인식은 인터넷 연결이 필요해요.','Speech recognition stopped. Tap to speak.':'음성 인식이 멈췄어요. 눌러서 다시 말하세요.','The story':'스토리','What you said':'내가 말한 것','■ said':'■ 맞음','■ different word (what you said)':'■ 다른 단어 (내가 말한 것)','■ missed':'■ 빠뜨림','Hide translation':'번역 숨기기','Add an AI key in Me → Settings → AI to write stories with AI.':'AI로 스토리를 쓰려면 나 → 설정 → AI에서 AI 키를 넣어 주세요.','Paste or type a short story in English.':'짧은 영어 스토리를 붙여넣거나 입력하세요.','e.g. The Spare Key':'예: The Spare Key','Keep it under 200 words so you can say it in 1 minute.':'1분 안에 말할 수 있게 200단어 이하로 써 주세요.','The AI sent nothing usable. Try again.':'AI가 쓸 만한 답을 보내지 않았어요. 다시 해 보세요.','Could not write a story.':'스토리를 쓰지 못했어요.',
+'No admin yet':'아직 관리자가 없어요','The stories here are shared by everyone. The admin adds and edits them. Become the admin with this account? Only one account can, and only once.':'여기 스토리는 모든 사용자가 함께 써요. 관리자가 추가하고 수정해요. 이 계정을 관리자로 할까요? 한 계정만, 한 번만 할 수 있어요.','Become the admin':'관리자 되기','You are the admin now.':'이제 관리자예요.','Someone is already the admin.':'이미 관리자가 있어요.','Could not reach the server.':'서버에 연결하지 못했어요.','Loading stories…':'스토리를 불러오는 중…','Only the admin can change shared stories.':'공유 스토리는 관리자만 바꿀 수 있어요.','Could not save.':'저장하지 못했어요.','Could not delete.':'삭제하지 못했어요.','Speaking speed':'말 속도','Pause between sentences':'문장 사이 쉬는 시간','Saved on this device. The next playback uses it.':'이 기기에만 저장돼요. 다음 재생부터 적용돼요.','🔊 Try it':'🔊 들어보기','Skip to speaking':'바로 말하기','Add a Google Translate key in Me → Settings → Google Translate.':'나 → 설정 → Google 번역에서 Google 번역 키를 넣어 주세요.','Write the story first.':'먼저 스토리를 써 주세요.','Listen to a short story twice. After the ding-dong, say it back from memory. You have 1 minute.':'짧은 스토리를 두 번 들려줘요. 딩동 소리가 나면 기억나는 대로 똑같이 말해 보세요. 시간은 1분이에요.','No stories at this level yet.':'이 레벨에는 아직 스토리가 없어요.','No stories with these tags.':'이 태그가 붙은 스토리가 없어요.','Tags':'태그','e.g. daily, travel':'예: daily, travel','1. Listen to the story twice. The text stays hidden.':'1. 스토리를 두 번 들어요. 글은 보이지 않아요.','2. After the ding-dong, say it back as closely as you can.':'2. 딩동 소리가 나면 최대한 똑같이 따라 말해요.','3. You have 1 minute. Tap Done when you finish.':'3. 시간은 1분이에요. 다 말했으면 완료를 누르세요.','Show the story':'스토리 보기','Speech recognition is not available in this browser. Try Safari or Chrome.':'이 브라우저에서는 음성 인식을 쓸 수 없어요. Safari나 Chrome에서 해 보세요.','Speak now':'지금 말하세요','Speak now ':'지금 말하세요','Listen carefully. It plays once more.':'잘 들어보세요. 한 번 더 들려줘요.','Last time. Get ready to speak after the ding-dong.':'마지막이에요. 딩동 소리 뒤에 바로 말할 준비를 하세요.','Tap to speak':'눌러서 말하기','Checking…':'확인 중…','The microphone or speech recognition was blocked. Allow it for this site, then tap to speak.':'마이크나 음성 인식이 막혀 있어요. 이 사이트에 허용한 뒤 눌러서 말하세요.','No microphone was found.':'마이크를 찾지 못했어요.','Speech recognition needs an internet connection.':'음성 인식은 인터넷 연결이 필요해요.','Speech recognition stopped. Tap to speak.':'음성 인식이 멈췄어요. 눌러서 다시 말하세요.','The story':'스토리','What you said':'내가 말한 것','■ said':'■ 맞음','■ different word (what you said)':'■ 다른 단어 (내가 말한 것)','■ missed':'■ 빠뜨림','Hide translation':'번역 숨기기','Add an AI key in Me → Settings → AI to write stories with AI.':'AI로 스토리를 쓰려면 나 → 설정 → AI에서 AI 키를 넣어 주세요.','Paste or type a short story in English.':'짧은 영어 스토리를 붙여넣거나 입력하세요.','e.g. The Spare Key':'예: The Spare Key','Keep it under 200 words so you can say it in 1 minute.':'1분 안에 말할 수 있게 200단어 이하로 써 주세요.','The AI sent nothing usable. Try again.':'AI가 쓸 만한 답을 보내지 않았어요. 다시 해 보세요.','Could not write a story.':'스토리를 쓰지 못했어요.',
 'Reading':'읽기','Reading mode':'읽기 모드','No transcript for this video yet.':'이 영상은 아직 자막이 없어요.',
 'Slash reading voice':'끊어읽기 목소리',"Slash reading reads each sentence in one go and pauses at every slash. This needs a Neural2 Google voice — the voice you picked can't mark the slashes.":'끊어읽기는 문장을 한 번에 읽고 / 마다 잠깐 쉬어요. 이 기능은 구글 Neural2 목소리에서만 돼요. 지금 고른 목소리는 / 위치를 표시할 수 없어요.','Choose a Neural2 voice in Me → Settings → Voice.':'나 → 설정 → 음성에서 Neural2 목소리를 골라 주세요.','Open Voice settings':'음성 설정 열기',
 'Reading mode':'읽기 모드','Reading settings':'읽기 설정','Layout':'보기','Line by line':'한 줄씩','Paragraphs':'이어붙여 읽기','Background':'배경','Auto':'자동','No transcript yet.':'아직 자막이 없어요.','Clean up transcript':'자막 정리하기','Undo +0.5 s shift':'+0.5초 밀기 되돌리기','Shift sentences 0.5 s later':'문장 0.5초 뒤로 밀기','Sentence times moved back 0.5 s earlier.':'문장 시간을 0.5초 앞으로 되돌렸어요.','Every sentence now plays 0.5 s later.':'모든 문장을 0.5초 뒤로 밀었어요.','The transcript is already clean.':'자막이 이미 깔끔해요.',

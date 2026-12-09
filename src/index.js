@@ -448,7 +448,7 @@ async function putExtra(request, env) {
     if (!idOk(x)) continue;
     const c = x.deleted ? { id: x.id, updated: Number(x.updated) || 0, deleted: true } : {
       id: x.id, title: String(x.title || '').slice(0, 120), level: Math.min(5, Math.max(1, Math.round(+x.level) || 3)),
-      text: String(x.text || '').slice(0, 3000), created: Number(x.created) || 0, updated: Number(x.updated) || 0 };
+      text: String(x.text || '').slice(0, 3000), tags: rpTags(x.tags), created: Number(x.created) || 0, updated: Number(x.updated) || 0 };
     const o = rsm.get(c.id);
     if (!o || c.updated >= o.updated) rsm.set(c.id, c);
   }
@@ -787,7 +787,7 @@ async function fromThesaurus(word, apiKey) {
 }
 
 // ── Repeat tab: shared stories ─────────────────
-// wm:rp:stories → {stories:[{id, title, level 1-5, text, created, updated}], updatedAt}, the same for every user.
+// wm:rp:stories → {stories:[{id, title, level 1-5, text, tags:[…], created, updated}], updatedAt}, the same for every user.
 // Only admins may change them: the Google accounts in wm:rp:admins ({subs:[…]}) or in the ADMIN_EMAILS variable
 // (comma-separated, optional). While nobody is admin, the first signed-in user may claim it once (POST /api/repeat/claim).
 // The first read seeds the list with the stories that used to be built into the app (same ids, so old scores still match).
@@ -833,6 +833,16 @@ async function getRepeat(request, env) {
   const open = !String(env.ADMIN_EMAILS || '').trim() && !(await rpAdmins(env)).length;
   return json({ stories: d.stories, admin: await rpIsAdmin(user, env), adminOpen: !!user && open });
 }
+// tags on a Repeat story (v2.60.0): up to 10 short labels, no '#', spaces → '-', duplicates (any case) dropped
+function rpTags(a) {
+  const out = [];
+  for (const t of Array.isArray(a) ? a : []) {
+    const v = String(t || '').replace(/^#+/, '').trim().replace(/\s+/g, '-').slice(0, 24);
+    if (v && !out.some(o => o.toLowerCase() === v.toLowerCase())) out.push(v);
+    if (out.length >= 10) break;
+  }
+  return out;
+}
 async function putRepeatStory(request, env) {
   const user = await currentUser(request, env);
   if (!user) return json({ error: 'Not signed in' }, 401);
@@ -842,7 +852,7 @@ async function putRepeatStory(request, env) {
   if (!text) return json({ error: 'text required' }, 400);
   const d = await rpStories(env), now = Date.now();
   const id = typeof b.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(b.id) ? b.id : 's' + crypto.randomUUID().slice(0, 12);
-  const story = { id, title: String(b.title || 'Untitled').slice(0, 120), level: Math.min(5, Math.max(1, Math.round(+b.level) || 3)), text, created: now, updated: now };
+  const story = { id, title: String(b.title || 'Untitled').slice(0, 120), level: Math.min(5, Math.max(1, Math.round(+b.level) || 3)), text, tags: rpTags(b.tags), created: now, updated: now };
   const i = d.stories.findIndex(x => x.id === id);
   if (i >= 0) d.stories[i] = { ...story, created: d.stories[i].created || now }; else d.stories.push(story);
   d.stories = d.stories.slice(-500); d.updatedAt = new Date().toISOString();
