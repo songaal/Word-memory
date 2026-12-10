@@ -1232,7 +1232,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.61.0</span> · <span class="version-date">2026/12/10</span></p>
+          <p class="note"><span class="version-tag">v2.62.0</span> · <span class="version-date">2026/12/10</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -1324,12 +1324,38 @@ html.vrd .vrbody{overflow:visible;min-height:0}
     </div>
     <!-- Me: Google Translate settings page -->
     <div class="mepage" id="me-translate" hidden>
-      <div class="bar sub"><button class="back" type="button" data-back aria-label="Back">‹</button><h2>Google Translate</h2><span class="back-spacer"></span></div>
+      <div class="bar sub"><button class="back" type="button" data-back aria-label="Back">‹</button><h2>Translation</h2><span class="back-spacer"></span></div>
       <div class="scroll"><div class="stack">
         <div class="card">
+          <span class="label">Which translator is used</span>
+          <p class="note">1. Chrome’s built-in translator (Chrome 138+ on a computer, free, no key) · 2. Microsoft Translator · 3. Google Translate. The next one is used when the one before it isn’t available.</p>
+          <p class="note" id="trNow"></p>
+        </div>
+        <div class="card">
+          <span class="label">Microsoft Translator</span>
+          <form class="field" id="msForm" autocomplete="off">
+            <label for="msKey">API key</label>
+            <div class="row" style="flex-wrap:nowrap">
+              <input type="password" id="msKey" placeholder="Paste your API key" spellcheck="false" autocapitalize="none" style="flex:1">
+              <button class="btn ghost" id="msShow" type="button">Show</button>
+            </div>
+            <label for="msRegion">Region</label>
+            <input type="text" id="msRegion" placeholder="e.g. koreacentral (leave empty for Global)" spellcheck="false" autocapitalize="none">
+            <div class="row"><button class="btn" type="submit" id="msSave">Save and test</button><button class="btn ghost" type="button" id="msClear">Remove key</button></div>
+            <div class="msg" id="msMsg"></div>
+          </form>
+          <span class="label">How to get a key</span>
+          <ol class="steps">
+            <li>Sign in to the Azure portal (portal.azure.com) and create a Translator resource.</li>
+            <li>Pricing tier Free F0: 2,000,000 characters a month free. Pick a region (e.g. Korea Central) or Global.</li>
+            <li>Open the resource → Keys and Endpoint, copy KEY 1 and the Location/Region, and paste them here.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <span class="label">Google Translate</span>
           <form class="field" id="setForm" autocomplete="off">
             <label for="trKey">API key</label>
-            <p class="note">Used for the Korean translation button next to example sentences. <span id="keyWhere"></span></p>
+            <p class="note">Also used for the Google voices (Me → Settings → Voice). <span id="keyWhere"></span></p>
             <div class="row" style="flex-wrap:nowrap">
               <input type="password" id="trKey" placeholder="Paste your API key" spellcheck="false" autocapitalize="none" style="flex:1">
               <button class="btn ghost" id="trShow" type="button">Show</button>
@@ -2138,13 +2164,16 @@ const AI_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const TR_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h8M8 3v2M5.5 5c.8 3 3.2 5.6 6 7M10.5 5c-.9 3.6-3.3 6.5-6.5 8"/><path d="M13 21l4-9 4 9M14.5 18h5"/></svg>';
 const SPK_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const AI_FIELDS=['aiProvider','openaiKey','openaiModel','geminiKey','geminiModel','claudeKey','claudeModel'];
-const SETTINGS0={translateKey:'',aiProvider:'',openaiKey:'',openaiModel:'',geminiKey:'',geminiModel:'',claudeKey:'',claudeModel:'',slashLevel:'',slashTr:'',slashRate:'',slashPause:'',videoRewind:'',videoForward:'',videoSlow:''};
+const SETTINGS0={translateKey:'',msKey:'',msRegion:'',aiProvider:'',openaiKey:'',openaiModel:'',geminiKey:'',geminiModel:'',claudeKey:'',claudeModel:'',slashLevel:'',slashTr:'',slashRate:'',slashPause:'',videoRewind:'',videoForward:'',videoSlow:''};
 let settings={...SETTINGS0};
 // Chrome's built-in Translator API (on-device, free, no key) first; the Google Cloud key is only a fallback
 // for browsers without it (Safari, iOS, Firefox, older Chrome) or when the language pack can't be used.
 const trBuiltIn=()=>typeof self!=='undefined'&&'Translator' in self;
-const trReady=()=>trBuiltIn()||!!settings.translateKey;
-const TR_NEED='Translation uses Chrome’s built-in translator (Chrome 138+ on a computer). In this browser, add a Google Translate key in Me → Settings.';
+const trKeyed=()=>!!(settings.msKey||settings.translateKey);
+const trReady=()=>trBuiltIn()||trKeyed();
+// who translates here: Chrome built-in → Microsoft (key) → Google (key)
+const trWho=()=>trBuiltIn()?'Chrome Translate':settings.msKey?'Microsoft Translator':'Google Translate';
+const TR_NEED='Translation uses Chrome’s built-in translator (Chrome 138+ on a computer). In this browser, add a Microsoft or Google Translate key in Me → Settings → Translation.';
 const trPool=new Map();
 const trWait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timed out')),ms))]);
 async function trChrome(source,target){
@@ -2167,12 +2196,41 @@ async function trBuiltInMany(texts,source,target){
     for(const x of texts) out.push(String(x).trim()?await trWait(t.translate(String(x)),20000):'');
     return out;
   }catch(e){
-    if(!settings.translateKey){
+    if(!trKeyed()){
       const m=String(e&&e.message||e);
       throw new Error(/activation|gesture/i.test(m)?'Tap Translate once to let Chrome get its Korean language pack.':'Chrome’s built-in translator is not available here ('+m+').');
     }
     return null;
   }
+}
+// Microsoft Translator (Azure AI Translator, free F0 tier: 2M characters a month), key + region from Me → Settings → Translation
+async function msTr(texts,source,target,key,region){
+  key=key||settings.msKey;region=region===undefined?settings.msRegion:region;
+  if(!key) throw new Error(TR_NEED);
+  const out=[];
+  for(let a=0;a<texts.length;){
+    const part=[];let len=0;
+    while(a<texts.length&&part.length<100&&(len+String(texts[a]).length<=40000||!part.length)){part.push(String(texts[a]));len+=String(texts[a]).length;a++}
+    const h={'Content-Type':'application/json','Ocp-Apim-Subscription-Key':key};
+    if(region) h['Ocp-Apim-Subscription-Region']=region;
+    let r;
+    try{
+      r=await fetch('https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&from='+encodeURIComponent(source)+'&to='+encodeURIComponent(target),{
+        method:'POST',headers:h,body:JSON.stringify(part.map(t=>({Text:t})))});
+    }catch(e){throw new Error('Could not reach Microsoft Translator. Check your connection.')}
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error((j.error&&j.error.message)||('Microsoft Translator error (HTTP '+r.status+').'));
+    for(const x of j) out.push(x&&x.translations&&x.translations[0]?x.translations[0].text:'');
+  }
+  return out;
+}
+// Online translation with a key: Microsoft first (bigger free tier), then Google
+async function keyTr(texts,source,target){
+  if(settings.msKey){
+    try{return await msTr(texts,source,target)}
+    catch(e){if(!settings.translateKey) throw e}
+  }
+  return googleTr(texts,source,target);
 }
 async function googleTr(q,source,target){
   const k=settings.translateKey;
@@ -2190,12 +2248,12 @@ async function googleTr(q,source,target){
 // Several texts in one request (keeps order)
 async function translateManyKo(texts){
   const b=await trBuiltInMany(texts,'en','ko');if(b) return b;
-  return googleTr(texts,'en','ko');
+  return keyTr(texts,'en','ko');
 }
 async function translateKo(text){return translateText(text,'en','ko')}
 async function translateText(text,source,target){
   const b=await trBuiltInMany([text],source,target);if(b) return b[0];
-  return (await googleTr(text,source,target))[0];
+  return (await keyTr([text],source,target))[0];
 }
 
 // ---------- word card ----------
@@ -4580,7 +4638,7 @@ let trPref=(()=>{try{return JSON.parse(lsGet('wm.trPref'))||{}}catch(_){return {
 trPref.dir=trPref.dir==='ko-en'?'ko-en':'en-ko';trPref.eng=trPref.eng||'google';
 let trDraft='',trResult=null;   // {text, out, err, eng, dir}
 const trHist=()=>{try{return JSON.parse(lsGet('wm.trHist'))||[]}catch(_){return []}};
-const trEngName=e=>e==='google'||!e?(trBuiltIn()?'Chrome Translate':'Google Translate'):AI[e]?AI[e].name:e;
+const trEngName=e=>e==='google'||!e?trWho():AI[e]?AI[e].name:e;
 function renderTranslate(){
   const ais=aiChoices();
   if(trPref.eng!=='google'&&!ais.some(a=>a.p===trPref.eng)) trPref.eng='google';
@@ -7269,7 +7327,7 @@ function meBtnPaint(){
 // ---------- me ----------
 // Settings menu: add new settings here; each opens its own page with a back button.
 const SETTINGS_MENU=[
-  {id:'translate',title:'Google Translate',icon:TR_ICON,value:()=>settings.translateKey?['On','on']:['Not set',''],render:()=>renderSettings()},
+  {id:'translate',title:'Translation',icon:TR_ICON,value:()=>trBuiltIn()?['Chrome','on']:settings.msKey?['Microsoft','on']:settings.translateKey?['Google','on']:['Not set',''],render:()=>renderSettings()},
   {id:'ai',title:'AI',icon:AI_ICON,value:()=>aiKey()?[AI[aiProv()].name,'on']:['Not set',''],render:()=>renderAi()},
   {id:'auth',title:'Authenticator app',icon:LOCK_ICON,value:()=>acct!=='cloud'?['','']:totpOn===true?['On','on']:totpOn===false?['Off','']:['',''],render:()=>renderAuth()},
   {id:'slash',title:'Slash reading',icon:SLASH_ICON,value:()=>[SL_LEVELS.find(l=>l.k===slashCfg().level).name,''],render:()=>renderSlash()},
@@ -7518,10 +7576,32 @@ async function storeSettings(){
   }else lsSet('wm.settings',JSON.stringify(settings));
 }
 function renderSettings(){
+  $('msKey').value=settings.msKey||'';$('msKey').type='password';$('msShow').textContent='Show';$('msRegion').value=settings.msRegion||'';
+  $('msMsg').className='msg';$('msMsg').textContent=settings.msKey?'A key is saved.':'No key saved yet.';
+  $('trNow').textContent='On this device: '+(trReady()?trWho():'none yet')+'.';
   $('trKey').value=settings.translateKey||'';$('trKey').type='password';$('trShow').textContent='Show';
   $('keyWhere').textContent=acct==='cloud'?'Saved to your account, so it works on all your devices.':'Saved in this browser only. Sign in to use it on all your devices.';
   $('setMsg').className='msg';$('setMsg').textContent=settings.translateKey?'A key is saved.':'No key saved yet.';
 }
+$('msShow').onclick=()=>{const i=$('msKey');i.type=i.type==='password'?'text':'password';$('msShow').textContent=i.type==='password'?'Show':'Hide'};
+$('msForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const k=$('msKey').value.trim(),rg=$('msRegion').value.trim().toLowerCase().replace(/\s+/g,''),m=$('msMsg');
+  if(!k){m.className='msg err';m.textContent='Paste a key first.';return}
+  m.className='msg';m.textContent='Testing the key…';$('msSave').disabled=true;
+  try{
+    const t=(await msTr(['Hello, nice to meet you.'],'en','ko',k,rg))[0];
+    settings.msKey=k;settings.msRegion=rg;
+    await storeSettings();
+    renderSettings();m.textContent='Saved. Test translation: '+t;
+  }catch(err){m.className='msg err';m.textContent="The key didn't work: "+err.message}
+  finally{$('msSave').disabled=false}
+});
+$('msClear').onclick=async()=>{
+  settings.msKey='';settings.msRegion='';
+  try{await storeSettings()}catch(e){}
+  renderSettings();$('msMsg').textContent='Key removed.';
+};
 $('trShow').onclick=()=>{const i=$('trKey');i.type=i.type==='password'?'text':'password';$('trShow').textContent=i.type==='password'?'Show':'Hide'};
 $('setForm').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -7530,8 +7610,9 @@ $('setForm').addEventListener('submit',async e=>{
   m.className='msg';m.textContent='Testing the key…';$('trSave').disabled=true;
   const prev=settings.translateKey;settings.translateKey=k;
   try{
-    const t=(await googleTr('Hello, nice to meet you.','en','ko'))[0];
+    const t=(await googleTr(['Hello, nice to meet you.'],'en','ko'))[0];
     await storeSettings();
+    $('trNow').textContent='On this device: '+(trReady()?trWho():'none yet')+'.';
     m.textContent='Saved. Test translation: '+t;
   }catch(err){settings.translateKey=prev;m.className='msg err';m.textContent="The key didn't work: "+err.message}
   finally{$('trSave').disabled=false}
@@ -7935,7 +8016,7 @@ const I18N_KO={
 'Recommended: restrict the key to the Cloud Translation API and to this website.':'권장: 이 키를 Cloud Translation API와 이 웹사이트에서만 쓰도록 제한하세요.',
 'A key is saved.':'키가 저장돼 있어요.','No key saved yet.':'저장된 키가 없어요.','Paste a key first.':'먼저 키를 붙여넣으세요.','Testing the key…':'키 확인 중…','Key removed.':'키를 삭제했어요.',
 'Add your Google Translate API key in Me → Settings to see translations.':'번역을 보려면 나 → 설정에서 Google 번역 API 키를 넣어주세요.','Add your Google Translate key in Me → Settings.':'나 → 설정에서 Google 번역 키를 넣어주세요.',
-'Add your Google Translate API key in the Me tab to see translations.':'번역을 보려면 나 탭에서 Google 번역 API 키를 넣어주세요.','Could not reach Google Translate. Check your connection.':'Google 번역에 연결할 수 없어요. 인터넷 연결을 확인하세요.','Translation uses Chrome’s built-in translator (Chrome 138+ on a computer). In this browser, add a Google Translate key in Me → Settings.':'번역은 Chrome 내장 번역기(컴퓨터용 Chrome 138 이상)를 써요. 이 브라우저에서는 나 → 설정에서 Google 번역 키를 넣어 주세요.','Tap Translate once to let Chrome get its Korean language pack.':'Chrome이 한국어 언어 팩을 받을 수 있게 번역을 한 번 눌러 주세요.','Chrome Translate':'Chrome 번역','Translations use Chrome’s built-in translator, or your Google Translate key in other browsers.':'번역은 Chrome 내장 번역기를 쓰고, 다른 브라우저에서는 Google 번역 키를 써요.',
+'Add your Google Translate API key in the Me tab to see translations.':'번역을 보려면 나 탭에서 Google 번역 API 키를 넣어주세요.','Could not reach Google Translate. Check your connection.':'Google 번역에 연결할 수 없어요. 인터넷 연결을 확인하세요.','Translation uses Chrome’s built-in translator (Chrome 138+ on a computer). In this browser, add a Google Translate key in Me → Settings.':'번역은 Chrome 내장 번역기(컴퓨터용 Chrome 138 이상)를 써요. 이 브라우저에서는 나 → 설정에서 Google 번역 키를 넣어 주세요.','Tap Translate once to let Chrome get its Korean language pack.':'Chrome이 한국어 언어 팩을 받을 수 있게 번역을 한 번 눌러 주세요.','Chrome Translate':'Chrome 번역','Translation uses Chrome’s built-in translator (Chrome 138+ on a computer). In this browser, add a Microsoft or Google Translate key in Me → Settings → Translation.':'번역은 Chrome 내장 번역기(컴퓨터용 Chrome 138 이상)를 써요. 이 브라우저에서는 나 → 설정 → 번역에서 Microsoft나 Google 번역 키를 넣어 주세요.','Which translator is used':'어떤 번역기를 쓰나요','1. Chrome’s built-in translator (Chrome 138+ on a computer, free, no key) · 2. Microsoft Translator · 3. Google Translate. The next one is used when the one before it isn’t available.':'1. Chrome 내장 번역기(컴퓨터용 Chrome 138 이상, 무료, 키 없음) · 2. Microsoft 번역 · 3. Google 번역. 앞의 것을 쓸 수 없으면 다음 것을 써요.','Microsoft Translator':'Microsoft 번역','Region':'지역','e.g. koreacentral (leave empty for Global)':'예: koreacentral (Global이면 비워 두세요)','Sign in to the Azure portal (portal.azure.com) and create a Translator resource.':'Azure 포털(portal.azure.com)에 로그인해서 Translator 리소스를 만드세요.','Pricing tier Free F0: 2,000,000 characters a month free. Pick a region (e.g. Korea Central) or Global.':'가격 책정 계층은 Free F0: 한 달 200만 자 무료예요. 지역(예: Korea Central)이나 Global을 고르세요.','Open the resource → Keys and Endpoint, copy KEY 1 and the Location/Region, and paste them here.':'리소스 → 키 및 엔드포인트에서 키 1과 위치/지역을 복사해 여기에 붙여넣으세요.','Also used for the Google voices (Me → Settings → Voice).':'Google 음성(나 → 설정 → 음성)에도 쓰여요.','Could not reach Microsoft Translator. Check your connection.':'Microsoft 번역에 연결할 수 없어요. 인터넷 연결을 확인하세요.','Microsoft':'Microsoft','Chrome':'Chrome','Google':'Google','Translations use Chrome’s built-in translator, or your Google Translate key in other browsers.':'번역은 Chrome 내장 번역기를 쓰고, 다른 브라우저에서는 Google 번역 키를 써요.',
 'Use for writing stories':'스토리 작성에 쓸 AI','Add a key below to start.':'아래에 키를 넣어 시작하세요.','In use':'사용 중','Add key':'키 추가','No key yet':'키 없음',
 "Couldn't save the choice. Try again.":'선택을 저장하지 못했어요. 다시 시도하세요.','API keys':'API 키','Pick an AI to add or change its key. Only the one checked above is used.':'AI를 골라 키를 넣거나 바꾸세요. 위에서 체크한 AI만 쓰여요.',
 'Gemini API key':'Gemini API 키','OpenAI API key':'OpenAI API 키','Claude API key':'Claude API 키','Model':'모델','Leave empty for':'비워두면',
@@ -8061,7 +8142,7 @@ const I18N_KO_RE=[
 [/^Lost the connection to (.+)\. Try again\.$/,'$1와 연결이 끊겼어요. 다시 시도해 주세요.'],[/^Couldn't reach (.+)\. Check your connection\.$/,'$1에 연결할 수 없어요. 인터넷 연결을 확인하세요.'],[/^(.+) took too long\. Try again\.$/,'$1 응답이 너무 늦어요. 다시 시도하세요.'],
 [/^(.+) sent back something unexpected\. Try again\.$/,'$1의 응답이 이상해요. 다시 시도하세요.'],[/^(.+) sent back an empty story\. Try again\.$/,'$1가 빈 스토리를 보냈어요. 다시 시도하세요.'],
 [/^Model "(.+?)" isn't available for this key\.(.*)$/,'이 키로는 "$1" 모델을 쓸 수 없어요.$2'],
-[/^Saved\. Test translation: (.+)$/,'저장했어요. 번역 테스트: $1'],[/^The key didn't work: (.+)$/,'키가 작동하지 않아요: $1'],
+[/^Saved\. Test translation: (.+)$/,'저장했어요. 번역 테스트: $1'],[/^The key didn't work: (.+)$/,'키가 작동하지 않아요: $1'],[/^Saved\. Test translation: (.+)$/,'저장했어요. 테스트 번역: $1'],[/^On this device: (.+)\.$/,(m,w)=>'이 기기에서는: '+({'Chrome Translate':'Chrome 번역','Microsoft Translator':'Microsoft 번역','Google Translate':'Google 번역','none yet':'아직 없음'}[w]||w)],
 [/^Stories are written by (.+)\.$/,'$1가 스토리를 써요.'],[/^Add a (.+) key below first\.$/,'먼저 아래에 $1 키를 넣어주세요.'],
 [/^Key saved · not in use \(check (.+) above to use it\)\.$/,'키 저장됨 · 사용 안 함 (쓰려면 위에서 $1를 체크하세요).'],
 [/^Saved\. (.+) \((.+)\) writes your stories\.$/,'저장했어요. $1 ($2)가 스토리를 써요.'],[/^Saved\. The key works\. Check (.+) above to use it\.$/,'저장했어요. 키가 작동해요. 쓰려면 위에서 $1를 체크하세요.'],

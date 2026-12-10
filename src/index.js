@@ -568,7 +568,7 @@ async function video(request, env, url) {
 
 // ── Settings ─────────────────────────────────────
 // [field, max length] — the user's own API keys and AI choice
-const SETTING_FIELDS = [['translateKey', 200], ['aiProvider', 20], ['openaiKey', 400], ['openaiModel', 80],
+const SETTING_FIELDS = [['translateKey', 200], ['msKey', 200], ['msRegion', 40], ['aiProvider', 20], ['openaiKey', 400], ['openaiModel', 80],
   ['geminiKey', 200], ['geminiModel', 80], ['claudeKey', 400], ['claudeModel', 80],
   ['slashLevel', 8], ['slashTr', 4], ['slashRate', 6], ['slashPause', 6],
   ['videoRewind', 4], ['videoForward', 4], ['videoSlow', 4]];
