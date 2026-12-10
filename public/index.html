@@ -1232,7 +1232,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.60.0</span> · <span class="version-date">2026/12/09</span></p>
+          <p class="note"><span class="version-tag">v2.61.0</span> · <span class="version-date">2026/12/10</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -2140,33 +2140,62 @@ const SPK_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const AI_FIELDS=['aiProvider','openaiKey','openaiModel','geminiKey','geminiModel','claudeKey','claudeModel'];
 const SETTINGS0={translateKey:'',aiProvider:'',openaiKey:'',openaiModel:'',geminiKey:'',geminiModel:'',claudeKey:'',claudeModel:'',slashLevel:'',slashTr:'',slashRate:'',slashPause:'',videoRewind:'',videoForward:'',videoSlow:''};
 let settings={...SETTINGS0};
-// Several texts in one request (keeps order)
-async function translateManyKo(texts){
+// Chrome's built-in Translator API (on-device, free, no key) first; the Google Cloud key is only a fallback
+// for browsers without it (Safari, iOS, Firefox, older Chrome) or when the language pack can't be used.
+const trBuiltIn=()=>typeof self!=='undefined'&&'Translator' in self;
+const trReady=()=>trBuiltIn()||!!settings.translateKey;
+const TR_NEED='Translation uses Chrome’s built-in translator (Chrome 138+ on a computer). In this browser, add a Google Translate key in Me → Settings.';
+const trPool=new Map();
+const trWait=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timed out')),ms))]);
+async function trChrome(source,target){
+  const k=source+'>'+target;
+  if(trPool.has(k)) return trPool.get(k);
+  const p=(async()=>{
+    const a=await trWait(Translator.availability({sourceLanguage:source,targetLanguage:target}),8000);
+    if(a==='unavailable') throw new Error('unavailable');
+    // 'downloadable'/'downloading': Chrome fetches the language pack once (needs a tap the first time)
+    return await trWait(Translator.create({sourceLanguage:source,targetLanguage:target}),a==='available'?10000:90000);
+  })();
+  trPool.set(k,p);
+  p.catch(()=>trPool.delete(k));
+  return p;
+}
+async function trBuiltInMany(texts,source,target){
+  if(!trBuiltIn()) return null;
+  try{
+    const t=await trChrome(source,target);const out=[];
+    for(const x of texts) out.push(String(x).trim()?await trWait(t.translate(String(x)),20000):'');
+    return out;
+  }catch(e){
+    if(!settings.translateKey){
+      const m=String(e&&e.message||e);
+      throw new Error(/activation|gesture/i.test(m)?'Tap Translate once to let Chrome get its Korean language pack.':'Chrome’s built-in translator is not available here ('+m+').');
+    }
+    return null;
+  }
+}
+async function googleTr(q,source,target){
   const k=settings.translateKey;
-  if(!k) throw new Error('nokey');
+  if(!k) throw new Error(TR_NEED);
   let r;
   try{
     r=await fetch('https://translation.googleapis.com/language/translate/v2?key='+encodeURIComponent(k),{
       method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({q:texts,source:'en',target:'ko',format:'text'})});
+      body:JSON.stringify({q,source,target,format:'text'})});
   }catch(e){throw new Error('Could not reach Google Translate. Check your connection.')}
   const j=await r.json().catch(()=>({}));
   if(!r.ok) throw new Error((j.error&&j.error.message)||('Google Translate error (HTTP '+r.status+').'));
   return j.data.translations.map(t=>t.translatedText);
 }
+// Several texts in one request (keeps order)
+async function translateManyKo(texts){
+  const b=await trBuiltInMany(texts,'en','ko');if(b) return b;
+  return googleTr(texts,'en','ko');
+}
 async function translateKo(text){return translateText(text,'en','ko')}
 async function translateText(text,source,target){
-  const k=settings.translateKey;
-  if(!k) throw new Error('nokey');
-  let r;
-  try{
-    r=await fetch('https://translation.googleapis.com/language/translate/v2?key='+encodeURIComponent(k),{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({q:text,source,target,format:'text'})});
-  }catch(e){throw new Error('Could not reach Google Translate. Check your connection.')}
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok) throw new Error((j.error&&j.error.message)||('Google Translate error (HTTP '+r.status+').'));
-  return j.data.translations[0].translatedText;
+  const b=await trBuiltInMany([text],source,target);if(b) return b[0];
+  return (await googleTr(text,source,target))[0];
 }
 
 // ---------- word card ----------
@@ -2200,7 +2229,7 @@ document.addEventListener('click',async e=>{
     if(!d) return;
     tr.setAttribute('aria-pressed','true');box.hidden=false;box.className='ko';
     if(d.exKo){box.textContent=d.exKo;return}
-    if(!settings.translateKey){box.className='ko err';box.textContent='Add your Google Translate API key in the Me tab to see translations.';return}
+    if(!trReady()){box.className='ko err';box.textContent=TR_NEED;return}
     box.textContent='Translating…';
     try{d.exKo=await translateKo(d.ex);box.textContent=d.exKo;if(cards.includes(c)) save()}
     catch(err){box.className='ko err';box.textContent=err.message}
@@ -3795,12 +3824,12 @@ function vCaption(){
   if(V.tr[i]){vSetCap(cap());return}
   vSetCap(V.cc===3?V.sents[i].text:'');vFetchTr().then(ok=>{if(ok&&(V.cc===1||V.cc===3)&&V.cur===i&&V.tr[i]) vSetCap(cap())});
 }
-// ---- translations: the Google Translate key from Me → Settings, 100 sentences per request ----
+// ---- translations: Chrome's built-in translator (translateManyKo), else the Google key, 100 sentences per batch ----
 let vTrRun=null;
 function vFetchTr(){
   if(vTrRun) return vTrRun;
   vTrRun=(async()=>{
-    if(!settings.translateKey){toast('Add your Google Translate API key in Me → Settings to see translations.');return false}
+    if(!trReady()){toast(TR_NEED,3500);return false}
     const todo=V.sents.map((x,i)=>({i,t:x.text})).filter(o=>!V.tr[o.i]);
     if(!todo.length) return true;
     const vid=V.vid;
@@ -3884,7 +3913,7 @@ function vrOpen(){
   requestAnimationFrame(()=>vrScrollTo(V.cur,false));
   try{window.history.pushState({video:V.vid,vread:1},'')}catch(_){}
   urlSync();
-  if(VR.tr&&acct&&V.sents.some((_,i)=>!V.tr[i])&&settings.translateKey) vFetchTr().then(ok=>{if(ok&&!$('vread').hidden) vrRender()});
+  if(VR.tr&&acct&&V.sents.some((_,i)=>!V.tr[i])&&trReady()) vFetchTr().then(ok=>{if(ok&&!$('vread').hidden) vrRender()});
 }
 function vrClose(fromBack){
   if($('vread').hidden) return;
@@ -3955,7 +3984,7 @@ function renderVideoSet(){
     <div class="rates">${[5,10,15,30].map(v=>`<button type="button" data-vfw="${v}" aria-pressed="${v===fw}">+${v} s</button>`).join('')}</div>
     <span class="label">Slow speed (🐢)</span>
     <div class="rates">${[0.5,0.6,0.7,0.8,0.9].map(v=>`<button type="button" data-vsl="${v}" aria-pressed="${v===sl}">${v}×</button>`).join('')}</div>
-    <p class="note" style="padding:0 4px"><span>Translations use your Google Translate key (Me → Settings → Google Translate).</span> ${acct==='cloud'?'Saved to your account, so it works on all your devices.':'Saved in this browser only. Sign in to use it on all your devices.'}</p>
+    <p class="note" style="padding:0 4px"><span>Translations use Chrome’s built-in translator, or your Google Translate key in other browsers.</span> ${acct==='cloud'?'Saved to your account, so it works on all your devices.':'Saved in this browser only. Sign in to use it on all your devices.'}</p>
     <span class="label">Recent videos</span>
     <button class="btn danger block" id="vClearHist" type="button">Clear video history</button>
     <p class="note" style="padding:0 4px">Transcripts and translations are kept.</p>`;
@@ -4092,7 +4121,7 @@ $('snBody').addEventListener('click',async e=>{
     if(SN_TR.has(id)){SN_TR.delete(id);tr.setAttribute('aria-pressed','false');box.hidden=true;return}
     SN_TR.add(id);tr.setAttribute('aria-pressed','true');box.hidden=false;
     if(a.ko){box.textContent=a.ko;return}
-    if(!settings.translateKey){box.textContent='Add your Google Translate API key in Me → Settings to see translations.';return}
+    if(!trReady()){box.textContent=TR_NEED;return}
     box.textContent='Translating…';
     try{a.ko=await translateKo(a.text);a.updated=Date.now();xtPush();if(box.isConnected) box.textContent=a.ko}
     catch(err){if(box.isConnected) box.textContent=err.message}
@@ -4218,7 +4247,7 @@ async function vtKoGet(t){
   if(VT&&VT.ko&&VT.ko[t]) return VT.ko[t];
   if(vtKoCache.has(t)) return vtKoCache.get(t);
   if(jko()[t]) return jko()[t];
-  if(!settings.translateKey) throw new Error('Add your Google Translate API key in Me → Settings to see translations.');
+  if(!trReady()) throw new Error(TR_NEED);
   const k=unEnt(await translateKo(t));vtKoCache.set(t,k);return k;
 }
 function vtDrawAns(){
@@ -4551,7 +4580,7 @@ let trPref=(()=>{try{return JSON.parse(lsGet('wm.trPref'))||{}}catch(_){return {
 trPref.dir=trPref.dir==='ko-en'?'ko-en':'en-ko';trPref.eng=trPref.eng||'google';
 let trDraft='',trResult=null;   // {text, out, err, eng, dir}
 const trHist=()=>{try{return JSON.parse(lsGet('wm.trHist'))||[]}catch(_){return []}};
-const trEngName=e=>e==='google'||!e?'Google Translate':AI[e]?AI[e].name:e;
+const trEngName=e=>e==='google'||!e?(trBuiltIn()?'Chrome Translate':'Google Translate'):AI[e]?AI[e].name:e;
 function renderTranslate(){
   const ais=aiChoices();
   if(trPref.eng!=='google'&&!ais.some(a=>a.p===trPref.eng)) trPref.eng='google';
@@ -4586,7 +4615,7 @@ async function runTranslate(){
   try{
     let out;
     if(eng==='google'){
-      if(!settings.translateKey) throw new Error('Add your Google Translate key in Me → Settings.');
+      if(!trReady()) throw new Error(TR_NEED);
       out=await translateText(text,src,tgt);
     }else{
       const sys=`You are a professional translator. Translate the user's text from ${src==='en'?'English':'Korean'} into natural, fluent ${tgt==='en'?'English':'Korean'}. Keep the meaning, tone and line breaks. Do not explain or add anything. Return JSON: {"translation":"..."}`;
@@ -4706,7 +4735,7 @@ function jkoSave(){const k=Object.keys(jko());if(k.length>1000) for(const x of k
 const unEnt=t=>String(t).replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
 async function jkoFetch(list){
   const todo=[...new Set(list.filter(t=>!jko()[t]))];if(!todo.length) return;
-  if(!settings.translateKey) throw new Error('Add your Google Translate API key in Me → Settings to see translations.');
+  if(!trReady()) throw new Error(TR_NEED);
   for(let a=0;a<todo.length;a+=100){const part=todo.slice(a,a+100),out=await translateManyKo(part);part.forEach((t,j)=>{if(out[j]) JKO[t]=unEnt(out[j])})}
   jkoSave();
 }
@@ -5144,10 +5173,10 @@ async function jtrRun(){
   const say=(m,cls)=>{msg.hidden=false;out.hidden=true;msg.className='jtrout '+cls;msg.textContent=m};
   say('Translating…','muted');
   let eng=trPref.eng;if(eng!=='google'&&!aiChoices().some(a=>a.p===eng)) eng='google';
-  if(eng==='google'&&!settings.translateKey){const a=aiChoices();if(a.length) eng=aiKey()?aiProv():a[0].p}
+  if(eng==='google'&&!trReady()){const a=aiChoices();if(a.length) eng=aiKey()?aiProv():a[0].p}
   try{
     let r;
-    if(eng==='google'){if(!settings.translateKey) throw new Error('Add your Google Translate key in Me → Settings.');r=await translateText(t,'ko','en')}
+    if(eng==='google'){if(!trReady()) throw new Error(TR_NEED);r=await translateText(t,'ko','en')}
     else{r=String(parseAIJson(await aiComplete('You are a professional translator. Translate the user\'s text from Korean into natural, fluent English. Keep the meaning and tone. Do not explain or add anything. Return JSON: {"translation":"..."}',t,eng),AI[eng].name).translation||'').trim()}
     out.textContent=r;out.hidden=false;msg.hidden=true;
   }catch(e){say(e.message,'err')}
@@ -5445,7 +5474,7 @@ function checkStoryTest(){
     const m=$('srMsg');m.className='msg';m.textContent='';
     if(trOn){trOn=false;$('srTr').setAttribute('aria-pressed','false');paint();return}
     if(!(s.ko&&s.koSrc===s.text)){
-      if(!settings.translateKey){m.className='msg err';m.textContent='Add your Google Translate key in Me → Settings.';return}
+      if(!trReady()){m.className='msg err';m.textContent=TR_NEED;return}
       m.textContent='Translating…';
       try{s.ko=await translateManyKo(storyParas(s));s.koSrc=s.text;save();m.textContent=''}catch(err){m.className='msg err';m.textContent=err.message;return}
     }
@@ -5629,7 +5658,7 @@ function grade(ans){
       b.setAttribute('aria-pressed','true');box.hidden=false;box.className='ko';
       if(dd.exKo&&dd.exKoSrc!==undefined&&dd.exKoSrc!==sent) dd.exKo='';
       if(dd.exKo){box.textContent=dd.exKo;return}
-      if(!settings.translateKey){box.className='ko err';box.textContent='Add your Google Translate API key in Me → Settings to see translations.';return}
+      if(!trReady()){box.className='ko err';box.textContent=TR_NEED;return}
       box.textContent='Translating…';
       try{dd.exKo=await translateKo(sent);dd.exKoSrc=sent;save();box.textContent=dd.exKo}catch(err){box.className='ko err';box.textContent=err.message}
     };
@@ -5771,7 +5800,7 @@ let storyView=null,storyConfirm=false,storyTrMsg='',storyTrErr=false,storyTrBusy
 // Korean under each paragraph when slashes are off (Google). Saved on the story (ko, koSrc) so it is fetched once.
 async function ensureStoryKo(s,asked){
   if(s.ko&&s.koSrc===s.text||storyTrBusy) return;
-  if(!settings.translateKey){if(asked){storyTrErr=true;storyTrMsg='Add your Google Translate API key in Me → Settings to see translations.'}return}
+  if(!trReady()){if(asked){storyTrErr=true;storyTrMsg=TR_NEED}return}
   storyTrBusy=true;storyTrErr=false;storyTrMsg='Translating…';if(storyView===s.id) renderStoryView(s);
   try{s.ko=await translateManyKo(storyParas(s));s.koSrc=s.text;save();storyTrMsg=''}
   catch(err){storyTrErr=true;storyTrMsg=err.message}
@@ -6030,7 +6059,7 @@ function openStoryMenu(s){
 }
 function renderStoryView(s){
   const cfg=slashCfg(),lv=cfg.level,big=srBig()?' big':'';
-  if(lv==='none'&&cfg.tr&&!(s.ko&&s.koSrc===s.text)&&settings.translateKey&&!storyTrBusy&&!storyTrErr) setTimeout(()=>ensureStoryKo(s),0);
+  if(lv==='none'&&cfg.tr&&!(s.ko&&s.koSrc===s.text)&&trReady()&&!storyTrBusy&&!storyTrErr) setTimeout(()=>ensureStoryKo(s),0);
   if(lv!=='none'&&!chunksReady(s)&&!chunkJobs[s.id]&&!chunkErr) setTimeout(()=>loadChunks(s),0);
   let body;
   if(lv==='none') body=`<div class="storytext${big}">${storyHTML(s,m=>`<button class="sw" type="button" data-pop="${esc(m.w)}">${esc(m.form)}</button>`,
@@ -7125,7 +7154,7 @@ function rpFinish(text){
 }
 async function rpTranslate(){
   if(RP.ko){RP.ko='';rpRender();return}
-  if(!settings.translateKey){toast('Add a Google Translate key in Me → Settings → Google Translate.',3000);return}
+  if(!trReady()){toast(TR_NEED,3500);return}
   const b=$('rpTr');if(b){b.disabled=true;b.textContent='Translating…'}
   try{RP.ko=(await translateManyKo([RP.s.text]))[0];if(RP.ko) RP.ko=RP.ko.replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,'&')}catch(e){toast(e.message,3000)}
   if(RP) rpRender();
@@ -7501,7 +7530,7 @@ $('setForm').addEventListener('submit',async e=>{
   m.className='msg';m.textContent='Testing the key…';$('trSave').disabled=true;
   const prev=settings.translateKey;settings.translateKey=k;
   try{
-    const t=await translateKo('Hello, nice to meet you.');
+    const t=(await googleTr('Hello, nice to meet you.','en','ko'))[0];
     await storeSettings();
     m.textContent='Saved. Test translation: '+t;
   }catch(err){settings.translateKey=prev;m.className='msg err';m.textContent="The key didn't work: "+err.message}
@@ -7906,7 +7935,7 @@ const I18N_KO={
 'Recommended: restrict the key to the Cloud Translation API and to this website.':'권장: 이 키를 Cloud Translation API와 이 웹사이트에서만 쓰도록 제한하세요.',
 'A key is saved.':'키가 저장돼 있어요.','No key saved yet.':'저장된 키가 없어요.','Paste a key first.':'먼저 키를 붙여넣으세요.','Testing the key…':'키 확인 중…','Key removed.':'키를 삭제했어요.',
 'Add your Google Translate API key in Me → Settings to see translations.':'번역을 보려면 나 → 설정에서 Google 번역 API 키를 넣어주세요.','Add your Google Translate key in Me → Settings.':'나 → 설정에서 Google 번역 키를 넣어주세요.',
-'Add your Google Translate API key in the Me tab to see translations.':'번역을 보려면 나 탭에서 Google 번역 API 키를 넣어주세요.','Could not reach Google Translate. Check your connection.':'Google 번역에 연결할 수 없어요. 인터넷 연결을 확인하세요.',
+'Add your Google Translate API key in the Me tab to see translations.':'번역을 보려면 나 탭에서 Google 번역 API 키를 넣어주세요.','Could not reach Google Translate. Check your connection.':'Google 번역에 연결할 수 없어요. 인터넷 연결을 확인하세요.','Translation uses Chrome’s built-in translator (Chrome 138+ on a computer). In this browser, add a Google Translate key in Me → Settings.':'번역은 Chrome 내장 번역기(컴퓨터용 Chrome 138 이상)를 써요. 이 브라우저에서는 나 → 설정에서 Google 번역 키를 넣어 주세요.','Tap Translate once to let Chrome get its Korean language pack.':'Chrome이 한국어 언어 팩을 받을 수 있게 번역을 한 번 눌러 주세요.','Chrome Translate':'Chrome 번역','Translations use Chrome’s built-in translator, or your Google Translate key in other browsers.':'번역은 Chrome 내장 번역기를 쓰고, 다른 브라우저에서는 Google 번역 키를 써요.',
 'Use for writing stories':'스토리 작성에 쓸 AI','Add a key below to start.':'아래에 키를 넣어 시작하세요.','In use':'사용 중','Add key':'키 추가','No key yet':'키 없음',
 "Couldn't save the choice. Try again.":'선택을 저장하지 못했어요. 다시 시도하세요.','API keys':'API 키','Pick an AI to add or change its key. Only the one checked above is used.':'AI를 골라 키를 넣거나 바꾸세요. 위에서 체크한 AI만 쓰여요.',
 'Gemini API key':'Gemini API 키','OpenAI API key':'OpenAI API 키','Claude API key':'Claude API 키','Model':'모델','Leave empty for':'비워두면',
@@ -8011,7 +8040,7 @@ const I18N_KO_RE=[
 [/^Set up (.+) · sign in with your email and the app’s code$/,'$1 연결 · 이메일과 앱 코드로 로그인'],
 [/^sign in with your email and the app’s code$/,'이메일과 앱 코드로 로그인'],
 [/^Sign-in: your Google email \((.*)\) \+ the 6-digit code from the app\. Google sign-in keeps working too\.$/,'로그인: Google 이메일($1) + 앱의 6자리 코드. Google 로그인도 그대로 돼요.'],
-[/^(EN → KO|KO → EN) · (.+)$/,(m,d,e)=>(d==='EN → KO'?'영 → 한':'한 → 영')+' · '+(e==='Google Translate'?'Google 번역':e)],
+[/^(EN → KO|KO → EN) · (.+)$/,(m,d,e)=>(d==='EN → KO'?'영 → 한':'한 → 영')+' · '+(e==='Google Translate'?'Google 번역':e==='Chrome Translate'?'Chrome 번역':e)],
 [/^Delete (\d+) words?\?$/,'단어 $1개를 삭제할까요?'],
 [/^(?:This word|These words) and (?:its 1 sentence|their (\d+) sentences) will be removed with their review schedule\. Stories keep their text\.$/,(m,n)=>'이 단어와 예문 '+(n||1)+'개가 복습 일정과 함께 삭제돼요. 스토리 본문은 그대로 남아요.'],
 [/^Sentence (\d+)$/,'예문 $1'],[/^Delete "(.+)"\?$/,'“$1”을(를) 삭제할까요?'],
