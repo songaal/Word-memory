@@ -427,8 +427,10 @@ button.chip:active{filter:brightness(.92)}
 .jrdoc ul,.jrdoc ol{padding-left:1.4em;margin:.2em 0 .7em}
 .jrdoc li{margin:.15em 0}
 .jrempty{color:var(--muted)}
-.jrwhen{float:right;margin-left:12px;font:700 12.5px var(--f-ui);color:var(--muted)}
+.jrwhen{float:right;margin-left:12px;line-height:34px;font:700 12.5px var(--f-ui);color:var(--muted)}
 .hintbtn.off,.btn.off{opacity:.45}
+.backbtn{display:inline-flex;align-items:center;gap:6px}
+.backbtn::before{content:'';flex:none;width:10px;height:10px;margin-left:3px;border:solid currentColor;border-width:0 0 3px 3px;border-radius:1px;transform:rotate(45deg)}
 /* Article drill: Forward (EN → KO) and Backward (KO → EN) */
 .jdrill .jrdate{font-size:15px;color:var(--fg)}
 .jdcount{flex:none;min-width:56px;text-align:right;font:800 13px var(--f-ui);color:var(--muted)}
@@ -498,11 +500,14 @@ button.chip:active{filter:brightness(.92)}
 .jeditor{max-width:640px;margin:0 auto;min-height:40vh;outline:none;font:400 18px/1.7 var(--f-word);color:var(--fg);user-select:text;-webkit-user-select:text;word-wrap:break-word}
 .jeditor:empty::before{content:attr(data-ph);color:var(--muted)}
 .jeditor ul,.jeditor ol{padding-left:1.4em;margin:.3em 0}
-.jenh{max-width:640px;margin:22px auto 0;border:2px solid var(--purple);border-radius:16px;padding:12px 14px;background:var(--purple-soft)}
-.jenh-h{font:800 12px var(--f-ui);color:var(--purple-d,var(--purple));margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
-.jenh-ed{min-height:3em}
-.jenh-ed .ins{background:#58cc0233;border-radius:4px;box-shadow:0 0 0 2px #58cc0233}
-.jenh-b{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:10px}
+.jenhhead{position:sticky;top:-16px;z-index:2;max-width:640px;margin:-6px auto 12px;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border:2px solid var(--purple);border-radius:12px;background:var(--card)}
+.jenhhead[hidden]{display:none}
+.jenhhead span{flex:1;min-width:0;font:800 12.5px/1.35 var(--f-ui);color:var(--purple-d,var(--purple))}
+.jenhhead button{flex:none;height:32px;min-width:36px;padding:0 10px;border:0;border-radius:9px;background:var(--purple-soft);color:var(--purple-d,var(--purple));font:800 13px var(--f-ui);cursor:pointer;touch-action:manipulation}
+.enhbox{margin:6px 0 14px;border:2px solid var(--purple);border-radius:14px;padding:8px 12px;background:var(--purple-soft);font-size:17px;line-height:1.6;user-select:text;-webkit-user-select:text;cursor:default}
+.enhbox .ins{background:#58cc0233;border-radius:4px;box-shadow:0 0 0 2px #58cc0233}
+.enhbox.same{font:700 13px var(--f-ui);color:var(--muted)}
+.jed.enhfold .enhbox{display:none}
 .jtool{display:flex;align-items:center;gap:6px;padding:8px var(--gutter-r) calc(env(safe-area-inset-bottom,0px) + 8px) var(--gutter-l);border-top:1px solid var(--line);background:var(--bar)}
 .jtool button{flex:none;height:38px;min-width:42px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:700 17px var(--f-ui);display:grid;place-items:center;cursor:pointer;-webkit-appearance:none;appearance:none;touch-action:manipulation}
 .jtool button svg{width:20px;height:20px}
@@ -1232,7 +1237,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.64.0</span> · <span class="version-date">2026/12/14</span></p>
+          <p class="note"><span class="version-tag">v2.65.0</span> · <span class="version-date">2026/12/15</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -1407,7 +1412,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
   <div class="lhint">Swipe up when you know it · swipe left to see it again later</div></div>
 </div>
 <div class="vread" id="vread" hidden>
-  <div class="vrtop" id="vrTop"><div class="vrhead"><button class="linkbtn" id="vrBack" type="button">‹ Back</button><span class="vrt" id="vrTitle" data-noi18n></span>
+  <div class="vrtop" id="vrTop"><div class="vrhead"><button class="linkbtn backbtn" id="vrBack" type="button">Back</button><span class="vrt" id="vrTitle" data-noi18n></span>
     <button class="vrb" id="vrLink" type="button" aria-label="Copy link"></button><button class="vrb" id="vrTr" type="button" aria-pressed="false" aria-label="Translate"></button><button class="vrb" id="vrSetBtn" type="button" aria-pressed="false" aria-label="Reading settings">Aa</button></div>
   <div class="vrset" id="vrSet" hidden>
     <div class="row2"><span class="lb">Layout</span><div class="vrseg" id="vrMode"><button type="button" data-vrmode="line">Line by line</button><button type="button" data-vrmode="para">Paragraphs</button></div></div>
@@ -1425,7 +1430,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
 </div>
 <div class="jread" id="jread" hidden>
   <div class="jrhead">
-    <button class="linkbtn" id="jrBack" type="button">‹ Back</button>
+    <button class="linkbtn backbtn" id="jrBack" type="button">Back</button>
     <span class="jrdate"></span>
     <button class="jricon" id="jrEdit" type="button" aria-label="Edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
     <button class="jricon" id="jrMore" type="button" aria-label="More"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
@@ -1434,7 +1439,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
   <div class="jrfoot"><button class="btn ghost" id="jrFwd" type="button">Forward</button><button class="btn blue" id="jrBwd" type="button">Backward</button></div>
 </div>
 <div class="jread jdrill" id="jdrill" hidden>
-  <div class="jrhead"><button class="linkbtn" id="jdBack" type="button">‹ Back</button><span class="jrdate" id="jdTitle"></span><span class="jdcount" id="jdCount" data-noi18n></span></div>
+  <div class="jrhead"><button class="linkbtn backbtn" id="jdBack" type="button">Back</button><span class="jrdate" id="jdTitle"></span><span class="jdcount" id="jdCount" data-noi18n></span></div>
   <div class="jrscroll" id="jdScroll"><div class="jdbody" id="jdBody"></div></div>
   <div class="jdfoot"><button class="btn blue block" id="jdMain" type="button"></button></div>
 </div>
@@ -1445,12 +1450,8 @@ html.vrd .vrbody{overflow:visible;min-height:0}
     <button class="jricon" id="jedDel" type="button" aria-label="More"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
   </div>
   <div class="jscroll" id="jedScroll">
+    <div class="jenhhead" id="jenhHead" hidden><span id="jenhInfo" data-noi18n></span><button type="button" id="jenhFold">Collapse</button><button type="button" id="jenhX" aria-label="Close">✕</button></div>
     <div class="jeditor" id="jedBody" contenteditable="true" spellcheck="true" autocapitalize="sentences" data-ph="Write in English…"></div>
-    <div class="jenh" id="jenh" hidden>
-      <div class="jenh-h"><span id="jenhInfo"></span></div>
-      <div class="jeditor jenh-ed" id="jenhEd" contenteditable="true" spellcheck="true"></div>
-      <div class="jenh-b"><button class="btn ghost" id="jenhNo" type="button">Discard</button><button class="btn" id="jenhOk" type="button">Apply</button></div>
-    </div>
   </div>
   <div class="jtagsug" id="jtagSug" hidden></div>
   <div class="jenhbar" id="jenhBar" hidden></div>
@@ -5041,7 +5042,10 @@ function jrRender(){
   const e=JR;if(!e) return;
   const txt=jnText(e.html||''),d=new Date(e.at);
   const when=d.toLocaleDateString(LOC(),{month:'short',day:'numeric',...(d.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})});
-  $('jrDoc').innerHTML=`<span class="jrwhen">${esc(when)}</span>`+(txt?jrHTML(e.html):`<p class="jrempty">Empty entry</p>`);
+  $('jrDoc').innerHTML=txt?jrHTML(e.html):`<p class="jrempty">Empty entry</p>`;
+  // the date sits at the right of the tag line (of the first line when there are no tags)
+  const tag=$('jrDoc').querySelector('.jtag'),line=(tag&&tag.closest('div,p,li'))||$('jrDoc').firstElementChild;
+  (line&&!/^(UL|OL)$/.test(line.tagName)?line:$('jrDoc')).insertAdjacentHTML('afterbegin',`<span class="jrwhen">${esc(when)}</span>`);
   const has=jnSentences(e).length>0;$('jrFwd').disabled=!has;$('jrBwd').disabled=!has;
   $('jrFwd').textContent=jdFwdReady(e)?'✓ Forward':'Forward';
   $('jrBwd').classList.toggle('off',!jdFwdReady(e));
@@ -5091,18 +5095,22 @@ function jnStripHangul(el){
 function jnDateLabel(iso){const d=new Date(iso);return d.toLocaleDateString(LOC(),{weekday:'short',month:'short',day:'numeric',year:'numeric'})+' · '+d.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'})}
 const toLocalInput=iso=>{const d=new Date(iso),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};
 let jnSaveT=null;
+// the editor's HTML without the Enhance suggestion boxes
+function jedHTML(){
+  const c=$('jedBody').cloneNode(true);c.querySelectorAll('[data-enh]').forEach(x=>x.remove());return c.innerHTML;
+}
 function openJournal(e){
   jnEdit=e;
   $('jedBody').innerHTML=jnSanitize(e.html||'');
   $('jedDateTxt').textContent=jnDateLabel(e.at);$('jedDateIn').value=toLocalInput(e.at);
-  $('jenh').hidden=true;$('jenhBar').hidden=true;$('jtr').hidden=true;$('jedTr').setAttribute('aria-pressed','false');
+  enhClear();$('jenhBar').hidden=true;$('jtr').hidden=true;$('jedTr').setAttribute('aria-pressed','false');
   $('jed').hidden=false;$('jedScroll').scrollTop=0;
   try{crStop();stopReading()}catch(_){}
   if(e.fresh) $('jedBody').focus();   // inside the tap, so the iOS keyboard opens
 }
 function jnCommit(){
   const e=jnEdit;if(!e) return;
-  const html=jnSanitize($('jedBody').innerHTML).trim();
+  const html=jnSanitize(jedHTML()).trim();
   if(html===(e.html||'')&&!e.fresh&&!e.dateChanged) return;
   if(!jnText(html)&&e.fresh) return;   // a new entry stays unsaved until it has text
   e.html=html;e.updated=Date.now();delete e.dateChanged;
@@ -5138,7 +5146,7 @@ function jtagCtx(){
 function jtagSuggest(){
   const box=$('jtagSug'),c=jtagCtx();
   if(!c){box.hidden=true;return}
-  const mine=new Set(jnTagsOf(jnText($('jedBody').innerHTML)).filter(t=>t!==c.q));
+  const mine=new Set(jnTagsOf(jnText(jedHTML())).filter(t=>t!==c.q));
   const opts=[...jnAllTags()].filter(([t])=>t.startsWith(c.q)&&t!==c.q&&!mine.has(t)).sort((x,y)=>y[1]-x[1]||x[0].localeCompare(y[0])).slice(0,12);
   if(!opts.length){box.hidden=true;return}
   box.innerHTML=opts.map(([t,n])=>`<button type="button" data-jts="${esc(t)}" data-noi18n>#${esc(t)} <small>${n}</small></button>`).join('');
@@ -5168,9 +5176,9 @@ $('jedTool').addEventListener('click',ev=>{
 });
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'&&jnEdit) jnCommit()});
 
-// ---- Enhance: AI rewrites the entry (or the selected part) at a CEFR level and tone; result is editable, Apply replaces ----
+// ---- Enhance: AI suggests a rewrite of each paragraph (or the selected ones) at a CEFR level and tone; shown in a box under it ----
 const ENH_LEVELS=['A1','A2','B1','B2','C1','C2'],ENH_TONES=['Casual','Neutral','Formal','Academic'];
-let enhRange=null,enhSrc='';
+let enhRange=null;
 // editor HTML ⇄ light markup the AI keeps: "- " bullets, "1. " numbers, **bold**, *italic*, one block per line
 function jnToMarkup(root){
   const inl=n=>{let o='';for(const c of n.childNodes){
@@ -5264,37 +5272,71 @@ $('jedEnh').onclick=()=>{
   ['enhLvl','enhTone','enhAI'].forEach(id=>$(id).onchange=()=>lsSet({enhLvl:'wm.enhLvl',enhTone:'wm.enhTone',enhAI:'wm.enhAI'}[id],$(id).value));
   $('enhGo').onclick=runEnhance;
 };
+function enhClear(){
+  $('jedBody').querySelectorAll('[data-enh]').forEach(x=>x.remove());
+  $('jenhHead').hidden=true;$('jed').classList.remove('enhfold');$('jenhFold').textContent='Collapse';
+}
+// loose text typed on the editor's first line goes into its own block, so a box can sit under it
+function enhNormalize(){
+  const body=$('jedBody');let line=null;
+  for(const n of [...body.childNodes]){
+    const tag=n.nodeType===1?n.tagName:'';
+    if(/^(DIV|P|UL|OL)$/.test(tag)){line=null;continue}
+    if(tag==='BR'){
+      if(line){n.remove();line=null}
+      else{const d=document.createElement('div');body.insertBefore(d,n);d.appendChild(n)}
+      continue;
+    }
+    if(n.nodeType===3&&!line&&!n.data.trim()) continue;
+    if(!line){line=document.createElement('div');body.insertBefore(line,n)}
+    line.appendChild(n);
+  }
+}
+// paragraphs to check: every block with words (tag-only lines are skipped)
+function enhBlocks(range){
+  return [...$('jedBody').children].filter(el=>!el.dataset.enh&&(!range||range.intersectsNode(el)))
+    .map(el=>{const w=document.createElement('div');w.appendChild(el.cloneNode(true));return{el,src:jnToMarkup(w)}})
+    .filter(x=>/[A-Za-z]/.test(jnNoTags(x.src)));
+}
 async function runEnhance(){
-  const lv=$('enhLvl').value,tn=$('enhTone').value,p=$('enhAI').value,msg=$('enhMsg'),btn=$('enhGo');
-  const frag=enhRange?(()=>{const d=document.createElement('div');d.appendChild(enhRange.cloneContents());return d})():$('jedBody');
-  enhSrc=jnToMarkup(frag);
-  if(!enhSrc.trim()){msg.className='msg err';msg.textContent='Write something first.';return}
+  const lv=$('enhLvl').value,tn=$('enhTone').value,p=$('enhAI').value,msg=$('enhMsg'),btn=$('enhGo'),entry=jnEdit;
+  const range=enhRange&&$('jedBody').contains(enhRange.commonAncestorContainer)?enhRange:null;
+  enhClear();enhNormalize();
+  const list=enhBlocks(range);
+  if(!list.length){msg.className='msg err';msg.textContent='Write something first.';return}
   btn.disabled=true;msg.className='msg';msg.textContent=`${AI[p].name} is improving your writing…`;
   try{
-    const sys=`You are a friendly English writing coach. Rewrite the learner's text so it is natural, correct English at CEFR level ${lv} (use vocabulary and grammar a ${lv} learner can understand) in a ${tn.toLowerCase()} tone. Keep the meaning, the writer's ideas and voice, and the same order. Fix grammar, word choice and awkward phrasing; do not add new content. Keep the formatting markers exactly: lines starting with "- " are bullet points, lines starting with "1. ", "2. " are numbered items, **bold** and *italic* marks, and one line per paragraph. Always answer in English. Return JSON: {"text":"..."}`;
-    const out=String(parseAIJson(await aiComplete(sys,enhSrc,p),AI[p].name).text||'').trim();
-    if(!out) throw new Error(`${AI[p].name} sent back nothing. Try again.`);
-    const keep=lcsKeep(wordsOf(enhSrc),wordsOf(out));
-    $('jenhEd').innerHTML=markupToHTML(out,keep);
-    $('jenhInfo').textContent=`Enhanced · ${lv} · ${tn} · ${AI[p].name} (${aiModel(p)})${enhRange?' · selection':''}`;
-    $('jenh').hidden=false;$('jenhBar').hidden=true;
-    setTimeout(()=>$('jenh').scrollIntoView({behavior:'smooth',block:'start'}),50);
+    const sys=`You are a friendly English writing coach. The input is JSON {"paragraphs":[...]} from a learner's diary. For each paragraph, rewrite it so it is natural, correct English at CEFR level ${lv} (use vocabulary and grammar a ${lv} learner can understand) in a ${tn.toLowerCase()} tone. Keep the meaning, the writer's ideas and voice. Fix grammar, word choice and awkward phrasing; do not add new content. Keep #tags and formatting markers exactly: lines starting with "- " are bullet points, lines starting with "1. ", "2. " are numbered items, **bold** and *italic* marks. Always answer in English. Return JSON {"paragraphs":[...]} with exactly the same number of strings in the same order; never merge or split paragraphs.`;
+    const res=parseAIJson(await aiComplete(sys,JSON.stringify({paragraphs:list.map(x=>x.src)}),p),AI[p].name);
+    const out=res&&res.paragraphs;
+    if(!Array.isArray(out)||out.length!==list.length) throw new Error(`${AI[p].name} sent back something unexpected. Try again.`);
+    if(jnEdit!==entry) return;   // the editor was closed while waiting
+    let first=null;
+    list.forEach((x,i)=>{
+      const t=String(out[i]||'').trim();
+      if(!t||!x.el.isConnected) return;
+      const box=document.createElement('div');box.className='enhbox';box.dataset.enh='1';box.dataset.noi18n='';box.contentEditable='false';
+      if(wordsOf(t).join(' ')===wordsOf(x.src).join(' ')){box.classList.add('same');box.textContent='✓ Looks natural'}
+      else box.innerHTML=markupToHTML(t,lcsKeep(wordsOf(x.src),wordsOf(t)));
+      box.enhFor=x.el;x.el.after(box);first=first||box;
+    });
+    if(!first) throw new Error(`${AI[p].name} sent back nothing. Try again.`);
+    $('jenhInfo').textContent=`✨ ${lv} · ${tn} · ${AI[p].name} (${aiModel(p)})`;
+    $('jenhHead').hidden=false;$('jenhBar').hidden=true;$('jedBody').blur();enhRange=null;
+    setTimeout(()=>first.scrollIntoView({behavior:'smooth',block:'center'}),50);
   }catch(e){msg.className='msg err';msg.textContent=e.message}
   finally{btn.disabled=false}
 }
-$('jenhEd').addEventListener('beforeinput',ev=>{if(ev.data&&HANGUL.test(ev.data)&&ev.cancelable){ev.preventDefault();jnNoKo()}});
-$('jenhEd').addEventListener('input',()=>{if(jnStripHangul($('jenhEd'))) jnNoKo()});
-$('jenhNo').onclick=()=>{$('jenh').hidden=true;enhRange=null};
-$('jenhOk').onclick=()=>{
-  const html=jnSanitize($('jenhEd').innerHTML);
-  if(enhRange&&$('jedBody').contains(enhRange.commonAncestorContainer)){
-    const t=document.createElement('template');t.innerHTML=html;
-    // a single line goes in as inline text, so it doesn't break the paragraph it replaces
-    const nodes=t.content.children.length===1&&t.content.firstElementChild.tagName==='DIV'?[...t.content.firstElementChild.childNodes]:[...t.content.childNodes];
-    enhRange.deleteContents();const f=document.createDocumentFragment();nodes.forEach(n=>f.appendChild(n));enhRange.insertNode(f);
-  }else $('jedBody').innerHTML=html;
-  $('jenh').hidden=true;enhRange=null;jnCommit();toast('Applied');
-};
+// while typing, each box stays right under its paragraph (and goes away with it)
+$('jedBody').addEventListener('input',()=>{
+  $('jedBody').querySelectorAll('[data-enh]').forEach(box=>{
+    const el=box.enhFor;
+    if(!el||!el.isConnected) box.remove();else if(box.previousSibling!==el) el.after(box);
+  });
+  if(!$('jedBody').querySelector('[data-enh]')) enhClear();
+});
+$('jenhFold').onclick=()=>{$('jenhFold').textContent=$('jed').classList.toggle('enhfold')?'Expand':'Collapse'};
+$('jenhX').onclick=enhClear;
 
 // ---------- test ----------
 // Practice rule: a sentence already answered today (and not due) is practice and keeps its schedule.
@@ -5756,7 +5798,7 @@ function renderResult(h,fresh){
   const order=[...h.items.filter(r=>!r.ok),...h.items.filter(r=>r.ok)];   // misses first
   const sent=r=>r.noEx?esc(r.s):esc(r.s).replace(wordRe(r.w),m=>'<b>'+m+'</b>');
   $('testBody').innerHTML=`
-    ${fresh?'':`<button class="linkbtn" id="resBack" type="button" style="align-self:flex-start">‹ Back</button>`}
+    ${fresh?'':`<button class="linkbtn backbtn" id="resBack" type="button" style="align-self:flex-start">Back</button>`}
     <div class="card">
       <span class="label">${fresh?'Test complete':esc(fmtWhen(h.at))}${h.quit?' · stopped':''}${h.secs!=null?' · ⏱ '+durText(h.secs):''}</span>
       <div class="row" style="justify-content:space-between;align-items:flex-end">
@@ -7939,7 +7981,7 @@ const I18N_KO={
 'Reading mode':'읽기 모드','Reading settings':'읽기 설정','Layout':'보기','Line by line':'한 줄씩','Paragraphs':'이어붙여 읽기','Background':'배경','Auto':'자동','No transcript yet.':'아직 자막이 없어요.','Clean up transcript':'자막 정리하기','Undo +0.5 s shift':'+0.5초 밀기 되돌리기','Shift sentences 0.5 s later':'문장 0.5초 뒤로 밀기','Sentence times moved back 0.5 s earlier.':'문장 시간을 0.5초 앞으로 되돌렸어요.','Every sentence now plays 0.5 s later.':'모든 문장을 0.5초 뒤로 밀었어요.','The transcript is already clean.':'자막이 이미 깔끔해요.',
 // tabs, bars, common
 'Home':'홈','Test':'테스트','Words':'단어','Me':'나','Story':'스토리','Stories':'스토리','Dictionary':'사전','Settings':'설정','About':'정보',
-'Back':'뒤로','Close':'닫기','Main':'메인','Cancel':'취소','Delete':'삭제','Edit':'편집','Select':'선택','Search':'검색','Check':'확인','Next':'다음',
+'Back':'뒤로','Collapse':'접기','Expand':'펼치기','Close':'닫기','Main':'메인','Cancel':'취소','Delete':'삭제','Edit':'편집','Select':'선택','Search':'검색','Check':'확인','Next':'다음',
 'Start':'시작','Stop':'정지','Listen':'듣기','🔊 Listen':'🔊 듣기','Translate':'번역','Show':'보기','Hide':'숨기기','Selected':'선택됨','New':'신규','Today':'오늘','Tomorrow':'내일',
 'today':'오늘','yesterday':'어제','Saved':'저장됨','Saving…':'저장 중…','Syncing…':'동기화 중…','Offline · saved on this device':'오프라인 · 이 기기에 저장됨',
 'Not set':'설정 안 됨','On':'켜짐','Default':'기본','Try again':'다시 하기','Keep going':'계속하기','Quit':'그만하기','Practice':'연습','Review':'복습하기',
