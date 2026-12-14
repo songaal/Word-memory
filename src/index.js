@@ -6,7 +6,7 @@ import { FREQ_WORDS } from './freq.js';
 // POST   /api/auth/logout               → ends the session
 // GET    /api/me                        → current user
 // GET    /api/words                     → { cards, seed, updatedAt } for the signed-in user
-// PUT    /api/words        { cards, seed, log, history, stories } → replaces the user's word list, answer log, test history, and stories
+// PUT    /api/words        { v:2, items, meta } → saves the changed words / stories (see the Words section)
 // GET    /api/lookup?word=              → dictionary entry (no sign-in needed)
 // GET/PUT/DELETE /api/video/transcript?v=   GET/PUT /api/video/translations?v=   GET/PUT /api/video/history  (signed in)
 // GET    /api/settings                  → { translateKey, aiProvider, openaiKey/Model, geminiKey/Model, claudeKey/Model } for the signed-in user
@@ -15,7 +15,8 @@ import { FREQ_WORDS } from './freq.js';
 // Auth: /api/me and /api/words send "Authorization: Bearer <session>".
 // Storage (KV binding WORDS):
 //   wm:sess:<session>  → { sub, email, name, picture }   (expires after 60 days)
-//   wm:words:<sub>     → { cards, seed, log, history, stories, updatedAt }
+//   wm:w:<sub>:<k>     → one word ('c:<word>') or story ('s:<id>') {u, v | deleted}; wm:wmeta:<sub> → {rev, seed, log, history}
+//                        (the old single value wm:words:<sub> is only read: the base the per-item keys override)
 //   wm:settings:<sub>  → { translateKey, aiProvider, openaiKey/Model, geminiKey/Model, claudeKey/Model }   (the user's own Google Translate / OpenAI keys)
 //   wm:email:<email>   → the Google account behind that address (set at Google sign-in / app start)
 //   wm:totp:<sub>      → authenticator-app secret {secret, lastStep, created}; wm:totpPending:<sub> during setup;
@@ -243,13 +244,95 @@ async function me(request, env) {
 }
 
 // ── Words ────────────────────────────────────────
+// One KV key per word / story: wm:w:<sub>:<k> → { u, v } or { u, deleted:true }, k = 'c:<word>' | 's:<story id>'
+// (metadata { u } = when it was written). wm:wmeta:<sub> → { rev, seed, log, history }; rev changes on every write.
+// The old single value wm:words:<sub> is never written any more: it is the base that the per-item keys override.
+const wPrefix = sub => `wm:w:${sub}:`;
+const itemK = (type, id) => `${type}:${id.length > 120 ? id.slice(0, 100) + '~' + fnv(id) : id}`;
+function fnv(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + t.length.toString(36); }
+const cardK = c => itemK('c', String((c && c.word) || '').toLowerCase());
+const storyK = x => itemK('s', String((x && x.id) || ''));
+const cleanLog = src => {   // answers per day { 'YYYY-MM-DD': { ok, no } }; the latest 400 days
+  const log = {};
+  if (src && typeof src === 'object' && !Array.isArray(src)) {
+    for (const k of Object.keys(src).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort().slice(-400)) {
+      const v = src[k] || {};
+      log[k] = { ok: Math.max(0, Number(v.ok) || 0), no: Math.max(0, Number(v.no) || 0) };
+    }
+  }
+  return log;
+};
+const cleanHist = h => Array.isArray(h) ? h.filter(x => x && typeof x === 'object').slice(0, 60) : [];
+// two devices: daily counts take the larger number, finished tests are combined
+const mergeMeta = (a, b) => {
+  const log = cleanLog(a.log);
+  for (const [d, v] of Object.entries(cleanLog(b.log))) {
+    const r = log[d] || { ok: 0, no: 0 };
+    log[d] = { ok: Math.max(r.ok, v.ok), no: Math.max(r.no, v.no) };
+  }
+  const hist = new Map();
+  for (const h of [...cleanHist(a.history), ...cleanHist(b.history)]) { const k = h.at + '|' + h.total + '|' + h.ok; if (!hist.has(k)) hist.set(k, h); }
+  return { seed: Math.max(Number(a.seed) || 0, Number(b.seed) || 0), log: cleanLog(log),
+    history: cleanHist([...hist.values()].sort((x, y) => (x.at < y.at ? 1 : -1))) };
+};
+// no .catch on these reads: treating a failed read as "nothing stored" would overwrite newer data
+const legacyWords = (env, sub) => env.WORDS.get(`wm:words:${sub}`, 'json');
+const wordsMeta = (env, sub) => env.WORDS.get(`wm:wmeta:${sub}`, 'json');
+async function listItems(env, sub) {
+  const keys = [];
+  let cursor;
+  do {
+    const page = await env.WORDS.list({ prefix: wPrefix(sub), cursor });
+    keys.push(...page.keys);
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  return keys;
+}
+const asItem = (k, r) => r.deleted ? { k, u: r.u, deleted: true } : { k, u: r.u, v: r.v };
+
+// GET /api/words            → everything
+// GET /api/words?since=<rev> → { same } when nothing was written after rev, else { delta, items } (only what changed)
 async function getWords(request, env) {
   const user = await currentUser(request, env);
   if (!user) return json({ error: 'Not signed in' }, 401);
-  const data = await env.WORDS.get(`wm:words:${user.sub}`, 'json').catch(() => null);
-  return json(data || { cards: null, seed: 0, log: {}, history: [], stories: [], updatedAt: null });
+  const since = new URL(request.url).searchParams.get('since') || '';
+  const meta = await wordsMeta(env, user.sub);
+  const pre = wPrefix(user.sub);
+  if (since && meta) {
+    if (meta.rev <= since) return json({ same: true });
+    // a margin, because KV can show a key a while after it was written
+    const from = new Date((Date.parse(since) || 0) - 10 * 60000).toISOString();
+    const keys = (await listItems(env, user.sub)).filter(x => !x.metadata || x.metadata.u > from).map(x => x.name);
+    const items = [...(await kvMany(env, keys))].map(([name, r]) => asItem(name.slice(pre.length), r));
+    return json({ delta: true, rev: meta.rev, items, seed: meta.seed, log: meta.log, history: meta.history });
+  }
+  const old = await legacyWords(env, user.sub);
+  if (since && old && old.updatedAt && old.updatedAt <= since) return json({ same: true });
+  if (!old && !meta) return json({ cards: null, seed: 0, log: {}, history: [], stories: [], updatedAt: null, stamps: {} });
+  const over = new Map();
+  if (meta) for (const [name, r] of await kvMany(env, (await listItems(env, user.sub)).map(x => x.name))) over.set(name.slice(pre.length), r);
+  const stamps = {};
+  const compose = (base, keyOf, type, order) => {
+    const out = [], seen = new Set();
+    for (const x of base || []) {
+      const k = keyOf(x), r = over.get(k);
+      seen.add(k);
+      if (!r) out.push(x);
+      else if (!r.deleted) { out.push(r.v); stamps[k] = r.u; }
+    }
+    const added = [];
+    for (const [k, r] of over) if (k.startsWith(type) && !seen.has(k) && !r.deleted) { added.push(r.v); stamps[k] = r.u; }
+    return [...added.sort((x, y) => (order(x) < order(y) ? 1 : -1)), ...out];
+  };
+  const cards = compose(old && old.cards, cardK, 'c:', c => `${c.added || ''}|${c.addedAt || 0}`);
+  const stories = compose(old && old.stories, storyK, 's:', x => String(x.created || ''));
+  const m = meta || { seed: old.seed || 0, log: old.log || {}, history: old.history || [] };
+  return json({ cards, seed: m.seed, log: m.log, history: m.history, stories, stamps, updatedAt: meta ? meta.rev : old.updatedAt || null });
 }
 
+// PUT { v:2, items:[{k, base, v | deleted}], meta:{seed, log, history} } — only the changed words and stories.
+// `base` is the stamp the client's copy came from: a key written since then comes back in `conflicts`, and the
+// client merges and sends it again.
 async function putWords(request, env) {
   const user = await currentUser(request, env);
   if (!user) return json({ error: 'Not signed in' }, 401);
@@ -257,30 +340,36 @@ async function putWords(request, env) {
   if (text.length > MAX_BODY) return json({ error: 'Word list too large' }, 413);
   let body;
   try { body = JSON.parse(text); } catch { return json({ error: 'Invalid JSON' }, 400); }
-  if (!body || !Array.isArray(body.cards)) return json({ error: 'cards array required' }, 400);
-  // log: answers per day for the Home stats, { 'YYYY-MM-DD': { ok, no } }; keep the latest 400 days
-  let log = {};
-  if (body.log && typeof body.log === 'object' && !Array.isArray(body.log)) {
-    for (const k of Object.keys(body.log).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort().slice(-400)) {
-      const v = body.log[k] || {};
-      log[k] = { ok: Math.max(0, Number(v.ok) || 0), no: Math.max(0, Number(v.no) || 0) };
-    }
-  }
-  // history: finished tests for the Test tab, newest first; keep the latest 60
-  const history = Array.isArray(body.history) ? body.history.slice(0, 60).filter(h => h && typeof h === 'object') : [];
-  // stories: the user's own English stories with study words; keep up to 300
-  const stories = Array.isArray(body.stories) ? body.stories.slice(0, 300).filter(x => x && typeof x === 'object') : [];
-  // Another device saved after the copy this client started from: send the stored copy back so the client
-  // can merge instead of overwriting. (KV is eventually consistent, so this is best effort.)
-  const key = `wm:words:${user.sub}`;
-  const cur = await env.WORDS.get(key, 'json').catch(() => null);
-  if (cur && cur.updatedAt && typeof body.base === 'string' && cur.updatedAt > body.base)
-    return json({ conflict: true, data: cur }, 409);
+  // an app page loaded before v2.67.0 sends the whole list: refuse it (its changes stay on the device until a reload)
+  if (!body || body.v !== 2 || !Array.isArray(body.items)) return json({ error: 'Reload the app' }, 400);
+  if (body.items.length > 200) return json({ error: 'Too many items' }, 413);
+  const items = body.items.filter(x => x && typeof x.k === 'string' && /^[cs]:/.test(x.k) && x.k.length <= 140 && (x.deleted || (x.v && typeof x.v === 'object')));
+  const pre = wPrefix(user.sub);
+  const stored = await kvMany(env, [...new Set(items.map(x => pre + x.k))]);
+  const meta = await wordsMeta(env, user.sub);
+  const old = meta ? null : await legacyWords(env, user.sub);
+  const before = meta || (old ? { rev: old.updatedAt, seed: old.seed, log: old.log, history: old.history } : { rev: null });
   let now = new Date().toISOString();
-  if (cur && cur.updatedAt && now <= cur.updatedAt) now = new Date(Date.parse(cur.updatedAt) + 1).toISOString();
-  const record = { cards: body.cards, seed: Number(body.seed) || 0, log, history, stories, updatedAt: now };
-  await env.WORDS.put(key, JSON.stringify(record));
-  return json({ ok: true, updatedAt: record.updatedAt });
+  if (before.rev && now <= before.rev) now = new Date(Date.parse(before.rev) + 1).toISOString();
+  const stamps = {}, conflicts = [];
+  let wrote = 0;
+  for (const x of items) {
+    const cur = stored.get(pre + x.k);
+    const same = cur && (x.deleted ? !!cur.deleted : !cur.deleted && JSON.stringify(cur.v) === JSON.stringify(x.v));
+    if (same) { stamps[x.k] = cur.u; continue; }
+    if (cur && cur.u > String(x.base || '')) { conflicts.push(asItem(x.k, cur)); continue; }
+    // deletions stay as markers: they hide the item in the old single value and tell other devices
+    await env.WORDS.put(pre + x.k, JSON.stringify(x.deleted ? { u: now, deleted: true } : { u: now, v: x.v }), { metadata: { u: now } });
+    stamps[x.k] = now;
+    wrote++;
+  }
+  const next = mergeMeta(before, body.meta || {});
+  let rev = before.rev;
+  if (wrote || JSON.stringify(next) !== JSON.stringify(mergeMeta(before, {}))) {
+    rev = now;
+    await env.WORDS.put(`wm:wmeta:${user.sub}`, JSON.stringify({ rev, ...next }));
+  }
+  return json({ ok: true, rev, prev: before.rev || null, stamps, conflicts, ...next });
 }
 
 // ── Journal ──────────────────────────────────────

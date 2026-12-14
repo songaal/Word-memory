@@ -9,14 +9,14 @@
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const worker = (await import(path.join(root, 'src/index.js'))).default;
-const store = new Map();
+const store = new Map(), metas = new Map();
 const KV = {
   get: async (k, t) => {
     if (Array.isArray(k)) return new Map(await Promise.all(k.map(async x => [x, await KV.get(x, t)])));
     const v = store.get(k); return v == null ? null : (t === 'json' ? JSON.parse(v) : v); },
-  list: async ({ prefix = '' } = {}) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }),
-  put: async (k, v) => { store.set(k, v); },
-  delete: async k => { store.delete(k); },
+  list: async ({ prefix = '' } = {}) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name, metadata: metas.get(name) })), list_complete: true }),
+  put: async (k, v, o) => { if (process.env.KVLOG) console.log('PUT', k); store.set(k, v); if (o && o.metadata) metas.set(k, o.metadata); },
+  delete: async k => { store.delete(k); metas.delete(k); },
 };
 store.set('wm:sess:11111111-2222-3333-4444-555555555555', JSON.stringify({ sub: 'u1', email: 's@example.com', name: 'Sammy', picture: '' }));
 // a second user (friend@example.com) for testing journal sharing: wm.session = 22222222-3333-4444-5555-666666666666
