@@ -1237,7 +1237,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.67.0</span> · <span class="version-date">2026/12/15</span></p>
+          <p class="note"><span class="version-tag">v2.67.1</span> · <span class="version-date">2026/12/15</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -2214,7 +2214,7 @@ let actx=null;
 function chime(){
   try{
     actx=actx||new (window.AudioContext||window.webkitAudioContext)();
-    if(actx.state==='suspended') actx.resume();
+    if(actx.state!=='running') actx.resume();
     const t=actx.currentTime+.01,out=actx.createGain();out.gain.value=.9;out.connect(actx.destination);
     const bell=(f,at,len,vol)=>{
       // fundamental + soft overtones = a bright, round bell
@@ -3143,7 +3143,7 @@ document.addEventListener('visibilitychange',()=>{
 function fanfare(){
   try{
     actx=actx||new (window.AudioContext||window.webkitAudioContext)();
-    if(actx.state==='suspended') actx.resume();
+    if(actx.state!=='running') actx.resume();
     const t=actx.currentTime+.02,out=actx.createGain();out.gain.value=.5;out.connect(actx.destination);
     const note=(f,at,len,vol,type='triangle')=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;
       g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.012);g.gain.setValueAtTime(vol,at+len*.6);g.gain.exponentialRampToValueAtTime(.001,at+len);
@@ -6986,15 +6986,19 @@ $('rpAdd').hidden=true;
 $('rpSpeed').onclick=()=>rpSpeedOpen();   // its icon is drawn by renderRepeat (RP_SPEED_ICON is defined further down)
 
 // ---- sounds
+// Called inside the tap. iOS lets the audio element and speechSynthesis start later (after the ding-dong) only if each
+// was started during a tap; gPrime alone is not enough (its earlier pointerdown try does not count as a tap).
 function rpAudioPrime(){
-  gPrime();
-  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended') actx.resume()}catch(e){}
+  rpStopAudio();
+  try{gAudio.src=SILENT_WAV;const p=gAudio.play();if(p) p.then(()=>{gUnlocked=true},()=>{})}catch(e){}
+  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running') actx.resume()}catch(e){}
 }
 // "Ding-dong" (v2.59.2): before each of the two readings and before the microphone opens (it replaced the beep)
 function rpDingDong(){
   try{
     actx=actx||new (window.AudioContext||window.webkitAudioContext)();
-    if(actx.state==='suspended') actx.resume();
+    if(actx.state!=='running') actx.resume();
     const t=actx.currentTime+.02,out=actx.createGain();out.gain.value=.8;out.connect(actx.destination);
     const bell=(f,at,len,vol)=>{
       [[1,1],[2,.22],[3,.06]].forEach(([m,v])=>{
@@ -7050,7 +7054,12 @@ async function rpTry(){   // two sentences of the open story (or a sample) with 
 }
 async function rpSayOne(sen,rate,next){
   if(gSent()){
-    try{if(next) gFetchUrl(next).catch(()=>{});await gSay(sen,null,rate);gLastError='';return}catch(e){gLastError=e.message}
+    try{if(next) gFetchUrl(next).catch(()=>{});await gSay(sen,null,rate);gLastError='';return}
+    catch(e){
+      if(e.name==='AbortError') return;   // stopped or replaced on purpose
+      gLastError=e.message;
+      const el=$('rpSndErr');if(el){el.hidden=false;el.textContent=RK('Google voice failed, using the device voice: ','Google 음성 실패, 기기 음성으로 읽어요: ')+e.message}
+    }
   }
   await lpDevice(sen,false,rate);
 }
@@ -7205,6 +7214,7 @@ function rpRender(){
         <div class="rpbig" data-noi18n>${RK('Listen','듣기')} ${RP.pass} / 2</div>
         <div class="rpdots"><i class="${RP.pass>1?'done':'on'}"></i><i class="${RP.pass===2?'on':''}"></i></div>
         <div class="rpsub">${RP.pass<2?'Listen carefully. It plays once more.':'Last time. Get ready to speak after the ding-dong.'}</div>
+        <div class="rpsub" id="rpSndErr" data-noi18n hidden></div>
       </div>`;
     foot=`<button class="btn ghost" id="rpSkip" type="button">Skip to speaking</button>`;
   }else if(RP.phase==='speak'){
@@ -7344,7 +7354,7 @@ function rpMeterStart(tok){
       if(M.dead){st.getTracks().forEach(t=>t.stop());return}
       M.stream=st;
       try{
-        actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended') actx.resume();
+        actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running') actx.resume();
         M.src=actx.createMediaStreamSource(st);M.an=actx.createAnalyser();M.an.fftSize=1024;M.buf=new Uint8Array(M.an.fftSize);M.src.connect(M.an);
       }catch(e){}
     }).catch(()=>{});
