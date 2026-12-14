@@ -1237,7 +1237,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.66.0</span> · <span class="version-date">2026/12/15</span></p>
+          <p class="note"><span class="version-tag">v2.66.1</span> · <span class="version-date">2026/12/15</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -1953,6 +1953,10 @@ const gOn=()=>voicePref.engine==='google'&&!!settings.translateKey;
 const gSent=()=>!!settings.translateKey;
 const gVoice=()=>voicePref.gvoice||G_DEFAULT;
 const gAudio=new Audio();gAudio.preload='auto';
+// iOS: without this the ring/silent switch mutes our audio (device TTS is not affected). 'playback' = audible in silent mode
+// (iOS 16.4+, ignored elsewhere). The microphone needs 'auto', so Repeat switches while it listens.
+function audioMode(mic){try{if(navigator.audioSession) navigator.audioSession.type=mic?'auto':'playback'}catch(e){}}
+audioMode(false);
 let gUnlocked=false,gPlayToken=0,gLastError='';
 // iOS only lets an audio element play after it has been started from a tap once: prime it
 // with a short silent WAV on the first tap (and from every Listen/▶ tap, which are taps too).
@@ -7096,6 +7100,7 @@ function rpStopAll(){
   if(!RP) return;
   RP.tok++;clearInterval(RP.iv);clearTimeout(RP.safety);rpStopAudio();rpMeterStop();
   if(RP.rec){RP.rec.abort();RP.rec=null}
+  audioMode(false);
 }
 function rpClose(fromBack){
   if($('rp').hidden) return;
@@ -7224,6 +7229,7 @@ function rpSpeak(){
   },250);
 }
 function rpRecBegin(tok){
+  audioMode(true);
   const g=RP.gen=(RP.gen||0)+1;   // a restarted recognizer makes the old one's late events stale
   RP.rec=rpRecognizer({
     onUpdate(f,i){if(!RP||RP.tok!==tok||RP.gen!==g) return;RP.final=f;RP.interim=i;rpPaintLive();rpMeterBump()},
@@ -7231,7 +7237,7 @@ function rpRecBegin(tok){
       if(!RP||RP.tok!==tok||RP.gen!==g) return;
       // the level meter holds the microphone and the recognizer could not get it: drop the meter on this device and try again
       if(code==='audio-capture'&&rpMeter&&rpMeter.stream&&!RP.final&&!RP.interim){rpMeterConflict(tok);return}
-      clearInterval(RP.iv);rpMeterStop();if(!RP.final&&!RP.interim){RP.err=code;rpRender()}
+      audioMode(false);clearInterval(RP.iv);rpMeterStop();if(!RP.final&&!RP.interim){RP.err=code;rpRender()}
     },
     onEnd(text){if(!RP||RP.tok!==tok||RP.gen!==g||RP.phase!=='speak') return;if(!text&&RP.err&&!RP.stopping) return;rpFinish(text)},
   });
@@ -7299,6 +7305,7 @@ function rpStopSpeak(){
 function rpFinish(text){
   clearInterval(RP.iv);clearTimeout(RP.safety);rpMeterStop();
   if(RP.rec){RP.rec.abort();RP.rec=null}
+  audioMode(false);
   RP.tok++;
   const s=RP.s,said=String(text||(RP.final+' '+RP.interim)).replace(/\s+/g,' ').trim();
   RP.res=rpScore(s.text,said);RP.phase='result';
