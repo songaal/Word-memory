@@ -304,12 +304,21 @@ async function putJournal(request, env) {
   const key = `wm:journal:${user.sub}`;
   const cur = await env.WORDS.get(key, 'json').catch(() => null);
   const byId = new Map();
+  // tr = the user's Forward (ko) / Backward (en) translations, keyed by sentence; merged by its own time
+  const strMap = m => Object.fromEntries(Object.entries(m && typeof m === 'object' ? m : {}).slice(0, 600)
+    .filter(([, v]) => typeof v === 'string').map(([k, v]) => [k.slice(0, 2000), v.slice(0, 2000)]));
+  const cleanTr = t => t && typeof t === 'object' ? { at: Number(t.at) || 0, done: !!t.done, sub: !!t.sub, ko: strMap(t.ko), en: strMap(t.en) } : null;
   const clean = e => e && typeof e === 'object' && typeof e.id === 'string' && e.id.length <= 40
-    ? { id: e.id, at: String(e.at || ''), html: e.deleted ? '' : String(e.html || '').slice(0, 200000), updated: Number(e.updated) || 0, ...(e.deleted ? { deleted: true } : {}) } : null;
+    ? { id: e.id, at: String(e.at || ''), html: e.deleted ? '' : String(e.html || '').slice(0, 200000), updated: Number(e.updated) || 0, ...(e.deleted ? { deleted: true } : {}),
+      ...(!e.deleted && cleanTr(e.tr) ? { tr: cleanTr(e.tr) } : {}) } : null;
   for (const e of [...((cur && cur.entries) || []), ...body.entries]) {
     const c = clean(e); if (!c) continue;
     const old = byId.get(c.id);
-    if (!old || c.updated >= old.updated) byId.set(c.id, c);
+    if (!old) { byId.set(c.id, c); continue; }
+    const tr = !c.tr || (old.tr && old.tr.at > c.tr.at) ? old.tr : c.tr;
+    const win = c.updated >= old.updated ? c : old;
+    if (tr && !win.deleted) win.tr = tr;
+    byId.set(c.id, win);
   }
   const cutoff = Date.now() - 60 * 86400000;
   const entries = [...byId.values()].filter(e => !e.deleted || e.updated > cutoff);
