@@ -1237,7 +1237,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.65.0</span> · <span class="version-date">2026/12/15</span></p>
+          <p class="note"><span class="version-tag">v2.66.0</span> · <span class="version-date">2026/12/15</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -4687,20 +4687,54 @@ function jnMerge(remote){
     if(tr&&!win.deleted) win.tr=tr;m.set(r.id,win)}
   jn.entries=[...m.values()];
 }
+// What the server already has: jn.sent[id] = the entry's stamp. Anything that differs still has to go up
+// (kept with the local copy, so changes made offline or just before closing the app are sent next time).
+const jnSig=e=>e.updated+'|'+(e.tr?e.tr.at:0);
+const jnUnsent=()=>{const j=jnLocal(),s=j.sent||{};return j.entries.filter(e=>s[e.id]!==jnSig(e))};
+function jnGot(remote){
+  jnMerge(remote);
+  const s=jn.sent||(jn.sent={});for(const r of remote||[]) s[r.id]=jnSig(r);
+  jnSaveLocal();
+}
 async function jnLoad(force){
   if(acct!=='cloud'||(!force&&Date.now()-jnLoadedAt<15000)) return;
   jnLoadedAt=Date.now();
-  try{const r=await api('/api/journal');if(!r.ok) return;const d=await r.json();jnMerge(d.entries);jnSaveLocal();if(curTab==='write'&&writePane==='jn'&&!jnEdit) renderJournal()}catch(_){}
+  try{const r=await api('/api/journal');if(!r.ok) return;const d=await r.json();jnGot(d.entries);
+    if(jnUnsent().length) jnFlush();
+    if(curTab==='write'&&writePane==='jn'&&!jnEdit) renderJournal()}catch(_){}
 }
-function jnPush(){
+// Saved on this device at once; sent to the server soon after an action (delete, tags, …), or, while typing
+// (lazy), after 30 s without input and at least once a minute. Done and leaving the app send at once.
+const JN_IDLE=30000,JN_MAX=60000;
+let jnDue=0,jnSending=false;
+function jnPush(lazy){
   jnSaveLocal();
   if(acct!=='cloud') return;
   clearTimeout(jnPushT);
-  jnPushT=setTimeout(async()=>{
-    try{const r=await api('/api/journal',{method:'PUT',body:JSON.stringify({entries:jnLocal().entries})});
-      if(r.ok){const d=await r.json();jnMerge(d.entries);jnSaveLocal()}}catch(_){}
-  },1200);
+  if(!jnDue) jnDue=Date.now()+JN_MAX;
+  jnPushT=setTimeout(jnFlush,lazy?Math.max(0,Math.min(JN_IDLE,jnDue-Date.now())):1200);
 }
+async function jnFlush(){
+  clearTimeout(jnPushT);jnDue=0;
+  if(acct!=='cloud') return;
+  if(jnSending){jnPushT=setTimeout(jnFlush,500);return}
+  let list=jnUnsent();if(!list.length) return;
+  jnSending=true;
+  try{
+    while(list.length){
+      // up to ~1 MB per request (the first upload of many entries goes in several)
+      let n=0,size=0;while(n<list.length&&(!n||size<1e6)) size+=JSON.stringify(list[n++]).length;
+      const part=list.slice(0,n);list=list.slice(n);
+      const sigs=part.map(e=>[e.id,jnSig(e)]),body=JSON.stringify({entries:part});
+      const r=await api('/api/journal',{method:'PUT',body,keepalive:body.length<20000});
+      if(!r.ok) break;
+      const d=await r.json(),s=jn.sent||(jn.sent={});for(const [id,sig] of sigs) s[id]=sig;
+      jnGot(d.entries);
+    }
+  }catch(_){}   // offline: stays unsent
+  finally{jnSending=false}
+}
+window.addEventListener('online',()=>jnFlush());
 const jnText=html=>{const d=document.createElement('div');d.innerHTML=html.replace(/<(div|p|li|br)[^>]*>/gi,'\n$&');return d.textContent.replace(/[ \t]+/g,' ').trim()};
 // ---- tags: #word anywhere in an entry (letters, digits, _ and -; starts with a letter). A line with a tag is
 // not a sentence: Learn/Test skip it, and the list title/snippet leave tags out.
@@ -4796,7 +4830,7 @@ const jdEntry=()=>JD&&jnLocal().entries.find(x=>x.id===JD.id&&!x.deleted);
 function jdChange(fn){
   const e=jdEntry();if(!e) return;
   const t=e.tr||(e.tr={at:0,done:false,sub:false,ko:{},en:{}});
-  fn(t);t.at=Date.now();jnPush();
+  fn(t);t.at=Date.now();jnPush(true);
 }
 function jdOpen(e,dir){
   const ss=jdSents(e);
@@ -4841,7 +4875,7 @@ function jdCount(){
 }
 function jdClose(fromBack){
   if($('jdrill').hidden) return;
-  $('jdrill').hidden=true;$('jdBody').innerHTML='';JD=null;
+  $('jdrill').hidden=true;$('jdBody').innerHTML='';JD=null;jnFlush();
   if(!fromBack&&window.history.state&&window.history.state.jdrill){popIgnore++;window.history.back()}
   if(JR) jrRender();
   if(curTab==='write') renderJournal();
@@ -5115,10 +5149,10 @@ function jnCommit(){
   if(!jnText(html)&&e.fresh) return;   // a new entry stays unsaved until it has text
   e.html=html;e.updated=Date.now();delete e.dateChanged;
   if(e.fresh){delete e.fresh;jnLocal().entries.push(e)}
-  jnPush();
+  jnPush(true);
 }
 function closeJournal(){
-  clearTimeout(jnSaveT);jnCommit();
+  clearTimeout(jnSaveT);jnCommit();jnFlush();
   $('jed').hidden=true;$('jedBody').blur();jnEdit=null;$('jtagSug').hidden=true;
   if(JR) jrRender();
   if(curTab==='write') renderJournal();
@@ -5174,7 +5208,7 @@ $('jedTool').addEventListener('click',ev=>{
   document.execCommand(b.dataset.fmt,false,null);
   clearTimeout(jnSaveT);jnSaveT=setTimeout(jnCommit,1000);
 });
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'&&jnEdit) jnCommit()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'){if(jnEdit) jnCommit();jnFlush()}});
 
 // ---- Enhance: AI suggests a rewrite of each paragraph (or the selected ones) at a CEFR level and tone; shown in a box under it ----
 const ENH_LEVELS=['A1','A2','B1','B2','C1','C2'],ENH_TONES=['Casual','Neutral','Formal','Academic'];

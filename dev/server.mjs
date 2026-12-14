@@ -11,7 +11,10 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const worker = (await import(path.join(root, 'src/index.js'))).default;
 const store = new Map();
 const KV = {
-  get: async (k, t) => { const v = store.get(k); return v == null ? null : (t === 'json' ? JSON.parse(v) : v); },
+  get: async (k, t) => {
+    if (Array.isArray(k)) return new Map(await Promise.all(k.map(async x => [x, await KV.get(x, t)])));
+    const v = store.get(k); return v == null ? null : (t === 'json' ? JSON.parse(v) : v); },
+  list: async ({ prefix = '' } = {}) => ({ keys: [...store.keys()].filter(k => k.startsWith(prefix)).map(name => ({ name })), list_complete: true }),
   put: async (k, v) => { store.set(k, v); },
   delete: async k => { store.delete(k); },
 };

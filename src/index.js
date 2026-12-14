@@ -20,7 +20,7 @@ import { FREQ_WORDS } from './freq.js';
 //   wm:email:<email>   → the Google account behind that address (set at Google sign-in / app start)
 //   wm:totp:<sub>      → authenticator-app secret {secret, lastStep, created}; wm:totpPending:<sub> during setup;
 //   wm:totpTry:<email> → wrong sign-in tries (10 minutes)
-//   wm:journal:<sub>   → journal entries (merged per entry on save)
+//   wm:journal:<sub>:<id> → one journal entry (old single value wm:journal:<sub> is still read)
 //   wm:inbox:<sub>     → journal entries other users shared with this user {items:[{id, at, from:{name,email}, entries:[{at,html}], status:new|accepted|declined, doneAt?}]}
 //                        (newest first, max 100). POST /api/share {email, entries} adds one; GET /api/inbox lists them (no html);
 //                        POST /api/inbox/accept {id} → {entries} once (then "used", 409); POST /api/inbox/decline {id}
@@ -284,15 +284,55 @@ async function putWords(request, env) {
 }
 
 // ── Journal ──────────────────────────────────────
-// wm:journal:<sub> → { entries: [{ id, at, html, updated, deleted? }], updatedAt }
-// PUT merges with the stored copy entry by entry (the later `updated` wins; deletions are kept as
-// tombstones for 60 days) so two devices never overwrite each other's entries.
+// One KV key per entry: wm:journal:<sub>:<id> → { id, at, html, updated, deleted?, tr? }
+// The old single value wm:journal:<sub> ({ entries, updatedAt }) is never written any more; it is still read, and a
+// per-entry key wins over it. A PUT carries only the changed entries and writes only the keys that differ.
+// The later `updated` wins, so two devices don't overwrite each other's entries; deletions are tombstones.
+// tr = the user's Forward (ko) / Backward (en) translations, keyed by sentence; merged by its own time
+const strMap = m => Object.fromEntries(Object.entries(m && typeof m === 'object' ? m : {}).slice(0, 600)
+  .filter(([, v]) => typeof v === 'string').map(([k, v]) => [k.slice(0, 2000), v.slice(0, 2000)]));
+const cleanTr = t => t && typeof t === 'object' ? { at: Number(t.at) || 0, done: !!t.done, sub: !!t.sub, ko: strMap(t.ko), en: strMap(t.en) } : null;
+const clean = e => e && typeof e === 'object' && typeof e.id === 'string' && e.id.length <= 40
+  ? { id: e.id, at: String(e.at || ''), html: e.deleted ? '' : String(e.html || '').slice(0, 200000), updated: Number(e.updated) || 0, ...(e.deleted ? { deleted: true } : {}),
+    ...(!e.deleted && cleanTr(e.tr) ? { tr: cleanTr(e.tr) } : {}) } : null;
+const mergeEntry = (old, c) => {
+  if (!old) return c;
+  const tr = !c.tr || (old.tr && old.tr.at > c.tr.at) ? old.tr : c.tr;
+  const win = { ...(c.updated >= old.updated ? c : old) };
+  if (tr && !win.deleted) win.tr = tr;
+  return win;
+};
+// KV reads up to 100 keys in one operation (a Worker request may make at most 1,000)
+async function kvMany(env, keys) {
+  const out = new Map();
+  for (let i = 0; i < keys.length; i += 100)
+    for (const [k, v] of await env.WORDS.get(keys.slice(i, i + 100), 'json')) if (v) out.set(k, v);
+  return out;
+}
+// a failed read must fail the request: treating it as "nothing stored" would overwrite newer data
+async function legacyJournal(env, sub) {
+  const data = await env.WORDS.get(`wm:journal:${sub}`, 'json');
+  return new Map(((data && data.entries) || []).map(clean).filter(Boolean).map(e => [e.id, e]));
+}
+const liveEntries = list => list.filter(e => !e.deleted || e.updated > Date.now() - 60 * 86400000);
+
 async function getJournal(request, env) {
   const user = await currentUser(request, env);
   if (!user) return json({ error: 'Not signed in' }, 401);
-  const data = await env.WORDS.get(`wm:journal:${user.sub}`, 'json').catch(() => null);
-  return json(data || { entries: [], updatedAt: null });
+  const byId = await legacyJournal(env, user.sub);
+  const keys = [];
+  let cursor;
+  do {
+    const page = await env.WORDS.list({ prefix: `wm:journal:${user.sub}:`, cursor });
+    keys.push(...page.keys.map(k => k.name));
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  for (const v of (await kvMany(env, keys)).values()) {
+    const c = clean(v); if (c) byId.set(c.id, mergeEntry(byId.get(c.id), c));
+  }
+  return json({ entries: liveEntries([...byId.values()]) });
 }
+// body.entries = the changed entries; the reply holds the stored form of just those
 async function putJournal(request, env) {
   const user = await currentUser(request, env);
   if (!user) return json({ error: 'Not signed in' }, 401);
@@ -301,30 +341,23 @@ async function putJournal(request, env) {
   let body;
   try { body = JSON.parse(text); } catch { return json({ error: 'Invalid JSON' }, 400); }
   if (!body || !Array.isArray(body.entries)) return json({ error: 'entries array required' }, 400);
-  const key = `wm:journal:${user.sub}`;
-  const cur = await env.WORDS.get(key, 'json').catch(() => null);
-  const byId = new Map();
-  // tr = the user's Forward (ko) / Backward (en) translations, keyed by sentence; merged by its own time
-  const strMap = m => Object.fromEntries(Object.entries(m && typeof m === 'object' ? m : {}).slice(0, 600)
-    .filter(([, v]) => typeof v === 'string').map(([k, v]) => [k.slice(0, 2000), v.slice(0, 2000)]));
-  const cleanTr = t => t && typeof t === 'object' ? { at: Number(t.at) || 0, done: !!t.done, sub: !!t.sub, ko: strMap(t.ko), en: strMap(t.en) } : null;
-  const clean = e => e && typeof e === 'object' && typeof e.id === 'string' && e.id.length <= 40
-    ? { id: e.id, at: String(e.at || ''), html: e.deleted ? '' : String(e.html || '').slice(0, 200000), updated: Number(e.updated) || 0, ...(e.deleted ? { deleted: true } : {}),
-      ...(!e.deleted && cleanTr(e.tr) ? { tr: cleanTr(e.tr) } : {}) } : null;
-  for (const e of [...((cur && cur.entries) || []), ...body.entries]) {
-    const c = clean(e); if (!c) continue;
-    const old = byId.get(c.id);
-    if (!old) { byId.set(c.id, c); continue; }
-    const tr = !c.tr || (old.tr && old.tr.at > c.tr.at) ? old.tr : c.tr;
-    const win = c.updated >= old.updated ? c : old;
-    if (tr && !win.deleted) win.tr = tr;
-    byId.set(c.id, win);
+  const sent = body.entries.map(clean).filter(Boolean);
+  const keyOf = id => `wm:journal:${user.sub}:${id}`;
+  const legacy = await legacyJournal(env, user.sub);
+  const stored = await kvMany(env, [...new Set(sent.map(e => keyOf(e.id)))]);
+  const out = new Map();
+  for (const c of sent) {
+    const kept = out.get(c.id) || clean(stored.get(keyOf(c.id))) || legacy.get(c.id);
+    out.set(c.id, mergeEntry(kept, c));
   }
-  const cutoff = Date.now() - 60 * 86400000;
-  const entries = [...byId.values()].filter(e => !e.deleted || e.updated > cutoff);
-  const record = { entries, updatedAt: new Date().toISOString() };
-  await env.WORDS.put(key, JSON.stringify(record));
-  return json(record);
+  for (const e of out.values()) {
+    const had = clean(stored.get(keyOf(e.id))) || legacy.get(e.id);
+    if (JSON.stringify(had) === JSON.stringify(e)) continue;   // unchanged: no write
+    // a tombstone can expire, unless the old single value still holds the entry (it would come back)
+    await env.WORDS.put(keyOf(e.id), JSON.stringify(e),
+      e.deleted && !legacy.has(e.id) ? { expirationTtl: 60 * 86400 } : undefined);
+  }
+  return json({ entries: [...out.values()] });
 }
 
 
