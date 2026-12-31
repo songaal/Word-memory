@@ -364,14 +364,15 @@ button.chip:active{filter:brightness(.92)}
 .lcard::before{background:var(--red);opacity:calc(var(--no,0) * .32)}
 .lcard.tup{border-color:var(--green);box-shadow:0 6px 0 var(--green-d)}
 .lcard.tleft{border-color:var(--red);box-shadow:0 6px 0 var(--red-d)}
-.lcard .lctl{display:flex;justify-content:center;gap:12px;padding:8px 0 10px;border-top:2px solid var(--line);position:relative;z-index:1}
-.lcard .lctl button{flex:none;width:46px;height:40px;min-width:46px;padding:0;-webkit-appearance:none;appearance:none;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--accent);display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 0 var(--line)}
-.lcard .lctl button:active{transform:translateY(3px);box-shadow:none}
-.lcard .lctl button.off{color:var(--muted,#999)}
-.lcard .lctl button.has{background:#d6efff;border-color:#7fcdf6;color:#0f6fa3;box-shadow:0 3px 0 #7fcdf6}
-@media (prefers-color-scheme:dark){.lcard .lctl button.has{background:#1d4a63;border-color:#3a8fbf;color:#bfe7ff;box-shadow:0 3px 0 #3a8fbf}}
-.lcard .lctl button.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 3px 0 var(--blue-d,#1899d6)}
-.lcard .lctl svg{width:20px;height:20px;flex:none}
+.lword{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.lword h2{margin:0}
+.lwh,.lwk{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.lwk{font-weight:900;color:var(--accent);border-bottom:2px dotted var(--accent)}
+.lkx{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:14px;font:500 18px/1.65 var(--f-ui);word-break:keep-all}
+.lkx li{border-top:2px solid var(--line);padding-top:14px}
+.lnone{margin:12px 0 0;text-align:center;color:var(--muted);font:700 14px var(--f-ui)}
+.ltip{position:absolute;z-index:4;max-width:calc(100% - 20px);width:max-content;white-space:pre-line;text-align:center;background:var(--fg);color:var(--bg);border-radius:12px;padding:8px 14px;font:800 16px/1.5 var(--f-ui);box-shadow:0 6px 18px rgba(0,0,0,.25);word-break:keep-all}
+.ltip::before{content:"";position:absolute;bottom:100%;left:var(--ax,50%);margin-left:-7px;border:7px solid transparent;border-bottom-color:var(--fg)}
 .sheet.hideback{background:var(--bg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 /* typing practice: pinned to the top like the test, so the keyboard opening/closing doesn't move it */
 .sheet.hideback{justify-content:flex-start}
@@ -548,7 +549,7 @@ button.chip:active{filter:brightness(.92)}
 .prac .gapw.pno{background:var(--bad-soft);box-shadow:0 0 0 2px var(--bad)}.prac .gapw.pno .gs{color:var(--bad);border-bottom-color:var(--bad)}
 .prac .pin{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px}
 .lbody .lread{background:var(--gold-soft);border-radius:8px;box-shadow:0 0 0 4px var(--gold-soft);transition:background .2s}
-.lcard .lmore{position:absolute;left:0;right:0;bottom:62px;height:40px;border-radius:0 0 24px 24px;background:linear-gradient(transparent,var(--card));pointer-events:none}
+.lcard .lmore{position:absolute;left:0;right:0;bottom:0;height:40px;border-radius:0 0 24px 24px;background:linear-gradient(transparent,var(--card));pointer-events:none}
 .learn .lfoot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
 .learn .lfoot .btn{padding:12px 8px;font-size:14px}
 .learn .lhint{text-align:center;font:800 12px var(--f-ui);color:var(--muted);margin-top:8px}
@@ -929,6 +930,9 @@ html.vrd .vrbody{overflow:visible;min-height:0}
 .lfilter button{flex:none;border:2px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:5px 12px;font:800 13px var(--f-ui);cursor:pointer;box-shadow:0 2px 0 var(--line)}
 .lfilter button span{font-weight:700;opacity:.75;margin-left:2px}
 .lfilter button[aria-selected="true"]{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.hbtn{width:42px;height:42px;flex:none;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--accent);box-shadow:0 3px 0 var(--line);display:grid;place-items:center;padding:0;cursor:pointer}
+.hbtn:active{transform:translateY(3px);box-shadow:none}
+.hbtn svg{width:22px;height:22px}
 .plus{width:42px;height:42px;border-radius:14px;border:0;background:var(--brand);color:var(--on-brand);font:800 26px/1 var(--f-ui);cursor:pointer;display:grid;place-items:center;box-shadow:0 3px 0 var(--brand-d)}
 .list{display:flex;flex-direction:column;border:2px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
 .li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:13px 14px;border-top:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;width:100%}
@@ -1263,7 +1267,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.73.0</span> · <span class="version-date">2026/12/31</span></p>
+          <p class="note"><span class="version-tag">v2.74.0</span> · <span class="version-date">2026/12/31</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -2492,7 +2496,6 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-cnote]');if(!b) return;
   e.stopPropagation();e.preventDefault();
   if(cr) crStop();
-  if(lp&&lp.playing&&!$('learn').hidden) lpPause();
   openNote(b.dataset.cnote,false);
 },true);
 
@@ -2824,6 +2827,10 @@ function lnResume(){if(learnRun&&!learnRun.done_&&!lnT.since&&document.visibilit
 document.addEventListener('visibilitychange',()=>{document.visibilityState==='visible'?lnResume():lnPause()});
 function startLearn(kind,list){
   list=list.filter(Boolean);if(!list.length) return;
+  const missing=list.filter(c=>kind!=='today'||c.learned!==today()).flatMap(itemsOf).filter(koMissing);
+  if(missing.length&&aiKey()) koPrepare(missing,()=>runLearn(kind,list));else runLearn(kind,list);
+}
+function runLearn(kind,list){
   const t=today();
   const queue=kind==='today'?list.filter(c=>c.learned!==t):list.slice();
   const pre=list.length-queue.length;
@@ -2841,19 +2848,42 @@ function lnNext(){
   const r=learnRun,st=$('lnStage');
   if(!r.queue.length){lnFinish();return}
   const c=r.queue[0];
-  st.innerHTML=`<div class="lcard enter" id="lnCard"><div class="lbody" id="lnBody">${cardHTML(c,{tools:false})}</div><div class="lmore" id="lnMore" hidden></div>
-    <div class="lctl"><button type="button" id="lpPlay" aria-label="Pause"></button><button type="button" id="lpLoop" aria-label="Repeat"></button><button type="button" id="lpAuto" aria-label="Auto play"></button><button type="button" id="lpPrac" aria-label="Typing practice">${PRAC_ICON}</button><button type="button" id="lpNote" data-cnote="${esc(c.word)}" aria-label="Notes">${NOTE_ICON}</button></div></div>`;
-  $('lpPrac').onclick=()=>openPractice(c);
-  $('lpPlay').onclick=()=>{lp&&lp.playing?lpPause():lpPlay()};
-  $('lpLoop').onclick=()=>{lpLoop=lpLoop==='all'?'one':'all';lsSet('wm.lpLoop',lpLoop);lpIcons();if(lp&&lp.mode==='track') gAudio.loop=lpLoop==='all'};
-  $('lpAuto').onclick=()=>{lpAuto=!lpAuto;lsSet('wm.lpAuto',lpAuto?'on':'off');lpIcons();toast(lpAuto?'Auto play: on':'Auto play: off')};
-  lpStart(c);
+  lnTipHide();
+  st.innerHTML=`<div class="lcard enter" id="lnCard"><div class="lbody" id="lnBody">${lnCardHTML(c)}</div><div class="lmore" id="lnMore" hidden></div></div>`;
   const card=$('lnCard'),body=$('lnBody');
   const more=()=>{$('lnMore').hidden=body.scrollTop+body.clientHeight>=body.scrollHeight-2};
-  requestAnimationFrame(more);body.addEventListener('scroll',more);
+  requestAnimationFrame(more);body.addEventListener('scroll',()=>{lnTipHide();more()});
   card.addEventListener('animationend',()=>card.classList.remove('enter'),{once:true});
   lnDrag(card,body);
 }
+// The learn card: the headword (+ its sound) and every Korean example. Meanings stay hidden until the word is tapped.
+const lnDefs=c=>(c.meanings||[]).flatMap(g=>g.defs||[]);
+function lnCardHTML(c){
+  const rows=lnDefs(c).filter(d=>d.kx).map(d=>`<li>${koMark(d.kx,c.word).replace(/<(strong|b)>(.*?)<\/\1>/g,(m,t,w)=>`<button type="button" class="lwk" data-km="${esc(d.km||'')}">${w}</button>`)}</li>`).join('');
+  const all=[...new Set(lnDefs(c).map(d=>d.km).filter(Boolean))].join('\n');
+  return `<div class="lword"><h2><button type="button" class="lwh" data-km="${esc(all)}" data-noi18n>${esc(c.word)}</button></h2>
+    <button class="hbtn" data-kind="word" data-say="${esc(c.word)}" data-audio="${esc(c.audio||'')}" type="button" aria-label="Listen">${SPK_ICON}</button></div>
+    ${rows?`<ul class="lkx" data-noi18n>${rows}</ul>`:'<p class="lnone">No Korean example yet.</p>'}`;
+}
+// Tooltip with the Korean meaning, under the tapped word; tapping it again or anywhere else closes it
+let lnTipOf=null;
+function lnTipHide(){const t=$('lnTip');if(t) t.remove();lnTipOf=null}
+function lnTip(b){
+  if(lnTipOf===b){lnTipHide();return}
+  lnTipHide();
+  const t=document.createElement('div');t.id='lnTip';t.className='ltip';t.setAttribute('role','tooltip');t.setAttribute('data-noi18n','');
+  t.textContent=b.dataset.km||RK('No Korean meaning yet','아직 뜻이 없어요');
+  const box=$('learn');box.appendChild(t);
+  const p=box.getBoundingClientRect(),r=b.getBoundingClientRect(),mid=r.left+r.width/2-p.left;
+  const x=Math.max(10,Math.min(mid-t.offsetWidth/2,p.width-t.offsetWidth-10));
+  t.style.left=x+'px';t.style.top=(r.bottom-p.top+10)+'px';t.style.setProperty('--ax',(mid-x)+'px');
+  lnTipOf=b;
+}
+document.addEventListener('click',e=>{
+  if($('learn').hidden) return;
+  const b=e.target.closest('#lnBody [data-km]');
+  if(b) lnTip(b);else lnTipHide();
+},true);
 // Drag the card: up = learned (green flash, ding-ding), left = again later (red flash). Right does nothing.
 // The card body scrolls with the same finger while it still has text left in that direction.
 function lnDrag(card,body){
@@ -2902,8 +2932,8 @@ function lnTint(card,x,y){
 // Throw the card on from where the finger left it (no pause, no flashing)
 function lnThrow(dir,after){
   const r=learnRun,card=$('lnCard');if(!card||r.busy) return;r.busy=true;
-  lpStop();
   const m=(card.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px/)||[]),x=parseFloat(m[1])||0,y=parseFloat(m[2])||0;
+  lnTipHide();
   if(dir==='up') lnTint(card,x,Math.min(y,-200));else lnTint(card,Math.min(x,-200),y);
   const tf=dir==='up'?`translate(${x}px,${-window.innerHeight*1.2}px) rotate(${x*.04}deg)`:`translate(${-window.innerWidth*1.3}px,${y+30}px) rotate(-16deg)`;
   card.style.transition='transform .34s cubic-bezier(.25,.7,.4,1),opacity .34s ease-in';
@@ -2927,14 +2957,14 @@ function lnAgain(){
 $('lnGot').onclick=lnGot;$('lnAgain').onclick=lnAgain;
 $('lnQuit').onclick=()=>closeLearn();
 function closeLearn(){
-  lpStop();
+  lnTipHide();
   clearInterval(lnT.iv);lnPause();learnRun=null;
   $('learn').hidden=true;$('lnStage').innerHTML='';
   try{rerenderCurrent()}catch(_){}
   renderHome();
 }
 function lnFinish(){
-  lpStop();
+  lnTipHide();
   const r=learnRun;r.done_=true;lnPause();clearInterval(lnT.iv);lnTick();
   const secs=lnSecs(),n=r.learnedNow.size||r.done;
   $('lnFootWrap').hidden=true;
@@ -2954,24 +2984,9 @@ function lnFinish(){
     else startTest(allItems().filter(it=>words.has(it.c.word)),'Learned words');
   };
 }
-// ---- Learn card reader: word → example 1 → definition 1 → example 2 → … each read twice, then loops ----
-// ▶/⏸ toggles; the repeat button switches between looping the card (default) and reading it once.
-// The repeat choice stays for the next cards; every new card starts reading on its own.
-let lp=null,lpLoop=lsGet('wm.lpLoop')==='one'?'one':'all',lpAuto=lsGet('wm.lpAuto')!=='off';
+// ---- Reading a card aloud (▶ on word cards): word → example → definition → … → similar words ----
 const LP_PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
 const LP_PAUSE='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg>';
-const LP_LOOP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg>';
-const LP_LOOP1='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/><path d="M11 10.5l1.5-1v5.5" stroke-width="2"/></svg>';
-// Auto play: a circular arrow around a play triangle; off = greyed with a slash.
-const LP_AUTO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3.5v4h-4"/><path d="M10 8.8v6.4l5-3.2z" fill="currentColor" stroke-width="1.6"/></svg>';
-const LP_AUTO_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 3.5v4h-4"/><path d="M10 8.8v6.4l5-3.2z" fill="currentColor" stroke-width="1.6"/><path d="M3.5 3.5l17 17"/></svg>';
-function lpIcons(){
-  const p=$('lpPlay'),l=$('lpLoop'),a=$('lpAuto');if(!p) return;
-  if(a){a.innerHTML=lpAuto?LP_AUTO:LP_AUTO_OFF;a.setAttribute('aria-label',lpAuto?'Auto play: on':'Auto play: off');a.classList.toggle('on',lpAuto);a.classList.toggle('off',!lpAuto)}
-  const on=!!(lp&&lp.playing);
-  p.innerHTML=on?LP_PAUSE:LP_PLAY;p.setAttribute('aria-label',on?'Pause':'Play');p.classList.toggle('on',on);
-  l.innerHTML=lpLoop==='one'?LP_LOOP1:LP_LOOP;l.setAttribute('aria-label',lpLoop==='one'?'Read once':'Repeat');
-}
 function lpParts(c){
   const parts=[{t:c.word,kind:'word',audio:c.audio||''}];
   for(const g of c.meanings||[]) for(const d of g.defs||[]){
@@ -2984,78 +2999,7 @@ function lpParts(c){
 // With the Google voice the whole card is rendered into ONE audio track (clips + pauses, each part twice)
 // and played on a loop by the audio element, so it keeps playing with the screen off or in another app.
 // The device voice (speechSynthesis) can't play in the background, so it reads part by part instead.
-function lpStart(c){
-  lpStop();
-  lp={c,parts:lpParts(c),i:0,rep:0,playing:false,token:0,track:null,mode:gOn()?'track':'parts'};
-  if(lpAuto) lpPlay();else lpIcons();
-  lpMedia(c);
-}
-function lpPlay(){
-  if(!lp) return;
-  if(gOn()) gPrime();
-  lp.playing=true;lp.token++;lpIcons();
-  if(lp.mode==='track') lpPlayTrack(lp.token);else lpRun(lp.token);
-}
-function lpPause(){
-  if(!lp) return;lp.playing=false;lp.token++;
-  if(lp.mode==='track'){try{gAudio.pause()}catch(e){}}else lpHalt();
-  lpIcons();lpMark(-1);
-}
-function lpStop(){
-  if(lp){lp.playing=false;lp.token++;if(lp.mode==='track'){gAudio.ontimeupdate=null;gAudio.onended=null;try{gAudio.loop=false}catch(e){}}}
-  lpHalt();lp=null;
-}
-const lpTracks=new Map();   // card key → Promise<{url, marks:[{s,e,i}]}>
-const lpKey=c=>gVoice()+'|'+lpParts(c).map(p=>p.t).join('\u0001');
-function lpTrackFor(c){
-  const k=lpKey(c);
-  if(!lpTracks.has(k)){const pr=lpBuild(c);lpTracks.set(k,pr);pr.catch(()=>lpTracks.delete(k));
-    if(lpTracks.size>12){const first=lpTracks.keys().next().value;lpTracks.get(first).then(t=>URL.revokeObjectURL(t.url)).catch(()=>{});lpTracks.delete(first)}}
-  return lpTracks.get(k);
-}
-async function lpBuild(c){
-  const parts=lpParts(c);
-  actx=actx||new (window.AudioContext||window.webkitAudioContext)();
-  const bufs=await Promise.all(parts.map(async p=>{
-    const ko=/[\u3131-\uD79D]/.test(p.t);
-    const url=await gFetchUrl(p.t,ko?'ko-KR-Neural2-A':undefined);
-    const ab=await (await fetch(url)).arrayBuffer();
-    return await new Promise((res,rej)=>{const r=actx.decodeAudioData(ab,res,rej);if(r&&r.then) r.then(res,rej)});
-  }));
-  const sr0=bufs[0].sampleRate,step=sr0>=44100?2:1,sr=sr0/step;      // 24 kHz is plenty for speech
-  const gap=t=>Math.round(t*sr);
-  let len=0;const plan=[];
-  bufs.forEach((b,i)=>{for(let r=0;r<2;r++){const n=Math.floor(b.length/step);plan.push({b,i,at:len,n});len+=n+gap(r===0?.35:(i===bufs.length-1?.9:.45))}});
-  const out=new Int16Array(len),marks=[];
-  for(const x of plan){
-    const ch=x.b.getChannelData(0);
-    for(let k=0;k<x.n;k++){let v=step===2?(ch[k*2]+ch[k*2+1])/2:ch[k];v=Math.max(-1,Math.min(1,v));out[x.at+k]=v<0?v*32768:v*32767}
-    marks.push({s:x.at/sr,e:(x.at+x.n)/sr,i:x.i});
-  }
-  // WAV header
-  const hdr=new DataView(new ArrayBuffer(44)),w=(o,t)=>{for(let i=0;i<t.length;i++) hdr.setUint8(o+i,t.charCodeAt(i))};
-  w(0,'RIFF');hdr.setUint32(4,36+out.byteLength,true);w(8,'WAVEfmt ');hdr.setUint32(16,16,true);hdr.setUint16(20,1,true);hdr.setUint16(22,1,true);
-  hdr.setUint32(24,sr,true);hdr.setUint32(28,sr*2,true);hdr.setUint16(32,2,true);hdr.setUint16(34,16,true);w(36,'data');hdr.setUint32(40,out.byteLength,true);
-  return{url:URL.createObjectURL(new Blob([hdr.buffer,out.buffer],{type:'audio/wav'})),marks};
-}
-async function lpPlayTrack(token){
-  const live=()=>lp&&lp.token===token&&lp.playing;
-  let t;
-  try{t=lp.track||await lpTrackFor(lp.c)}
-  catch(e){gLastError=e.message;if(lp){lp.mode='parts';if(live()) lpRun(token)}return}
-  if(!live()) return;
-  const fresh=lp.track!==t;lp.track=t;
-  gStop();
-  if(fresh||!String(gAudio.src).startsWith(t.url)){gAudio.src=t.url}
-  gAudio.loop=lpLoop==='all';
-  gAudio.playbackRate=voicePref.rate||.9;try{gAudio.preservesPitch=true;gAudio.webkitPreservesPitch=true}catch(e){}
-  gAudio.ontimeupdate=()=>{if(!lp||lp.track!==t) return;const ct=gAudio.currentTime;const m=t.marks.find(m=>ct>=m.s-.05&&ct<m.e+.3);if(m&&m.i!==lp.i){lp.i=m.i;if(document.visibilityState==='visible') lpMark(m.i)}};
-  gAudio.onended=()=>{if(!lp||lp.track!==t||gAudio.loop) return;lp.playing=false;lp.i=-1;lpIcons();lpMark(-1);try{gAudio.currentTime=0}catch(e){}};
-  try{await gAudio.play()}catch(e){if(lp&&live()){lp.playing=false;lpIcons()}return}
-  // get the next card ready so the next swipe starts at once
-  const r=learnRun;if(r&&r.queue[1]) lpTrackFor(r.queue[1]).catch(()=>{});
-}
-// ---- Typing practice for one word (from a learn card): fill the blank in its example sentences, over and over ----
+// ---- Typing practice for one word (from a word card): fill the blank in its example sentences, over and over ----
 // Right → green + ding-ding, wrong → red with the answer; after a second it's blank again (next example).
 // Only examples, no definitions; the count lives only while the popup is open.
 const PRAC_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
@@ -3067,7 +3011,6 @@ $('pracX').onclick=closePracSheet;
 function openPractice(c){
   const exs=itemsOf(c).filter(it=>!it.noEx).map(it=>it.d);
   if(!exs.length){openPracSheet(`<div class="card"><p class="note" style="font-size:14px">This word has no example sentence that uses it, so there is nothing to fill in yet.</p></div>`);return}
-  const wasPlaying=!!(lp&&lp.playing);if(wasPlaying) lpPause();
   const pr={k:0,n:0,ok:0,busy:false,form:'',forms:[]};
   openPracSheet(`<div class="card prac" style="position:relative">
     <div class="pcount"><span id="prN"></span><span class="ok" id="prOk"></span></div>
@@ -3076,7 +3019,6 @@ function openPractice(c){
     <div class="prow2"><button class="btn" id="prCheck" type="button">Check</button><button class="btn ghost" id="prClose" type="button">Close</button></div>
     <p class="note" style="text-align:center">Type the missing word and press Enter.</p>
   </div>`);
-  pracOnClose=()=>{if(wasPlaying&&lp&&$('lnCard')) lpPlay()};
   const inp=$('prIn');
   const count=()=>{$('prN').textContent=`Practiced ${pr.n}`;$('prOk').textContent=`✓ ${pr.ok}`};
   const slots=(txt,cls)=>{const g=$('prSent').querySelector('.gapw');if(!g) return;
@@ -3126,7 +3068,7 @@ function crStop(){
 }
 async function crPlay(btn,c){
   if(cr&&cr.btn===btn){crStop();return}
-  crStop();if(lp&&lp.playing) lpPause();try{stopReading()}catch(_){}
+  crStop();try{stopReading()}catch(_){}
   if(gOn()) gPrime();
   const me={btn,c,el:btn.closest('.card')||btn.closest('.word').parentElement};cr=me;
   btn.innerHTML=LP_PAUSE;btn.classList.add('on');btn.setAttribute('aria-label','Pause');
@@ -3148,43 +3090,8 @@ document.addEventListener('click',e=>{
   if(p) crPlay(p,c);else{crStop();openPractice(c)}
 },true);
 
-// Lock screen / control centre: show the word and let play/pause work from there
-function lpMedia(c){
-  try{
-    if(!('mediaSession' in navigator)) return;
-    navigator.mediaSession.metadata=new MediaMetadata({title:c.word,artist:'Word Story',album:'Learn',artwork:[{src:'/icons/icon-512.png',sizes:'512x512',type:'image/png'}]});
-    navigator.mediaSession.setActionHandler('play',()=>{if(lp&&!lp.playing) lpPlay()});
-    navigator.mediaSession.setActionHandler('pause',()=>{if(lp&&lp.playing) lpPause()});
-  }catch(e){}
-}
 function lpHalt(){gStop();try{speechSynthesis.cancel()}catch(e){}}
 const lpWait=ms=>new Promise(r=>setTimeout(r,ms));
-// highlight the part being read: parts are in the same order as the word, examples and definitions on the card
-function lpMark(i){
-  const b=$('lnBody');if(!b) return;
-  const els=[b.querySelector('.word h2'),...b.querySelectorAll('.ex, .def, .syn')];
-  els.forEach((el,k)=>el&&el.classList.toggle('lread',k===i));
-  const el=els[i];
-  if(el&&i>0){const br=b.getBoundingClientRect(),r=el.getBoundingClientRect();if(r.top<br.top+10||r.bottom>br.bottom-10) b.scrollTo({top:b.scrollTop+(r.top-br.top)-br.height*.25,behavior:'smooth'})}
-  else if(i===0) b.scrollTo({top:0,behavior:'smooth'});
-}
-async function lpRun(token){
-  const live=()=>lp&&lp.token===token&&lp.playing;
-  while(live()){
-    const part=lp.parts[lp.i];
-    lpMark(lp.i);
-    try{await lpSay(part)}catch(e){}
-    if(!live()) return;
-    lp.rep++;
-    if(lp.rep<2){await lpWait(350);continue}
-    lp.rep=0;lp.i++;
-    if(lp.i>=lp.parts.length){
-      lp.i=0;
-      if(lpLoop==='one'){lp.playing=false;lpIcons();lpMark(-1);return}
-      await lpWait(900);
-    }else await lpWait(450);
-  }
-}
 // One part, resolved when it has been read (or stopped)
 function lpSay(part){
   const ko=/[\u3131-\uD79D]/.test(part.t);
@@ -3219,15 +3126,6 @@ function lpDevice(text,ko,rate){
     }catch(e){res()}
   });
 }
-// Tapping a 🔊 on the card pauses the auto reading so the two don't talk over each other
-document.addEventListener('click',e=>{if(lp&&lp.playing&&e.target.closest('#lnBody [data-say]')) lpPause()},true);
-// The device voice can't keep talking in the background; the Google track can, so it keeps going
-document.addEventListener('visibilitychange',()=>{
-  if(!lp) return;
-  if(document.visibilityState!=='visible'){if(lp.playing&&lp.mode!=='track') lpPause()}
-  else if(lp.playing) lpMark(lp.i);
-});
-
 // Ta-da: a quick rising arpeggio and a bright chord
 function fanfare(){
   try{
@@ -6773,6 +6671,8 @@ document.addEventListener('click',async e=>{
 // ---------- dict: word list ----------
 // Select mode: pick words, then make a story from them with ChatGPT
 let listSel=null;const SEL_MAX=20;
+const SEL_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/></svg>';
+const LEARN_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9L12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v5c3.2 2.8 7.8 2.8 11 0v-5"/><path d="M21.5 9v6"/></svg>';
 function renderList(){
   const shown=listCards(),sorted=shown.map(c=>({c,s:wordSummary(c)}));
   const counts={};for(const f of LIST_FILTERS) counts[f]=f==='all'?cards.length:cards.filter(c=>inFilter(c,f)).length;
@@ -6780,7 +6680,7 @@ function renderList(){
   if(listSel) for(const w of [...listSel]) if(!cards.some(c=>c.word===w)) listSel.delete(w);
   const head=listSel
     ?`<div class="listhead"><span class="label">${listSel.size?listSel.size+' selected':'Tap words to pick them'}</span><span class="row" style="gap:14px;flex-wrap:nowrap"><button class="linkbtn" id="selAll" type="button">${listSel.size&&listSel.size===shown.length?'Clear':'Select all'}</button><button class="linkbtn" id="selCancel" type="button">Cancel</button></span></div>`
-    :`<div class="listhead"><span class="label">${plural(cards.length,'word')} · ${plural(allItems().length,'sentence')}</span><span class="row" style="gap:12px;flex-wrap:nowrap">${cards.length?'<button class="linkbtn" id="learnBtn" type="button">Learn</button><button class="linkbtn" id="selBtn" type="button">Select</button>':''}<button class="plus" id="bulkBtn" type="button" aria-label="Add words">+</button></span></div>`;
+    :`<div class="listhead"><span class="label">${plural(cards.length,'word')} · ${plural(allItems().length,'sentence')}</span><span class="row" style="gap:10px;flex-wrap:nowrap"><button class="plus" id="bulkBtn" type="button" aria-label="Add words">+</button>${cards.length?`<button class="hbtn" id="selBtn" type="button" aria-label="Select" title="Select">${SEL_ICON}</button><button class="hbtn" id="learnBtn" type="button" aria-label="Learn" title="Learn">${LEARN_ICON}</button>`:''}</span></div>`;
   $('listBody').innerHTML=`${head}${chips}
     ${cards.length&&!shown.length?`<div class="card empty">No words at this stage.</div>`:''}
     ${shown.length?`<div class="list">${sorted.map(({c,s})=>listSel
@@ -8372,7 +8272,7 @@ const I18N_KO={
 'Slash reading voice':'끊어읽기 목소리',"Slash reading reads each sentence in one go and pauses at every slash. This needs a Neural2 Google voice — the voice you picked can't mark the slashes.":'끊어읽기는 문장을 한 번에 읽고 / 마다 잠깐 쉬어요. 이 기능은 구글 Neural2 목소리에서만 돼요. 지금 고른 목소리는 / 위치를 표시할 수 없어요.','Choose a Neural2 voice in Me → Settings → Voice.':'나 → 설정 → 음성에서 Neural2 목소리를 골라 주세요.','Open Voice settings':'음성 설정 열기',
 'Reading mode':'읽기 모드','Reading settings':'읽기 설정','Layout':'보기','Line by line':'한 줄씩','Paragraphs':'이어붙여 읽기','Background':'배경','Auto':'자동','No transcript yet.':'아직 자막이 없어요.','Clean up transcript':'자막 정리하기','Undo +0.5 s shift':'+0.5초 밀기 되돌리기','Shift sentences 0.5 s later':'문장 0.5초 뒤로 밀기','Sentence times moved back 0.5 s earlier.':'문장 시간을 0.5초 앞으로 되돌렸어요.','Every sentence now plays 0.5 s later.':'모든 문장을 0.5초 뒤로 밀었어요.','The transcript is already clean.':'자막이 이미 깔끔해요.',
 // tabs, bars, common
-'Home':'홈','Vocab':'어휘','Listening':'듣기','Test':'테스트','Words':'단어','Me':'나','Story':'스토리','Stories':'스토리','Dictionary':'사전','Settings':'설정','About':'정보',
+'Home':'홈','Vocab':'어휘','No Korean example yet.':'아직 한글 예문이 없어요.','Listening':'듣기','Test':'테스트','Words':'단어','Me':'나','Story':'스토리','Stories':'스토리','Dictionary':'사전','Settings':'설정','About':'정보',
 'Back':'뒤로','Collapse':'접기','Expand':'펼치기','Close':'닫기','Main':'메인','Cancel':'취소','Delete':'삭제','Edit':'편집','Select':'선택','Search':'검색','Check':'확인','Next':'다음',
 'Start':'시작','Stop':'정지','Listen':'듣기','🔊 Listen':'🔊 듣기','Translate':'번역','Show':'보기','Hide':'숨기기','Selected':'선택됨','New':'신규','Today':'오늘','Tomorrow':'내일',
 'today':'오늘','yesterday':'어제','Saved':'저장됨','Saving…':'저장 중…','Syncing…':'동기화 중…','Offline · saved on this device':'오프라인 · 이 기기에 저장됨',
