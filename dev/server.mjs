@@ -6,6 +6,7 @@
 //   wm.user    = {"sub":"u1","email":"s@example.com","name":"Sammy"}
 // (or wm.guest = 1 for guest mode). Merriam-Webster is mocked for "galore" and "dubious";
 // other words come back "not found". Data is lost when the server stops.
+import { DatabaseSync } from 'node:sqlite';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const worker = (await import(path.join(root, 'src/index.js'))).default;
@@ -28,6 +29,16 @@ const MW = {
   dubious: [{ meta: { id: 'dubious', stems: ['dubious'] }, hwi: { prs: [{ ipa: 'ˈduːbijəs' }] }, fl: 'adjective', def: [{ sseq: [[['sense', { dt: [['text', '{bc}unsure or uncertain'], ['vis', [{ t: 'I was {it}dubious{/it} about our chances for success.' }]]] }]]] }] }],
 };
 const TH = { galore: [{ meta: { id: 'galore', syns: [['abundant', 'plentiful', 'copious']] }, fl: 'adjective' }], dubious: [{ meta: { id: 'dubious', syns: [['doubtful', 'skeptical', 'uncertain']] }, fl: 'adjective' }] };
+// D1 (Speak Up) mocked with node:sqlite
+const sql = new DatabaseSync(':memory:');
+const DB = {
+  prepare(q) {
+    let args = [];
+    const run = m => { const s = sql.prepare(q); if (!/\?\d/.test(q)) return s[m](...args); return s[m](Object.fromEntries(args.map((v, i) => ['?' + (i + 1), v]))); };
+    return { bind(...a) { args = a; return this; }, async first() { return run('get') ?? null; }, async all() { return { results: run('all') }; }, async run() { run('run'); return {}; } };
+  },
+  async batch(list) { for (const s of list) await s.run(); return []; },
+};
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (u, o) => {
   const us = String(u);
@@ -45,6 +56,6 @@ const ASSETS = { fetch: async req => {
 http.createServer(async (req, res) => {
   const chunks = []; for await (const c of req) chunks.push(c);
   const r = new Request('http://localhost:8787' + req.url, { method: req.method, headers: req.headers, body: ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks) });
-  const out = await worker.fetch(r, { WORDS: KV, ASSETS, MW_LEARNER_KEY: 'dev', MW_THESAURUS_KEY: 'dev' });
+  const out = await worker.fetch(r, { WORDS: KV, DB, ASSETS, MW_LEARNER_KEY: 'dev', MW_THESAURUS_KEY: 'dev' });
   res.writeHead(out.status, Object.fromEntries(out.headers)); res.end(Buffer.from(await out.arrayBuffer()));
 }).listen(8787, () => console.log('Word Story dev server: http://localhost:8787'));

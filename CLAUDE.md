@@ -13,7 +13,7 @@ The app version is shown in the About card on the Me tab in `public/index.html`:
 3. **Minor (second digit)**: new user-facing feature (reset patch to 0). e.g. v1.0.x → v1.1.0
 4. **Date**: update to today's date in `YYYY/MM/DD` format every time.
 
-**Current version: v2.71.0 — 2026/12/16**
+**Current version: v2.72.0 — 2026/12/31**
 
 ## How to start a new session (read this first)
 
@@ -28,11 +28,14 @@ word-memory/
 ├── public/                 static files served by the Worker (ASSETS)
 │   ├── index.html          THE app: all HTML, CSS and JS in one file (~5,300 lines), no build step
 │   ├── manifest.json       PWA manifest (name "Word Story", icons, standalone)
-│   └── icons/              icon.svg (source) → icon-192.png, icon-512.png, apple-touch-icon.png
+│   ├── icons/              icon.svg (source) → icon-192.png, icon-512.png, apple-touch-icon.png
+│   └── speakup/            Speak Up (Speak tab): ES modules, view.html, style.css (see "Speak tab")
 ├── src/
 │   ├── index.js            Cloudflare Worker: all /api/* routes (~600 lines)
+│   ├── speak.js            /api/speak/* (Speak Up data in D1)
 │   └── freq.js             FREQ_WORDS: 20k common English words (ranks similar words)
-├── dev/server.mjs          local test server (real worker + in-memory KV + mocked dictionary); not deployed
+├── dev/server.mjs          local test server (real worker + in-memory KV + node:sqlite as D1 + mocked dictionary); not deployed
+├── tests/                  `node --test tests/*.test.mjs` (Speak Up pure logic: core.js, sxcore.js)
 ├── wrangler.jsonc          Worker config: KV bindings WORDS (word-memory) and VIDEO_CACHE (old video app, read only)
 ├── package.json            wrangler only (no runtime dependencies)
 └── CLAUDE.md               this file
@@ -160,6 +163,19 @@ word-memory/
 - **v2.59.2**: `rpDingDong` (two bells E6 → C6, Web Audio) plays before each of the two readings and before the microphone opens (`rpDing(tok)` waits 1.1 s) — it replaced `rpBeep`. The speak-phase ring has class `count` and is mirrored (`scaleX(-1) rotate(-90deg)`) so it empties from the right. **Level meter** `#rpMeter` (17 bars, `rpMeterHTML`) under the countdown: `rpMeterStart` opens the mic with getUserMedia 0.4 s after the recognizer (`rpRecBegin`) and reads its level with an AnalyserNode (RMS, bell-shaped bars, rAF); recognizer results also bump it (`rpMeterBump`), which is all it shows without mic access. If the meter seems to steal the mic (recognizer `audio-capture` error, or sound for 4 s with no words) `rpMeterConflict` turns the mic meter off on this device (localStorage `wm.rpNoMeter`) and restarts the recognizer with the same timer. Stopped by `rpStopSpeak`/`rpFinish`/`rpStopAll`. 
 - **Tags** (v2.60.0): each story has `tags:[…]` (shared and personal). A horizontally scrolling row `#rpTags` (`.jtags`/`.jtf`, like the journal) sits **above** the level chips: ALL + every tag with its count (`rpAllTags`, most used first, case-insensitive). Several tags can be picked; a story shows if it has **any** of them (OR); the level chips then filter that set (AND with level, counts follow the tag set). Picked tags per device in localStorage `wm.rpTags` (`rpTagSel`). Rows show their tags as `.jtag` chips (`.rprowtags`). `rpForm` has a Tags field `#rfTags` (comma/space separated, `rpParseTags`) with tap-to-add chips of existing tags `#rfTagSug`.
 - Worker `/api/extra` merges `rstories` (by `updated`, tombstones 60 days, max 300) and `rtries` (by id, newest 500).
+
+## Speak tab (v2.72.0): Speak Up | Repeat
+
+- The former Repeat tab is now **Speak** (`#tab-repeat` / `#s-repeat`, internal tab name still `repeat`) with a segment `#spseg-su` / `#spseg-rp` (`spPane` 'su'|'rp', localStorage `wm.spPane`, `renderSpeak`). Panes `#pane-su`, `#pane-rp` (Repeat, unchanged; see "Repeat tab"). URLs: Speak Up `/speak/…`, Repeat `/repeat`.
+- **Speak Up** is the former separate app (repo songaal/SpeakUp, speakup.kappy.app), moved here: dialogues (대화) and sentence building (문장만들기). Code in `public/speakup/`: `main.js` (entry: `open`/`close`/`route`/`settings`/`flush`), `mount.js` (**shadow root** on `#spkHost`, so its CSS and ids never mix with index.html; `root`, `B` = the element playing `<body>`, `$`, `setFull`), `router.js`, `app.js` (dialogues), `sx.js` (sentence building), `store.js`, `sxstore.js` (IndexedDB chapter files), `core.js`/`sxcore.js` (pure logic, tested), `speech.js`, `fx.js`, `i18n.js`, `content.js`, `view.html`, `style.css`.
+  - Inside these modules never use `document` to find or listen: use `root` / `B` / `$`. `document`-level key handlers must check `isActive()`.
+  - UI strings stay in `speakup/i18n.js` (`STR.ko` / `STR.en`), **not** `I18N_KO`; the language follows `wm.lang`. Colours come from index.html's tokens (CSS variables inherit into the shadow root); dark overrides are at the end of `style.css`.
+  - Views other than the library (dialogue info, player, training pages, test, settings) add `.full` to `#spkHost`, which covers the header and tab bar. Order: `show()` → `urlSync()` → `spOpen()` (Speak Up reads the address); Speak Up's own `go()` pushes `/speak/…` entries, `popstate` → `routeApply` → `suApp.route()`.
+  - Sign-in is required (guests see a sign-in card). `window.wmSpeak` = `{user, api, onNav}`. Signing out flushes unsent data; another account reloads the page.
+  - Settings page: ⚙ in the Speak header (`/speak/settings`): account, delete all my Speak Up data, version.
+  - When changing a file there, bump `V` in `main.js`, the `main.js?v=` in index.html and `VERSION` in `app.js`.
+- **Data** (unchanged from the old app, so everything carried over): D1 database `speakup` (binding `DB`), tables `users` (id = Google sub), `kv`, `files`, `shared`, `shared_files`. `/api/speak/data` GET/POST/DELETE, `/api/speak/file/:id`, `/api/speak/shared[/file/:id]` (`src/speak.js`, Word Story session). Client: `speakup.u.<sub>.*` in localStorage, synced whole value per key. Sharing is per dialogue / training, set only by its creator, inside the edit screens.
+- **Scripts and behaviour**: the dialogue format is `# Title` / `- Speaker: English` / Korean line / `---`; chapter JSON format is in `parseChapter` (`sxcore.js`). Owner's rules: Korean shown and English hidden; no scores on screen; never re-hide a filled word; keep filled 3D buttons (no flat outline-only buttons). The chapter files are copyrighted book content: never commit them.
 
 ## Review schedule
 

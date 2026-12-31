@@ -39,6 +39,8 @@ import { FREQ_WORDS } from './freq.js';
 //   Thesaurus  (MW_THESAURUS_KEY) — similar words
 //   Similar words: at most 3, the most common ones from the thesaurus's main meaning (FREQ_WORDS); none if MW has none.
 
+import { speakApi } from './speak.js';
+
 const GOOGLE_CLIENT_ID = '719116381133-drmp1g433dj5qfnhp7u5ujbichl7d0j2.apps.googleusercontent.com';
 const SESSION_TTL = 60 * 60 * 24 * 60;
 const MAX_BODY = 5 * 1024 * 1024;
@@ -79,16 +81,19 @@ export default {
       if (pathname === '/api/repeat/claim' && method === 'POST') return await claimRepeatAdmin(request, env);
       if (pathname === '/api/settings' && method === 'GET') return await getSettings(request, env);
       if (pathname === '/api/settings' && method === 'PUT') return await putSettings(request, env);
+      if (pathname.startsWith('/api/speak/')) return await speakApi(request, env, url, await currentUser(request, env));
       if (pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
     } catch (e) {
       return json({ error: 'Server error', detail: String(e && e.message || e).slice(0, 200) }, 500);
     }
     // App screens have their own paths (/story, /words/test, /me/voice …): serve the single page for them
-    if (method === 'GET' && APP_PATH.test(pathname)) return env.ASSETS.fetch(new Request(new URL('/', url), { headers: request.headers }));
+    if (method === 'GET' && (APP_PATH.test(pathname) || SPEAK_PATH.test(pathname))) return env.ASSETS.fetch(new Request(new URL('/', url), { headers: request.headers }));
     return env.ASSETS.fetch(request);
   },
 };
 const APP_PATH = /^\/(story|words|video|repeat|writing|me)(\/[A-Za-z0-9_-]{1,32})?\/?$/;
+// Speak Up's screens go deeper: /speak/sx/<training>/<chapter>/<item>/test
+const SPEAK_PATH = /^\/speak(\/[A-Za-z0-9_-]{1,64}){0,6}\/?$/;
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {

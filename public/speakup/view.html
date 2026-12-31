@@ -1,0 +1,245 @@
+<!-- ================= LIBRARY ================= -->
+<section class="view on" id="libView">
+  <div class="tabwrap"><div class="tabs" id="modeTabs" role="tablist">
+    <button role="tab" data-mode="dlg"><span class="tic">💬</span><span data-i18n="tabDlg">대화</span></button>
+    <button role="tab" data-mode="sx"><span class="tic">🧩</span><span data-i18n="tabSx">문장만들기</span></button>
+    <i class="tabind" aria-hidden="true"></i>
+  </div></div>
+  <div class="libscroll"><div class="libin">
+    <div class="warn" id="storeWarn" data-i18n="storeWarn"></div>
+    <div class="dtools" id="dlgTools">
+      <div class="popwrap">
+      <button class="iconbtn" id="promptBtn" aria-expanded="false" data-i18n="prompt">📋 프롬프트</button>
+      <div class="pop" id="promptPop" role="dialog" data-i18n-aria="promptTitle">
+        <div class="ph"><span data-i18n="promptTitle">AI에게 대화문 변환 요청하기</span> <span id="promptState">복사됨 ✓</span></div>
+        <pre id="promptText"></pre>
+        <button class="btn sec pbtn" id="promptCopy" data-i18n="copyAgain">다시 복사</button>
+      </div>
+    </div>
+          <button class="iconbtn" id="exportBtn" data-i18n="exportBtn">⤓ 내보내기</button>
+      <button class="iconbtn" id="editModeBtn">✎ 편집</button>
+    </div>
+    <div id="dlgHome"></div>
+    <div id="dlist"></div>
+    <div id="sxList"></div>
+  </div></div>
+  <!-- floating ＋ button: opens two round actions above it -->
+  <div class="fab" id="fab">
+    <div class="fab-menu">
+      <button class="fab-item" id="importBtn"><span class="fab-lbl" data-i18n="import">가져오기</span><span class="fab-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0-4.5-4.5M12 14l4.5-4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+      <button class="fab-item" id="addBtn"><span class="fab-lbl" data-i18n="fabNew">새 대화</span><span class="fab-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+    </div>
+    <button class="fab-main" id="fabBtn" aria-expanded="false" data-i18n-aria="addMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="libbar"><div class="in">
+    <div class="editbar">
+      <button class="btn sec" id="selAllBtn">전체 선택</button>
+      <button class="btn sec" id="exSelBtn" disabled>내보내기</button>
+      <button class="btn danger" id="delSelBtn" disabled>삭제</button>
+    </div>
+  </div></div>
+  <input type="file" id="fileIn" accept=".json,.md,.markdown,.txt,application/json,text/markdown,text/plain" multiple hidden>
+</section>
+
+<!-- ================= INFO ================= -->
+<section class="view" id="infoView">
+  <div class="top">
+    <button class="iconbtn" id="infoBack" data-i18n="back">‹ 목록</button>
+    <div style="flex:1"></div>
+    <button class="iconbtn" id="infoEdit" data-i18n="editInfo">✎ 수정</button>
+  </div>
+  <div class="infoscroll"><div class="infoin" id="infoBody"></div></div>
+</section>
+
+<!-- ================= PLAYER ================= -->
+<section class="view" id="playView">
+  <div class="top ptop">
+    <button class="iconbtn" id="backBtn" data-i18n-aria="toInfo">‹</button>
+    <div class="ttl" id="ptitle"></div>
+    <div class="count" id="count"></div>
+    <div class="imode" id="pInMode" role="radiogroup" data-i18n-aria="sxInMode"><button data-im="type" role="radio" data-i18n-title="sxInType" data-i18n-aria="sxInType">⌨️🎤</button><button data-im="block" role="radio" data-i18n-title="sxInBlock" data-i18n-aria="sxInBlock">🧩</button></div>
+    <button class="iconbtn" id="editDlgBtn" data-i18n-aria="editDialog">✎</button>
+  </div>
+  <div class="bar"><i id="prog"></i></div>
+  <div id="script"><div class="inner" id="inner"></div></div>
+  <div class="dock pdock"><div class="dock-in">
+    <div class="fbtns">
+      <button class="fbtn" id="play" data-i18n-title="listenT" data-i18n-aria="listenT">🔊</button>
+      <button class="fbtn" id="hintBtn" data-i18n-title="hint0" data-i18n-aria="hint0">💡</button>
+      <button class="fbtn" id="resetBtn" data-i18n-title="sxReset" data-i18n-aria="sxReset">↺</button>
+    </div>
+    <div class="err" id="err"></div>
+    <div class="result" id="result"></div>
+    <div class="row">
+      <button class="nav" id="prev" data-i18n-aria="prevLine">‹</button>
+      <div class="micgrp2">
+        <button class="mic" id="mic" data-i18n-aria="sxMicOn"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>
+        <button class="mic check" id="checkBtn" disabled data-i18n-aria="sxCheck"><svg class="ic-ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="ic-nx" viewBox="0 0 24 24"><path d="M5 12h13m-5-5 5 5-5 5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <button class="nav" id="next" data-i18n-aria="nextLine">›</button>
+    </div>
+  </div></div>
+</section>
+
+<!-- ================= SETTINGS (full page, /settings) ================= -->
+<section class="view" id="setView">
+  <div class="top">
+    <button class="iconbtn" id="setBack" data-i18n-aria="back">‹</button>
+    <div class="sxhead"><div class="sxtitle">Speak Up</div></div>
+  </div>
+  <div class="setscroll"><div class="setin">
+    <div id="acctBox"></div>
+    <div class="sgroup list">
+      <button class="srow" id="wipeRow"><span class="sic red">🗑</span><span class="stx red" data-i18n="wipeAll">내 데이터 모두 삭제</span><span class="schev">›</span></button>
+      <div class="srow"><span class="sic">ℹ︎</span><span class="stx" data-i18n="verLabel">버전</span><span class="sval" id="verText"></span></div>
+    </div>
+  </div></div>
+</section>
+
+
+<!-- ================= 문장만들기: training / part / chapter / item ================= -->
+<section class="view" id="sxView">
+  <div class="top">
+    <button class="iconbtn" id="sxBack" data-i18n-aria="back">‹</button>
+    <div class="sxhead"><div class="sxcrumb" id="sxCrumb"></div><div class="sxtitle" id="sxTitle"></div></div>
+    <button class="iconbtn" id="sxMore" data-i18n="editInfo">✎ 수정</button>
+  </div>
+  <div class="sxscroll" id="sxScroll"><div class="infoin" id="sxBody"></div></div>
+  <button class="xfab" id="sxFab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span id="sxFabLbl"></span></button>
+  <div class="sxdial">
+    <div class="dial-it"><span data-i18n="sxAddPart">파트 추가</span><button class="dial-b part" id="sxDialPart" data-i18n-aria="sxAddPart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
+    <div class="dial-it"><span data-i18n="sxAddChJson">챕터 추가 (JSON)</span><button class="dial-b ch" id="sxDialCh" data-i18n-aria="sxAddChJson"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z M14 3v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></button></div>
+  </div>
+  <input type="file" id="sxFileIn" accept=".json,application/json" hidden>
+</section>
+
+<!-- ================= 문장만들기: test ================= -->
+<section class="view" id="stView">
+  <div class="top ptop">
+    <button class="iconbtn" id="stQuit" data-i18n-aria="sxQuit">✕</button>
+    <div class="ttl" id="stTitle"></div>
+    <button class="count stcount" id="stCount"></button>
+    <div class="imode" id="stInMode" role="radiogroup" data-i18n-aria="sxInMode"><button data-im="type" role="radio" data-i18n-title="sxInType" data-i18n-aria="sxInType">⌨️🎤</button><button data-im="block" role="radio" data-i18n-title="sxInBlock" data-i18n-aria="sxInBlock">🧩</button></div>
+  </div>
+  <div class="segbar" id="stProg"></div>
+  <div class="ststage" id="stStage"></div>
+  <div class="dock"><div class="dock-in">
+    <div class="err" id="stErr"></div>
+    <div class="result" id="stResPill"></div>
+    <div class="dk-speak">
+      <div class="tools">
+        <button class="chip" id="stHint">💡 힌트</button>
+        <button class="chip" id="stAutoBtn" data-i18n="auto">⏭ 자동</button>
+        <button class="chip done" id="stDone" disabled data-i18n="doneChip">✅ 완료</button>
+      </div>
+      <div class="row">
+        <button class="nav" id="stPrev" data-i18n-aria="prevLine">‹</button>
+        <div class="micgrp">
+          <span class="keepsp" aria-hidden="true"></span>
+          <button class="mic" id="stMic" aria-label="말하기"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>
+          <button class="keep" id="stKeep" aria-pressed="false" data-i18n="keep" data-i18n-title="keepTitle">유지</button>
+        </div>
+        <button class="nav" id="stNext" data-i18n-aria="nextLine">›</button>
+      </div>
+    </div>
+    <div class="dk-word">
+      <div class="fbtns">
+        <button class="fbtn" id="stHintW" data-i18n-title="hint0" data-i18n-aria="hint0">💡</button>
+        <button class="fbtn" id="stReset" data-i18n-title="sxReset" data-i18n-aria="sxReset">↺</button>
+      </div>
+      <div class="row">
+        <button class="nav" id="stPrevW" data-i18n-aria="prevLine">‹</button>
+        <div class="micgrp2">
+        <button class="mic" id="stMicT" data-i18n-aria="sxMicOn"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>
+        <button class="mic check" id="stCheck" disabled data-i18n-aria="sxCheck"><svg class="ic-ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="ic-nx" viewBox="0 0 24 24"><path d="M5 12h13m-5-5 5 5-5 5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <button class="nav" id="stNextW" data-i18n-aria="nextLine">›</button>
+      </div>
+    </div>
+  </div></div>
+  <div class="stresult" id="stResult"><canvas id="stConfetti"></canvas><div class="fin-in" id="stResBody"></div></div>
+</section>
+
+<!-- ================= EDITOR SHEET ================= -->
+<div class="overlay" id="edOverlay">
+  <div class="sheet">
+    <h2 id="edTitle">새 대화 추가</h2>
+    <p data-i18n-html="editorHelp"></p>
+    <pre># 카페에서 주문하기
+- Barista: What size would you like?
+- 당신은 어떤 사이즈를 원하시나요?
+---
+# 다음 대화 …</pre>
+    <textarea id="editor" spellcheck="false" data-i18n-ph="editorPh"></textarea>
+    <button class="shbar" id="edShare" type="button"><span class="sw"><i></i></span><span id="edShareTx"></span></button>
+    <div class="ferr" id="edErr"></div>
+    <div class="btns">
+      <button class="btn danger" id="edDelete" style="flex:.6" data-i18n="del">삭제</button>
+      <button class="btn sec" id="edCancel" data-i18n="cancel">취소</button>
+      <button class="btn pri" id="edSave" data-i18n="save">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= EXPORT SHEET ================= -->
+<div class="overlay" id="exOverlay">
+  <div class="sheet">
+    <h2 data-i18n="exportTitle">내보내기</h2>
+    <p id="exInfo"></p>
+    <div class="seg">
+      <button class="chip on" id="exMd">Markdown (.md)</button>
+      <button class="chip" id="exJson">JSON (.json)</button>
+    </div>
+    <textarea id="exText" readonly></textarea>
+    <div class="btns">
+      <button class="btn sec" id="exClose" data-i18n="close">닫기</button>
+      <button class="btn sec" id="exCopy" data-i18n="copy">복사</button>
+      <button class="btn pri" id="exDown" data-i18n="saveFile">파일로 저장</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal"><div class="mbox"><p id="mText"></p><div class="btns"><button class="btn sec" id="mNo" data-i18n="cancel">취소</button><button class="btn danger" id="mYes">삭제</button></div></div></div>
+<!-- ================= FINISH SCREEN ================= -->
+<div class="finish" id="finish">
+  <canvas id="confetti"></canvas>
+  <div class="fin-in">
+    <div class="fin-trophy">🏆</div>
+    <h1 class="fin-title" data-i18n="finTitle">끝까지 해냈어요!</h1>
+    <div class="fin-dlg" id="finDlg"></div>
+    <div class="fin-stats" id="finStats"></div>
+    <blockquote class="fin-quote" id="finQuote"></blockquote>
+    <button class="btn pri fin-btn" id="finDone" data-i18n="finDone">완료</button>
+  </div>
+</div>
+<!-- ================= 문장만들기 form sheet (create / edit training, part, chapter) ================= -->
+<div class="overlay" id="sxfOverlay">
+  <div class="sheet">
+    <h2 id="sxfTitle"></h2>
+    <div id="sxfFields" class="fields"></div>
+    <div class="ferr" id="sxfErr"></div>
+    <div class="btns">
+      <button class="btn danger" id="sxfDel" style="flex:.6" data-i18n="del">삭제</button>
+      <button class="btn sec" id="sxfCancel" data-i18n="cancel">취소</button>
+      <button class="btn pri" id="sxfSave"></button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="sxAdd">
+  <div class="sheet addsheet">
+    <div class="grab"></div>
+    <div class="seg2" id="sxAddSeg"><button type="button" data-tab="ch" data-i18n="sxTabCh">챕터</button><button type="button" data-tab="pt" data-i18n="sxTabPt">파트</button></div>
+    <div id="sxAddBody"></div>
+    <div class="ferr" id="sxAddErr"></div>
+    <button class="btn pri abig" id="sxAddGo"></button>
+  </div>
+</div>
+<div class="overlay" id="stGrid">
+  <div class="sheet">
+    <h2 data-i18n="sxJump">문제로 이동</h2>
+    <div class="grid" id="stGridBody"></div>
+    <div class="btns"><button class="btn sec" id="stGridClose" data-i18n="close">닫기</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+

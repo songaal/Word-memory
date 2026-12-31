@@ -11,6 +11,10 @@
     "binding": "ASSETS"
   },
   // Word lists and login sessions (KV namespace "word-memory"). Keys start with "wm:".
+  // Speak tab (Speak Up's data, unchanged from the old speakup app)
+  "d1_databases": [
+    { "binding": "DB", "database_name": "speakup", "database_id": "e97d1a34-225e-46cd-857a-26ff3cb4dabd" }
+  ],
   "kv_namespaces": [
     {
       "binding": "WORDS",

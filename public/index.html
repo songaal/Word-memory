@@ -62,6 +62,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .kb .tabbar,.intest .tabbar{display:none}
 .tabbar{transition:transform .28s ease,margin-bottom .28s ease;will-change:transform}
 body.vplay .tabbar{display:none!important}
+/* ---- Speak tab: Speak Up | Repeat ---- */
+.spane{flex:1;min-height:0;display:flex;flex-direction:column}
+.spane[hidden]{display:none}
+#spkHost{display:block;flex:1;min-height:0;position:relative}
+#spkHost.full{position:fixed;left:0;right:0;top:var(--vvtop,0px);height:var(--vvh,100%);z-index:44}
+#suMsg:not([hidden])+#spkHost{display:none}
 .tbhide .tabbar{transform:translateY(100%);margin-bottom:calc(-1 * var(--tbh,64px))}
 .tabbar{display:flex;background:var(--bar);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px var(--gutter-r) calc(env(safe-area-inset-bottom,0px) + 6px) var(--gutter-l)}
 .tabbar button{flex:1;background:none;border:2px solid transparent;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 0;color:var(--muted);font:800 11px var(--f-ui);cursor:pointer;position:relative;margin:0 3px}
@@ -1206,8 +1212,16 @@ html.vrd .vrbody{overflow:visible;min-height:0}
 
   <!-- Repeat (listen twice, say it from memory) -->
   <section class="screen" id="s-repeat" hidden>
-    <div class="bar"><h1><span class="rplabel" data-noi18n>Repeat</span></h1><span class="barl"><button class="rpspd" id="rpSpeed" type="button" aria-label="Speed"></button><button class="btn ghost" id="rpAdd" type="button" style="padding:8px 12px;margin:0 0 2px">+ Add</button></span></div>
-    <div class="scroll" id="rpScroll"><div class="stack" id="rpList"></div></div>
+    <div class="bar"><h1><span class="splabel" data-noi18n>Speak</span></h1><span class="barl"><button class="rpspd" id="rpSpeed" type="button" aria-label="Speed" hidden></button><button class="btn ghost" id="rpAdd" type="button" style="padding:8px 12px;margin:0 0 2px" hidden>+ Add</button><button class="rpspd" id="suSet" type="button" aria-label="Speak Up settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-2.9-1.2l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.2-2.9l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 2.9 1.2l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></div>
+    <div class="seg" role="tablist">
+      <button role="tab" id="spseg-su" aria-selected="true" type="button" data-noi18n>Speak Up</button>
+      <button role="tab" id="spseg-rp" aria-selected="false" type="button" data-noi18n>Repeat</button>
+    </div>
+    <div class="spane" id="pane-su">
+      <div class="scroll" id="suMsg" hidden><div class="stack"><div class="card"><p id="suText" data-noi18n></p><button class="btn" id="suBtn" type="button" data-noi18n></button></div></div></div>
+      <div id="spkHost"></div>
+    </div>
+    <div class="spane" id="pane-rp" hidden><div class="scroll" id="rpScroll"><div class="stack" id="rpList"></div></div></div>
   </section>
 
   <section class="screen" id="s-write" hidden>
@@ -1240,7 +1254,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.71.0</span> · <span class="version-date">2026/12/16</span></p>
+          <p class="note"><span class="version-tag">v2.72.0</span> · <span class="version-date">2026/12/31</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -1395,7 +1409,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
     <button role="tab" id="tab-video" aria-selected="false" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="f" x="2.5" y="5" width="19" height="14" rx="4"/><path class="cut" d="M10 9.2v5.6l4.8-2.8z"/></svg>Video</button>
     <button role="tab" id="tab-repeat" aria-selected="false" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-4.5 3.5V17H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path class="cut" d="M8.5 9.5a3.6 3.6 0 0 1 6.3-1.6M15.5 11.5a3.6 3.6 0 0 1-6.3 1.6M14.9 6.2v1.9H13M9.1 14.8v-1.9H11"/></svg><span class="rplabel" data-noi18n>Repeat</span></button>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-4.5 3.5V17H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path class="cut" d="M8.5 9.5a3.6 3.6 0 0 1 6.3-1.6M15.5 11.5a3.6 3.6 0 0 1-6.3 1.6M14.9 6.2v1.9H13M9.1 14.8v-1.9H11"/></svg><span class="splabel" data-noi18n>Speak</span></button>
     <button role="tab" id="tab-write" aria-selected="false" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M4 20h4L19 9l-4-4L4 16z"/><path class="cut" d="M13.5 6.5l4 4"/></svg>Writing</button>
   </nav>
@@ -1877,7 +1891,9 @@ function endSession(){
   try{google.accounts.id.disableAutoSelect()}catch(e){}
 }
 async function signOut(){
+  spClose();
   if(acct==='cloud'){
+    if(suApp) try{await suApp.flush()}catch(e){}
     if(lsGet(pendingKey())==='1'){clearTimeout(pushTimer);await push()}
     try{await api('/api/auth/logout',{method:'POST'})}catch(e){}
     if(lsGet(pendingKey())!=='1') lsDel(cacheKey());
@@ -1885,7 +1901,7 @@ async function signOut(){
   lsDel('wm.guest');endSession();showView('gate');
 }
 function expired(){
-  endSession();showView('gate');
+  spClose();endSession();showView('gate');
   $('gateMsg').className='msg';$('gateMsg').textContent='Your session ended. Sign in again to keep saving. Unsaved changes are kept on this device.';
 }
 function showView(v,msg,canRetry){
@@ -2481,6 +2497,9 @@ let curTab='home';
 // Old links (?tab=…&view=…&page=…, v2.49.0) are still read and rewritten to the new form.
 // urlSync() rewrites the address (replaceState, history.state kept) after each screen change; ROUTE is the URL read at start, applied once on the first render.
 const URL_TAB={home:'',story:'story',dict:'words',video:'video',repeat:'repeat',write:'writing',me:'me'};
+// the Speak tab has two panes: Speak Up (/speak/…, which runs its own sub-screens) and Repeat (/repeat)
+let spPane=lsGet('wm.spPane')==='rp'?'rp':'su';
+const speakPath=()=>/^\/speak(\/|$)/.test(location.pathname);
 const URL_DICT={search:'dictionary',list:'',test:'test'};
 const URL_WRITE={tr:'',jn:'journal',sn:'sentences'};
 const URL_DICT_OLD={dictionary:'search',words:'list',test:'test'},URL_WRITE_OLD={translate:'tr',journal:'jn',sentences:'sn'};
@@ -2490,7 +2509,7 @@ function parseRoute(){
   const seg=location.pathname.split('/').filter(Boolean).map(x=>decodeURIComponent(x));
   const old=q.get('tab')!=null;   // v2.49.0 query-string link
   const tab=old?q.get('tab'):(seg[0]||''),sub=old?(q.get('view')||q.get('page')||''):(seg[1]||'');
-  const r={tab:urlInv(URL_TAB)[tab]||'home',id:q.get('id')||'',v:q.get('v')||'',s:parseInt(q.get('s'),10)||0,dict:'',story:'',write:'',page:''};
+  const r={sp:tab==='speak'?'su':tab==='repeat'?'rp':'',tab:tab==='speak'?'repeat':urlInv(URL_TAB)[tab]||'home',id:q.get('id')||'',v:q.get('v')||'',s:parseInt(q.get('s'),10)||0,dict:'',story:'',write:'',page:''};
   if(r.tab==='dict') r.dict=old?URL_DICT_OLD[sub]||'list':urlInv(URL_DICT)[sub]||'list';
   if(r.tab==='story') r.story=sub==='test'?'test':'list';
   if(r.tab==='write'&&(old?sub:true)) r.write=old?URL_WRITE_OLD[sub]||'':urlInv(URL_WRITE)[sub]||'tr';
@@ -2501,6 +2520,7 @@ function parseRoute(){
 const ROUTE=parseRoute();
 let urlReady=false,routeDone=false,routeStoryRetry=false;
 function urlNow(){
+  if(curTab==='repeat'&&spPane==='su') return speakPath()?location.pathname:'/speak';
   const path=[URL_TAB[curTab]],q=new URLSearchParams();
   if(curTab==='story'){if(storyPane==='test') path.push('test');else if(storyView) q.set('id',storyView)}
   else if(curTab==='dict') path.push(URL_DICT[dictPane]||'');
@@ -2547,8 +2567,10 @@ function routeApply(r){
       if(sv!==storyView){stopReading();storyView=sv;storyConfirm=false;srPos=null}
     }
     if(r.tab==='write'&&r.write){writePane=r.write;lsSet('wm.writePane',writePane)}
+    if(r.tab==='repeat'&&r.sp) spPane=r.sp;
     if(r.tab==='me') mePage=SETTINGS_MENU.some(m=>m.id===r.page)?r.page:'main';
     show(r.tab);
+    if(r.tab==='repeat'&&spPane==='su'&&suApp) suApp.route();
     if(r.tab==='write'&&r.write==='jn'){   // an article's reading mode (?id=)
       const want=r.id?jnLocal().entries.find(x=>x.id===r.id&&!x.deleted):null;
       if(want&&(!JR||JR.id!==want.id||$('jread').hidden)) jrOpen(want,true);
@@ -2568,6 +2590,7 @@ function routeBoot(){
   if(curTab==='story') storyPane=r.story;
   if(curTab==='write'&&r.write){writePane=r.write;lsSet('wm.writePane',writePane)}
   if(curTab==='me') mePage='main';
+  if(curTab==='repeat'&&r.sp) spPane=r.sp;
 }
 // after it: pages inside a tab get their own history entry, so the back gesture returns to the tab instead of leaving the app
 function routeAfter(){
@@ -2614,7 +2637,7 @@ document.querySelectorAll('#s-dict .scroll:not(#testScroll), #s-story .scroll:no
   },{passive:true});
 });
 function show(name){
-  try{showIn(name)}finally{urlSync()}   // the address follows the screen even if a renderer throws
+  try{showIn(name)}finally{urlSync();spOpen()}   // the address follows the screen even if a renderer throws
 }
 function showIn(name){
   if(name!==curTab) stopReading();
@@ -2629,7 +2652,7 @@ function showIn(name){
   if(name==='story') renderStoryTab();
   if(name==='dict'){renderDict();if(dictPane==='search') $('searchIn').focus()}
   if(name==='me') renderMe();
-  if(name==='repeat'){renderRepeat();xtLoad();rpLoadShared()}else rpStopAll();
+  if(name==='repeat') renderSpeak();else{rpStopAll();spClose()}
   if(name==='write') renderWrite();
   if(name==='video') renderVideo();else{vPause();document.body.classList.remove('vplay');vrClose();vDocSync()}
 }
@@ -2646,6 +2669,43 @@ function renderAll(){
   finally{if(first){urlSync();try{routeAfter()}catch(e){urlErr='route: '+e.message}}}
   if(!first&&routeStoryRetry&&curTab==='story'&&storyPane==='list'&&!storyView){routeStoryRetry=false;if(storyById(ROUTE.id)) routeStory()}
 }
+
+// ---------- speak (tab: Speak Up | Repeat) ----------
+// Speak Up is its own set of modules in public/speakup/, drawn in a shadow root (#spkHost). Loaded on first use.
+let suApp=null,speakSub=null;
+function renderSpeak(){
+  for(const p of ['su','rp']){$('spseg-'+p).setAttribute('aria-selected',p===spPane);$('pane-'+p).hidden=p!==spPane}
+  $('rpSpeed').hidden=spPane!=='rp';$('rpAdd').hidden=spPane!=='rp'||!RP_ADMIN;
+  $('suSet').hidden=spPane!=='su'||acct!=='cloud';
+  if(spPane==='rp'){spClose();renderRepeat();xtLoad();rpLoadShared()}else rpStopAll();
+}
+function spClose(){if(suApp) suApp.close()}
+function spMsg(text,btn,fn){
+  $('suMsg').hidden=!text;if(!text) return;
+  $('suText').textContent=text;$('suBtn').textContent=btn;$('suBtn').onclick=fn;
+}
+// runs after urlSync(), so the address is already /speak… when Speak Up reads it
+async function spOpen(){
+  if(curTab!=='repeat'||spPane!=='su'||!routeDone) return;
+  if(acct!=='cloud'){spMsg(RK('Sign in to use Speak Up.','Speak Up은 로그인해야 쓸 수 있어요.'),RK('Sign in','로그인'),signOut);return}
+  if(speakSub&&speakSub!==user.sub){location.reload();return}   // another account: start the modules afresh
+  speakSub=user.sub;
+  window.wmSpeak={user,
+    api:(p,o={})=>fetch(p,{...o,headers:{'Content-Type':'application/json','Authorization':'Bearer '+session}}),
+    onNav:()=>urlSyncSpeak()};
+  try{
+    if(!suApp) suApp=await import('/speakup/main.js?v=4.0.0');
+    spMsg('');
+    if(curTab==='repeat'&&spPane==='su') await suApp.open($('spkHost'));
+  }catch(e){
+    urlErr='speak: '+e.message;speakSub=null;
+    spMsg(RK('Speak Up could not be loaded. Check your connection.','Speak Up을 불러오지 못했어요. 연결을 확인해 주세요.'),RK('Try again','다시 시도'),spOpen);
+  }
+}
+// Speak Up moved to another screen of its own: it becomes the entry "back" returns to
+function urlSyncSpeak(){urlLast={u:location.pathname+location.search,st:window.history.state}}
+for(const p of ['su','rp']) $('spseg-'+p).onclick=()=>{spPane=p;lsSet('wm.spPane',p);show('repeat')};
+$('suSet').onclick=async()=>{if(suApp) await suApp.settings()};
 
 // ---------- home ----------
 function streak(){
@@ -6977,7 +7037,8 @@ function bulkResult(added,skipped,failed,updated=[]){
 // Every try is saved in XT.rtries {id, at, sid, title, level, ok, total, score, said} (best score per story in the list).
 const RP_SECS=60;
 const RK=(en,ko)=>LANG==='ko'?ko:en;   // composite strings (numbers inside) are written in both languages here, shown with data-noi18n
-document.querySelectorAll('.rplabel').forEach(e=>e.textContent=RK('Repeat',e.closest('.tabbar')?'따라하기':'따라 말하기'));
+document.querySelectorAll('.splabel').forEach(e=>e.textContent=RK('Speak','말하기'));
+$('spseg-rp').textContent=RK('Repeat','따라하기');
 const RP_LV=['','Beginner','Elementary','Intermediate','Upper-intermediate','Advanced'];
 const RP_LV_KO=['','입문','초급','중급','중상급','고급'];
 const RP_GUIDE={
@@ -7028,7 +7089,7 @@ function rpParseTags(v){   // "daily, travel #food" → ['daily','travel','food'
 // ---- the list (Repeat tab)
 function renderRepeat(){
   if(!$('rpSpeed').firstChild) $('rpSpeed').innerHTML=RP_SPEED_ICON;
-  $('rpAdd').hidden=!RP_ADMIN;   // only the admin adds shared stories
+  $('rpAdd').hidden=spPane!=='rp'||!RP_ADMIN;   // only the admin adds shared stories
   const all=rpAll(),tags=rpAllTags(all);
   rpTagSel=rpTagSel.filter(t=>tags.some(([x])=>rpTagKey(x)===rpTagKey(t)));
   const sel=new Set(rpTagSel.map(rpTagKey));
@@ -7072,7 +7133,6 @@ $('rpList').addEventListener('click',e=>{
   const r=e.target.closest('[data-rp]');if(r) rpOpen(r.dataset.rp);
 });
 $('rpAdd').onclick=()=>rpForm(null);
-$('rpAdd').hidden=true;
 $('rpSpeed').onclick=()=>rpSpeedOpen();   // its icon is drawn by renderRepeat (RP_SPEED_ICON is defined further down)
 
 // ---- sounds
@@ -8155,8 +8215,8 @@ async function genStory(){
 
 // ---------- native feel: hide the tab bar while the keyboard is up ----------
 let kbTimer=null;
-document.addEventListener('focusin',e=>{if(e.target.matches('input,textarea')){clearTimeout(kbTimer);document.body.classList.add('kb')}});
-document.addEventListener('focusout',e=>{if(e.target.matches('input,textarea')){clearTimeout(kbTimer);kbTimer=setTimeout(()=>{const a=document.activeElement;if(!a||!a.matches('input,textarea')) document.body.classList.remove('kb')},150)}});
+document.addEventListener('focusin',e=>{if(e.composedPath()[0].matches('input,textarea')){clearTimeout(kbTimer);document.body.classList.add('kb')}});
+document.addEventListener('focusout',e=>{if(e.composedPath()[0].matches('input,textarea')){clearTimeout(kbTimer);kbTimer=setTimeout(()=>{let a=document.activeElement;while(a&&a.shadowRoot&&a.shadowRoot.activeElement) a=a.shadowRoot.activeElement;if(!a||!a.matches('input,textarea')) document.body.classList.remove('kb')},150)}});
 // ---------- native feel: keyboard ----------
 // iOS doesn't shrink the page when the keyboard opens; it slides the visible area instead,
 // which lets the whole screen scroll. Fit the app to the visible area and keep it pinned there.
