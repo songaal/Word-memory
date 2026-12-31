@@ -1,5 +1,5 @@
 // Addresses inside Word Story: /speak + the path Speak Up always used
-//   /speak/dlg · /speak/sx · /speak/dlg/<id>[/play] · /speak/sx/<training>[/<chapter>[/<item>[/test]]] · /speak/settings
+//   /speak/dlg · /speak/sx · /speak/dlg/<id>[/play] · /speak/sx/<training>[/<chapter>[/<item>[/test]]]
 // history.state.d = depth, so back() stays inside the app after a deep link. Word Story owns popstate and calls dispatch().
 let handler = null;
 const depth = () => (history.state && history.state.d) || 0;

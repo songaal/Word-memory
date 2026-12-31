@@ -1212,7 +1212,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
 
   <!-- Repeat (listen twice, say it from memory) -->
   <section class="screen" id="s-repeat" hidden>
-    <div class="bar"><h1><span class="splabel" data-noi18n>Speak</span></h1><span class="barl"><button class="rpspd" id="rpSpeed" type="button" aria-label="Speed" hidden></button><button class="btn ghost" id="rpAdd" type="button" style="padding:8px 12px;margin:0 0 2px" hidden>+ Add</button><button class="rpspd" id="suSet" type="button" aria-label="Speak Up settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-2.9-1.2l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.2-2.9l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 2.9 1.2l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span></div>
+    <div class="bar"><h1><span class="splabel" data-noi18n>Speak</span></h1><span class="barl"><button class="rpspd" id="rpSpeed" type="button" aria-label="Speed" hidden></button><button class="btn ghost" id="rpAdd" type="button" style="padding:8px 12px;margin:0 0 2px" hidden>+ Add</button></span></div>
     <div class="seg" role="tablist">
       <button role="tab" id="spseg-su" aria-selected="true" type="button" data-noi18n>Speak Up</button>
       <button role="tab" id="spseg-rp" aria-selected="false" type="button" data-noi18n>Repeat</button>
@@ -1254,7 +1254,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.72.0</span> · <span class="version-date">2026/12/31</span></p>
+          <p class="note"><span class="version-tag">v2.72.1</span> · <span class="version-date">2026/12/31</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -1409,7 +1409,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
     <button role="tab" id="tab-video" aria-selected="false" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="f" x="2.5" y="5" width="19" height="14" rx="4"/><path class="cut" d="M10 9.2v5.6l4.8-2.8z"/></svg>Video</button>
     <button role="tab" id="tab-repeat" aria-selected="false" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-4.5 3.5V17H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path class="cut" d="M8.5 9.5a3.6 3.6 0 0 1 6.3-1.6M15.5 11.5a3.6 3.6 0 0 1-6.3 1.6M14.9 6.2v1.9H13M9.1 14.8v-1.9H11"/></svg><span class="splabel" data-noi18n>Speak</span></button>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="f" cx="5" cy="12" r="2.2"/><path d="M9.5 8.5a5 5 0 0 1 0 7M13.3 5.8a9 9 0 0 1 0 12.4M17.1 3.2a13 13 0 0 1 0 17.6"/></svg><span class="splabel" data-noi18n>Speak</span></button>
     <button role="tab" id="tab-write" aria-selected="false" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M4 20h4L19 9l-4-4L4 16z"/><path class="cut" d="M13.5 6.5l4 4"/></svg>Writing</button>
   </nav>
@@ -2676,7 +2676,6 @@ let suApp=null,speakSub=null;
 function renderSpeak(){
   for(const p of ['su','rp']){$('spseg-'+p).setAttribute('aria-selected',p===spPane);$('pane-'+p).hidden=p!==spPane}
   $('rpSpeed').hidden=spPane!=='rp';$('rpAdd').hidden=spPane!=='rp'||!RP_ADMIN;
-  $('suSet').hidden=spPane!=='su'||acct!=='cloud';
   if(spPane==='rp'){spClose();renderRepeat();xtLoad();rpLoadShared()}else rpStopAll();
 }
 function spClose(){if(suApp) suApp.close()}
@@ -2694,7 +2693,7 @@ async function spOpen(){
     api:(p,o={})=>fetch(p,{...o,headers:{'Content-Type':'application/json','Authorization':'Bearer '+session}}),
     onNav:()=>urlSyncSpeak()};
   try{
-    if(!suApp) suApp=await import('/speakup/main.js?v=4.0.0');
+    if(!suApp) suApp=await import('/speakup/main.js?v=4.1.0');
     spMsg('');
     if(curTab==='repeat'&&spPane==='su') await suApp.open($('spkHost'));
   }catch(e){
@@ -2705,7 +2704,6 @@ async function spOpen(){
 // Speak Up moved to another screen of its own: it becomes the entry "back" returns to
 function urlSyncSpeak(){urlLast={u:location.pathname+location.search,st:window.history.state}}
 for(const p of ['su','rp']) $('spseg-'+p).onclick=()=>{spPane=p;lsSet('wm.spPane',p);show('repeat')};
-$('suSet').onclick=async()=>{if(suApp) await suApp.settings()};
 
 // ---------- home ----------
 function streak(){

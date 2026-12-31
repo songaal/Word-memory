@@ -98,14 +98,6 @@ async function loadShared() {
 }
 export async function refreshShared() { if (acct) await loadShared(); return shared; }
 
-// Delete everything this account has in Speak Up (data, files, shared items) and its copy on this device.
-export async function wipeAccount(clearFiles) {
-  const r = await window.wmSpeak.api("/api/speak/data", { method: "DELETE" });
-  if (!r.ok) throw new Error(r.status);
-  try { Object.keys(localStorage).filter(k => k.startsWith(pfx())).forEach(k => localStorage.removeItem(k)); } catch (e) {}
-  try { await clearFiles(); } catch (e) {}
-}
-
 // Pull this account's copy before app.js reads any storage. Returns false when there is nothing to show
 // (the server can't be reached and this device has no copy) — never start empty then, or the sample
 // dialogue would be saved over the real data.

@@ -13,7 +13,7 @@ The app version is shown in the About card on the Me tab in `public/index.html`:
 3. **Minor (second digit)**: new user-facing feature (reset patch to 0). e.g. v1.0.x → v1.1.0
 4. **Date**: update to today's date in `YYYY/MM/DD` format every time.
 
-**Current version: v2.72.0 — 2026/12/31**
+**Current version: v2.72.1 — 2026/12/31**
 
 ## How to start a new session (read this first)
 
@@ -167,14 +167,14 @@ word-memory/
 ## Speak tab (v2.72.0): Speak Up | Repeat
 
 - The former Repeat tab is now **Speak** (`#tab-repeat` / `#s-repeat`, internal tab name still `repeat`) with a segment `#spseg-su` / `#spseg-rp` (`spPane` 'su'|'rp', localStorage `wm.spPane`, `renderSpeak`). Panes `#pane-su`, `#pane-rp` (Repeat, unchanged; see "Repeat tab"). URLs: Speak Up `/speak/…`, Repeat `/repeat`.
-- **Speak Up** is the former separate app (repo songaal/SpeakUp, speakup.kappy.app), moved here: dialogues (대화) and sentence building (문장만들기). Code in `public/speakup/`: `main.js` (entry: `open`/`close`/`route`/`settings`/`flush`), `mount.js` (**shadow root** on `#spkHost`, so its CSS and ids never mix with index.html; `root`, `B` = the element playing `<body>`, `$`, `setFull`), `router.js`, `app.js` (dialogues), `sx.js` (sentence building), `store.js`, `sxstore.js` (IndexedDB chapter files), `core.js`/`sxcore.js` (pure logic, tested), `speech.js`, `fx.js`, `i18n.js`, `content.js`, `view.html`, `style.css`.
+- **Speak Up** is the former separate app (repo songaal/SpeakUp, speakup.kappy.app), moved here: dialogues (대화) and sentence building (문장만들기). Code in `public/speakup/`: `main.js` (entry: `open`/`close`/`route`/`flush`), `mount.js` (**shadow root** on `#spkHost`, so its CSS and ids never mix with index.html; `root`, `B` = the element playing `<body>`, `$`, `setFull`), `router.js`, `app.js` (dialogues), `sx.js` (sentence building), `store.js`, `sxstore.js` (IndexedDB chapter files), `core.js`/`sxcore.js` (pure logic, tested), `speech.js`, `fx.js`, `i18n.js`, `content.js`, `view.html`, `style.css`.
   - Inside these modules never use `document` to find or listen: use `root` / `B` / `$`. `document`-level key handlers must check `isActive()`.
   - UI strings stay in `speakup/i18n.js` (`STR.ko` / `STR.en`), **not** `I18N_KO`; the language follows `wm.lang`. Colours come from index.html's tokens (CSS variables inherit into the shadow root); dark overrides are at the end of `style.css`.
-  - Views other than the library (dialogue info, player, training pages, test, settings) add `.full` to `#spkHost`, which covers the header and tab bar. Order: `show()` → `urlSync()` → `spOpen()` (Speak Up reads the address); Speak Up's own `go()` pushes `/speak/…` entries, `popstate` → `routeApply` → `suApp.route()`.
+  - Views other than the library (dialogue info, player, training pages, test) add `.full` to `#spkHost`, which covers the header and tab bar. Order: `show()` → `urlSync()` → `spOpen()` (Speak Up reads the address); Speak Up's own `go()` pushes `/speak/…` entries, `popstate` → `routeApply` → `suApp.route()`.
   - Sign-in is required (guests see a sign-in card). `window.wmSpeak` = `{user, api, onNav}`. Signing out flushes unsent data; another account reloads the page.
-  - Settings page: ⚙ in the Speak header (`/speak/settings`): account, delete all my Speak Up data, version.
+  - No settings page (removed in v2.72.1 at the user's request, together with "delete all my data"); do not add one back.
   - When changing a file there, bump `V` in `main.js`, the `main.js?v=` in index.html and `VERSION` in `app.js`.
-- **Data** (unchanged from the old app, so everything carried over): D1 database `speakup` (binding `DB`), tables `users` (id = Google sub), `kv`, `files`, `shared`, `shared_files`. `/api/speak/data` GET/POST/DELETE, `/api/speak/file/:id`, `/api/speak/shared[/file/:id]` (`src/speak.js`, Word Story session). Client: `speakup.u.<sub>.*` in localStorage, synced whole value per key. Sharing is per dialogue / training, set only by its creator, inside the edit screens.
+- **Data** (unchanged from the old app, so everything carried over): D1 database `speakup` (binding `DB`), tables `users` (id = Google sub), `kv`, `files`, `shared`, `shared_files`. `/api/speak/data` GET/POST, `/api/speak/file/:id`, `/api/speak/shared[/file/:id]` (`src/speak.js`, Word Story session). Client: `speakup.u.<sub>.*` in localStorage, synced whole value per key. Sharing is per dialogue / training, set only by its creator, inside the edit screens.
 - **Scripts and behaviour**: the dialogue format is `# Title` / `- Speaker: English` / Korean line / `---`; chapter JSON format is in `parseChapter` (`sxcore.js`). Owner's rules: Korean shown and English hidden; no scores on screen; never re-hide a filled word; keep filled 3D buttons (no flat outline-only buttons). The chapter files are copyrighted book content: never commit them.
 
 ## Review schedule

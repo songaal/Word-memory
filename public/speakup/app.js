@@ -8,9 +8,8 @@ import { unlockAudio, chime, thud, tick, haptic, say, hush, fanfare, startConfet
 import { hub, createRecognizer, speechEngine } from "./speech.js";
 import { go, back as goBack, onRoute, dispatch } from "./router.js";
 import { initSx, sxApplyLang, renderTrainings, newTraining, refreshSharedSx, sxRoute, sxLeave, mode as sxMode, setTabMode } from "./sx.js";
-import { ls as store, account, sharedContent, refreshShared, onSync, wipeAccount, flush } from "./store.js";
-import { clearFiles } from "./sxstore.js";
-const VERSION = "4.0.0";
+import { ls as store, account, sharedContent, refreshShared, flush } from "./store.js";
+const VERSION = "4.1.0";
 const promptText = () => lang() === "en" ? CONVERT_PROMPT_EN : CONVERT_PROMPT;
 
 /* ================= store (localStorage) ================= */
@@ -71,7 +70,6 @@ let view = "lib";
 function showView(v) {
   if (view === "play" && v !== "play") leavePlayer();
   if (view === "st" && v !== "st") sxLeave();
-  ["setView"].forEach(id => $(id).classList.toggle("on", v === "set")); B.classList.toggle("v-set", v === "set");
   view = v; setFull(v !== "lib");
   ["lib", "info", "play", "sx", "st"].forEach(n => { $(n + "View").classList.toggle("on", n === v); B.classList.toggle("v-" + n, n === v); });
 }
@@ -629,7 +627,7 @@ $("pInMode").addEventListener("click", e => {
 document.addEventListener("keydown", e => {
   if (!B.isConnected || !isActive() || /TEXTAREA|INPUT/.test(e.composedPath()[0].tagName) || root.querySelector(".overlay.show,.modal.show")) return;
   if (view === "sx" || view === "st") return;                     // 문장만들기 has its own keys (sx.js)
-  if (e.key === "Escape") { setPrompt(false); if (view === "play" || view === "info" || view === "set") history.back(); return; }
+  if (e.key === "Escape") { setPrompt(false); if (view === "play" || view === "info") history.back(); return; }
   if (view !== "play") return;
   if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); nextLine(); }
   else if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); select(idx - 1); }
@@ -653,32 +651,13 @@ function showFinish() {
 }
 $("finDone").onclick = () => { $("finish").classList.remove("show"); confettiOff($("confetti")); go("/dlg", { replace: true }); };
 
-/* ================= SETTINGS (full-screen page, /settings) ================= */
 function applyLang() {
   setLang(resolveLang()); applyStatic(root);
-  $("promptText").textContent = promptText(); $("verText").textContent = `v${VERSION}`;
+  $("promptText").textContent = promptText();
   paintMic(); paintHint();
   sxApplyLang();
-  if (view === "lib") renderLib(); else if (view === "info") renderInfo(); else if (view === "play") { renderAll(); requestAnimationFrame(() => centerCurrent(false)); } else if (view === "set") paintSettings();
+  if (view === "lib") renderLib(); else if (view === "info") renderInfo(); else if (view === "play") { renderAll(); requestAnimationFrame(() => centerCurrent(false)); }
 }
-function paintSettings() {
-  const b = $("acctBox");
-    b.innerHTML = `<div class="pcard">${me.picture ? `<img class="pc-av" src="${esc(me.picture)}" alt="" referrerpolicy="no-referrer">` : `<span class="pc-av">${esc((me.name || me.email || "?").slice(0, 1))}</span>`}
-      <div class="pc-tx"><b>${esc(me.name || "")}</b><span>${esc(me.email || "")}</span><em id="syncTxt"></em></div></div>`;
-  paintSync();
-}
-let syncSt = "ok";
-function paintSync() { const e = $("syncTxt"); if (e) { e.textContent = t("sync_" + syncSt); e.className = "sync " + syncSt; } }
-if (me) onSync(s => { syncSt = s; paintSync(); });
-$("setBack").onclick = () => goBack("/" + sxMode);
-// v3.26: delete everything of this account (server + this device), asked twice
-$("wipeRow").onclick = async () => {
-  if (!me || !await ask(t("wipeQ1"), t("wipeGo"))) return;
-  if (!await ask(t("wipeQ2"), t("wipeGo"))) return;
-  try { await wipeAccount(clearFiles); ls.set(K.lib, []); await flush(); location.href = "/speak"; } catch (e) { toast(t("wipeFail")); }   // empty list, no sample
-};
-
-
 initSx({ showView, view: () => view, toast, ask, renderLib });
 applyLang();
 
@@ -687,7 +666,6 @@ onRoute(parts => {
   const [top, a, b] = parts;
   $("finish").classList.remove("show"); confettiOff($("confetti"));
   root.querySelectorAll(".overlay.show").forEach(o => o.classList.remove("show"));
-  if (top === "settings") { showView("set"); paintSettings(); return; }
   if (top === "sx") { if (a) { sxRoute(parts.slice(1)); return; } setTabMode("sx"); showLibrary(); return; }
   if (top === "dlg" && a) {
     if (!findDlg(a)) { go("/dlg", { replace: true }); return; }
