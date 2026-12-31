@@ -13,7 +13,7 @@ The app version is shown in the About card on the Me tab in `public/index.html`:
 3. **Minor (second digit)**: new user-facing feature (reset patch to 0). e.g. v1.0.x → v1.1.0
 4. **Date**: update to today's date in `YYYY/MM/DD` format every time.
 
-**Current version: v2.72.1 — 2026/12/31**
+**Current version: v2.73.0 — 2026/12/31**
 
 ## How to start a new session (read this first)
 
@@ -63,7 +63,7 @@ word-memory/
 
 ### Data (per user: one KV key per word/story `wm:w:<sub>:…` + `wm:wmeta:<sub>`, see Backend; plus `wm:extra:<sub>` and shared `wm:note:<word>`)
 
-`{cards, seed, log, history, stories, updatedAt}`. A card: `{word, phonetic, audio, meanings:[{pos, defs:[{d, ex, stage, due, last, v:2, exKo, exKoSrc}]}], synonyms, added, addedAt, learned, sample?}` — **the schedule lives on each def (example sentence)**, not on the card. A story: `{id, title, text, words, entries, created, last, tries, ko, koSrc, chunks, chunkSrc}`. Settings are separate (`wm:settings:<sub>`), journal one key per entry (`wm:journal:<sub>:<id>`; the old single `wm:journal:<sub>` is read only), video data separate (`wm:vt:` / `wm:vtr:` / `wm:vhist:`). **Extra** (`wm:extra:<sub>`, client `XT`, local cache `wm.extra.<sub|guest>`): `{sentences:[{id, text, ko, vid, title, at, updated, deleted?}], rstories:[{id ('u…'), title, level 1–5, text, created, updated, deleted?}] (your Repeat stories), rtries:[{id, at, sid, title, level, ok, total, score, said}] (Repeat tries, newest 500), vtests:[{id, at, kind:'video'|'jn', vid, jid, mode, title, total, ok, secs, quit, items:[{t, ok, a ('(skipped)' for Skip)}], retry?:{ok, total, items}}], paused:{at, data|null}}` (`paused` = one test saved for later, `xtPaused()`/`xtSetPaused()`; the newer `at` wins on merge)` — saved sentences (Writing → Sentences) and video test results, merged per item. **Word notes** (`wm:note:<word>`, shared by all users): `{text, at, by, history:[{at, by, text, kind:add|edit|clear}]}` (50 history lines max).
+`{cards, seed, log, history, stories, updatedAt}`. A card: `{word, phonetic, audio, meanings:[{pos, defs:[{d, ex, stage, due, last, v:2, exKo, exKoSrc, kx, km, kt}]}], synonyms, added, addedAt, learned, sample?}` — **the schedule lives on each def (example sentence)**, not on the card. A story: `{id, title, text, words, entries, created, last, tries, ko, koSrc, chunks, chunkSrc}`. Settings are separate (`wm:settings:<sub>`), journal one key per entry (`wm:journal:<sub>:<id>`; the old single `wm:journal:<sub>` is read only), video data separate (`wm:vt:` / `wm:vtr:` / `wm:vhist:`). **Extra** (`wm:extra:<sub>`, client `XT`, local cache `wm.extra.<sub|guest>`): `{sentences:[{id, text, ko, vid, title, at, updated, deleted?}], rstories:[{id ('u…'), title, level 1–5, text, created, updated, deleted?}] (your Repeat stories), rtries:[{id, at, sid, title, level, ok, total, score, said}] (Repeat tries, newest 500), vtests:[{id, at, kind:'video'|'jn', vid, jid, mode, title, total, ok, secs, quit, items:[{t, ok, a ('(skipped)' for Skip)}], retry?:{ok, total, items}}], paused:{at, data|null}}` (`paused` = one test saved for later, `xtPaused()`/`xtSetPaused()`; the newer `at` wins on merge)` — saved sentences (Writing → Sentences) and video test results, merged per item. **Word notes** (`wm:note:<word>`, shared by all users): `{text, at, by, history:[{at, by, text, kind:add|edit|clear}]}` (50 history lines max).
 
 ## Where to change things
 
@@ -176,6 +176,13 @@ word-memory/
   - When changing a file there, bump `V` in `main.js`, the `main.js?v=` in index.html and `VERSION` in `app.js`.
 - **Data** (unchanged from the old app, so everything carried over): D1 database `speakup` (binding `DB`), tables `users` (id = Google sub), `kv`, `files`, `shared`, `shared_files`. `/api/speak/data` GET/POST, `/api/speak/file/:id`, `/api/speak/shared[/file/:id]` (`src/speak.js`, Word Story session). Client: `speakup.u.<sub>.*` in localStorage, synced whole value per key. Sharing is per dialogue / training, set only by its creator, inside the edit screens.
 - **Scripts and behaviour**: the dialogue format is `# Title` / `- Speaker: English` / Korean line / `---`; chapter JSON format is in `parseChapter` (`sxcore.js`). Owner's rules: Korean shown and English hidden; no scores on screen; never re-hide a filled word; keep filled 3D buttons (no flat outline-only buttons). The chapter files are copyrighted book content: never commit them.
+
+## Words test: Korean example quiz (v2.73.0)
+
+- Bottom tabs (order): **Home · Vocab · Reading · Listening · Speaking · Writing** (ids/URLs unchanged: `dict`, `story`, `video`, `repeat`, `write`). Older text in this file says Words / Story / Video / Speak.
+- Each test item's def has `kx` (Korean sentence that keeps the English word, e.g. "우리는 과학시간에 copious 양의 메모를 했어"), `km` (short Korean meaning) and `kt` (made at; newer wins in `mergeData`).
+- `startTest` → items missing either (`koMissing`) go to `koPrepare` (sheet with progress, `koAsk` in batches of 15 through `aiComplete`, saved per batch, one retry pass; no key or failure → Try again / Start without them) → `runTest`. The user chose AI only: no paste/import tool for these.
+- `next` → `koChoices` (right meaning + 2 from other words) → `nextKo`/`pickKo`; fewer than 2 other meanings or no `kx` → the English letter-slot blank. Both kinds share `settle()` (schedule). Word cards show `kx`/`km` under the example.
 
 ## Review schedule
 

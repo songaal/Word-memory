@@ -605,6 +605,15 @@ button.chip:active{filter:brightness(.92)}
 .fill.no{background:var(--bad-soft);color:var(--bad)}
 .qdef{display:flex;flex-direction:column;gap:4px;padding-top:12px;border-top:1px solid var(--line);font:400 17px/1.55 var(--f-word);color:var(--muted)}
 .verdict{font-weight:900;font-size:16px}
+/* Korean example quiz */
+.kxq{font:700 21px/1.65 var(--f-ui);word-break:keep-all;overflow-wrap:anywhere}
+.kxq strong,.kx strong{color:var(--blue-d)}
+.kxopts{display:flex;flex-direction:column;gap:10px}
+.kxopt{width:100%;text-align:left;padding:14px 16px;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;background:var(--card);color:var(--fg);font:700 17px/1.4 var(--f-ui);cursor:pointer}
+.kxopt.ok{border-color:var(--good);background:var(--good-soft);color:var(--good)}
+.kxopt.no{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.kx{display:block;margin-top:6px;font:500 15px/1.55 var(--f-ui);font-style:normal;word-break:keep-all}
+.kx small{display:block;color:var(--muted);font-size:13px}
 .verdict.ok{color:var(--good)}
 .verdict.no{color:var(--bad)}
 .verdict s{color:var(--muted);font-weight:400;margin-right:6px}
@@ -1136,7 +1145,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
 
   <!-- Story (stories + story test) -->
   <section class="screen" id="s-story" hidden>
-    <div class="bar" id="storyBarEl"><h1>Story</h1></div>
+    <div class="bar" id="storyBarEl"><h1>Reading</h1></div>
     <div class="seg" role="tablist" id="storySeg">
       <button role="tab" id="sseg-list" aria-selected="true" type="button">Stories</button>
       <button role="tab" id="sseg-test" aria-selected="false" type="button">Test</button>
@@ -1151,7 +1160,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
 
   <!-- Words (dictionary, word list, words test) -->
   <section class="screen" id="s-dict" hidden>
-    <div class="bar" id="dictBarEl"><h1>Words</h1>
+    <div class="bar" id="dictBarEl"><h1>Vocab</h1>
       <div class="tbar" id="testBarR" hidden>
         <span class="ttime" id="testTime" aria-label="Time">⏱ 0:00</span>
         <button class="hintbtn" id="testHint" type="button" aria-pressed="false">💡 Hint</button>
@@ -1184,7 +1193,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
   <!-- Writing (translate, journal) -->
   <!-- Video (YouTube repeat listening) -->
   <section class="screen" id="s-video" hidden>
-    <div class="bar"><h1>Video</h1></div>
+    <div class="bar"><h1>Listening</h1></div>
     <div class="pane" id="vpane-list">
       <form class="composer top" id="vForm" autocomplete="off">
         <input type="url" id="vUrl" placeholder="YouTube link" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">
@@ -1212,7 +1221,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
 
   <!-- Repeat (listen twice, say it from memory) -->
   <section class="screen" id="s-repeat" hidden>
-    <div class="bar"><h1><span class="splabel" data-noi18n>Speak</span></h1><span class="barl"><button class="rpspd" id="rpSpeed" type="button" aria-label="Speed" hidden></button><button class="btn ghost" id="rpAdd" type="button" style="padding:8px 12px;margin:0 0 2px" hidden>+ Add</button></span></div>
+    <div class="bar"><h1><span class="splabel" data-noi18n>Speaking</span></h1><span class="barl"><button class="rpspd" id="rpSpeed" type="button" aria-label="Speed" hidden></button><button class="btn ghost" id="rpAdd" type="button" style="padding:8px 12px;margin:0 0 2px" hidden>+ Add</button></span></div>
     <div class="seg" role="tablist">
       <button role="tab" id="spseg-su" aria-selected="true" type="button" data-noi18n>Speak Up</button>
       <button role="tab" id="spseg-rp" aria-selected="false" type="button" data-noi18n>Repeat</button>
@@ -1254,7 +1263,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.72.1</span> · <span class="version-date">2026/12/31</span></p>
+          <p class="note"><span class="version-tag">v2.73.0</span> · <span class="version-date">2026/12/31</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -1402,14 +1411,14 @@ html.vrd .vrbody{overflow:visible;min-height:0}
   <nav class="tabbar" role="tablist" aria-label="Main">
     <button role="tab" id="tab-home" aria-selected="true" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
-    <button role="tab" id="tab-story" aria-selected="false" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5z"/><path class="cut" d="M12 6v13.5"/></svg>Story</button>
     <button role="tab" id="tab-dict" aria-selected="false" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3"/><path class="cut" d="M9 8h7M9 11.5h5"/></svg>Words<span class="n" id="dueBadge" hidden></span></button>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3"/><path class="cut" d="M9 8h7M9 11.5h5"/></svg>Vocab<span class="n" id="dueBadge" hidden></span></button>
+    <button role="tab" id="tab-story" aria-selected="false" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5z"/><path class="cut" d="M12 6v13.5"/></svg>Reading</button>
     <button role="tab" id="tab-video" aria-selected="false" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="f" x="2.5" y="5" width="19" height="14" rx="4"/><path class="cut" d="M10 9.2v5.6l4.8-2.8z"/></svg>Video</button>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="f" x="2.5" y="5" width="19" height="14" rx="4"/><path class="cut" d="M10 9.2v5.6l4.8-2.8z"/></svg>Listening</button>
     <button role="tab" id="tab-repeat" aria-selected="false" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="f" cx="5" cy="12" r="2.2"/><path d="M9.5 8.5a5 5 0 0 1 0 7M13.3 5.8a9 9 0 0 1 0 12.4M17.1 3.2a13 13 0 0 1 0 17.6"/></svg><span class="splabel" data-noi18n>Speak</span></button>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="f" cx="5" cy="12" r="2.2"/><path d="M9.5 8.5a5 5 0 0 1 0 7M13.3 5.8a9 9 0 0 1 0 12.4M17.1 3.2a13 13 0 0 1 0 17.6"/></svg><span class="splabel" data-noi18n>Speaking</span></button>
     <button role="tab" id="tab-write" aria-selected="false" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M4 20h4L19 9l-4-4L4 16z"/><path class="cut" d="M13.5 6.5l4 4"/></svg>Writing</button>
   </nav>
@@ -1632,6 +1641,7 @@ function mergeData(a,b){
     const lmap=new Map(ldefs.map(d=>[key(d),d]));
     for(const rd of rdefs){
       const ld=lmap.get(key(rd));
+      if(ld&&rd.kx&&(!ld.kx||(rd.kt||0)>(ld.kt||0))){ld.kx=rd.kx;ld.km=rd.km;ld.kt=rd.kt}
       if(ld){if(lastOf(rd)>lastOf(ld)){ld.stage=rd.v===2||!(rd.stage>=1)?rd.stage:Math.min(rd.stage+1,INTERVALS.length);ld.v=2;ld.due=rd.due;ld.last=rd.last}}
     }
   }
@@ -2356,7 +2366,7 @@ async function translateText(text,source,target){
 function cardHTML(c,opts={}){
   const exHTML=(d,gi,di)=>`<span class="ex">“${esc(d.ex).replace(wordRe(c.word),m=>'<strong>'+m+'</strong>')}” <button class="say" data-kind="ex" data-say="${esc(d.ex)}" type="button" aria-label="Play example sentence">🔊</button><button class="tr" data-tr="${esc(c.word)}|${gi}|${di}" type="button" aria-pressed="false" aria-label="Show Korean translation" title="Korean translation">${TR_ICON}</button><span class="ko" hidden></span></span>`;
   const defHTML=(d,solo)=>`<span class="def${solo?' solo':''}">${esc(d.d)} <button class="say" data-say="${esc(d.d)}" type="button" aria-label="Play definition">🔊</button></span>`;
-  const m=c.meanings.map((g,gi)=>`<div><div class="pos">${esc(g.pos||'')}</div><ol class="defs">${g.defs.map((d,di)=>`<li>${d.ex?exHTML(d,gi,di)+defHTML(d,false):defHTML(d,true)}</li>`).join('')}</ol></div>`).join('');
+  const m=c.meanings.map((g,gi)=>`<div><div class="pos">${esc(g.pos||'')}</div><ol class="defs">${g.defs.map((d,di)=>`<li>${d.ex?exHTML(d,gi,di)+defHTML(d,false):defHTML(d,true)}${d.kx?`<span class="kx" data-noi18n>${koMark(d.kx,c.word)}<small>${esc(d.km||'')}</small></span>`:''}</li>`).join('')}</ol></div>`).join('');
   const s=(c.synonyms||[]).length?`<div class="synblock"><div class="label">Similar words</div><div class="syn">${c.synonyms.map(x=>`<button class="chip" type="button" data-syn="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>`:'';
   let add='';
   if(opts.add){
@@ -5635,7 +5645,7 @@ function testHome(){
       <div class="stat ${pending?'c-orange':'c-green'}"><span class="si-ic">${pending?'⏳':'✅'}</span><div><b>${pending}</b><span>To review</span></div></div>
       <div class="stat c-green"><span class="si-ic">🏁</span><div><b>${set.length-pending}</b><span>Done today</span></div></div>
     </div>
-    <p class="note" style="font-size:13px">Fill the blank in each example sentence. ${pending?'If you stop halfway, your answers are saved and the next test picks up the rest.':'Everything due is done. Practicing again won&rsquo;t change the schedule.'}</p>
+    <p class="note" style="font-size:13px">Pick the meaning of the word in each Korean sentence. ${pending?'If you stop halfway, your answers are saved and the next test picks up the rest.':'Everything due is done. Practicing again won&rsquo;t change the schedule.'}</p>
     <button class="btn block" id="startBtn" type="button">${pending?'Start test':'Practice again'}</button>
   </div>${historyHTML()}`;
   $('startBtn').onclick=startTest;
@@ -5867,6 +5877,10 @@ function startTest(customSet,label){
     set=dueNow.length?dueNow:all;   // remaining due sentences; practice only when nothing is due
   }
   if(!set.length){testHome();return}
+  const missing=set.filter(koMissing);
+  if(missing.length) koPrepare(missing,()=>runTest(set));else runTest(set);
+}
+function runTest(set){
   queue=spread(set.slice());total=queue.length;score={ok:0,no:0};results=[];inTest=true;testStartedAt=new Date().toISOString();
   testPane='schedule';testSegHide(true);setQuit(askQuitTest,null);tmrStart();
   next();
@@ -5908,6 +5922,108 @@ function setGapPrefix(id,prefix){
 const gapTyped=id=>$(id)?$(id).value.trim():'';
 const gapValue=id=>((gaps[id]?gaps[id].prefix:'')+gapTyped(id)).toLowerCase();
 
+// ---------- Korean example quiz ----------
+// Each test item gets a Korean sentence that keeps the English word (def.kx: "우리는 과학시간에 copious 양의 메모를 했어") and a
+// short Korean meaning (def.km). The question shows the sentence; the answer is one of three meanings (two from other words).
+// Whatever is missing is made by the AI chosen in Me → Settings → AI right before the test starts.
+const koMissing=it=>!it.d.kx||!it.d.km;
+const koMark=(text,word)=>esc(text).replace(wordRe(word),m=>'<strong>'+m+'</strong>');
+const KO_BATCH=15;
+const KO_PROMPT=`You make vocabulary quiz material for a Korean learner of English.
+For every item (an English word, its definition and an English example for that sense) write:
+- "ko": one natural, short Korean sentence that uses the word in this sense, keeping the English word itself (spelled exactly as given, in Latin letters) where the Korean equivalent would go. Everything else is Korean. Example for "copious": "우리는 과학시간에 copious 양의 메모를 했어"
+- "meaning": the Korean meaning of the word in this sense, short (1–3 words, e.g. "엄청나게 많은"). It must not contain the English word.
+Answer with JSON only: {"items":[{"id":1,"ko":"…","meaning":"…"}]} with one entry for every id.`;
+async function koAsk(items){
+  const user=JSON.stringify({items:items.map((it,i)=>({id:i+1,word:it.c.word,pos:it.g.pos||'',definition:it.d.d,example:it.d.ex||''}))});
+  const out=parseAIJson(await aiComplete(KO_PROMPT,user),AI[aiProv()].name);
+  const list=Array.isArray(out)?out:(out&&out.items)||[];
+  let made=0;
+  for(const r of list){
+    const it=r&&items[Number(r.id)-1];if(!it) continue;
+    const ko=String(r.ko||'').trim(),km=String(r.meaning||'').trim();
+    if(!/[가-힣]/.test(ko)||ko.length>200||!hasWord(ko,it.c.word)||!/[가-힣]/.test(km)||km.length>40) continue;
+    it.d.kx=ko;it.d.km=km;it.d.kt=Date.now();made++;
+  }
+  if(made) save();
+  return made;
+}
+// A sheet with the progress; closing it cancels (what is already made stays saved).
+function koPrepare(items,start){
+  openSheet(RK('Korean examples','한글 예문'),`<div class="card" data-noi18n><p id="koMsg" style="margin:0"></p><div class="pbar"><i id="koBar" style="width:0"></i></div>
+    <button class="btn block" id="koRetry" type="button" hidden>${RK('Try again','다시 시도')}</button>
+    <button class="btn ghost block" id="koSkip" type="button" hidden>${RK('Start without them','예문 없이 시작')}</button></div>`);
+  let gone=false;
+  sheetOnClose=()=>{gone=true};
+  const go=()=>{sheetOnClose=null;closeSheet();start()};
+  const stop=text=>{$('koMsg').textContent=text;$('koRetry').hidden=!aiKey();$('koSkip').hidden=false};
+  $('koSkip').onclick=go;
+  const run=async()=>{
+    $('koRetry').hidden=$('koSkip').hidden=true;
+    const todo=()=>items.filter(koMissing),total=items.length;
+    if(!aiKey()){stop(RK(`${todo().length} sentences have no Korean example. Add an AI key in Me → Settings → AI to make them. Without it they are asked as English blanks.`,`한글 예문이 없는 문장이 ${todo().length}개 있어요. 나 → 설정 → AI에 키를 넣으면 만들 수 있어요. 지금 시작하면 영어 빈칸 문제로 나와요.`));return}
+    const paint=()=>{const n=total-todo().length;$('koMsg').textContent=RK(`${AI[aiProv()].name} is writing Korean examples… ${n} / ${total}`,`${AI[aiProv()].name}가 한글 예문을 만드는 중… ${n} / ${total}`);$('koBar').style.width=n/total*100+'%'};
+    try{
+      for(let pass=0;pass<2&&todo().length;pass++){
+        const list=todo();
+        for(let i=0;i<list.length;i+=KO_BATCH){
+          paint();
+          await koAsk(list.slice(i,i+KO_BATCH));
+          if(gone) return;
+        }
+      }
+    }catch(e){if(!gone) stop(e.message);return}
+    if(todo().length) stop(RK(`${todo().length} sentences could not be made.`,`${todo().length}개는 만들지 못했어요.`));else go();
+  };
+  $('koRetry').onclick=run;
+  run();
+}
+// Three meanings: the right one and two from other words. null when there aren't two other meanings yet.
+function koChoices(it){
+  const words=m=>m.split(/[,;\/·]/).map(x=>x.trim()).filter(Boolean);
+  const taken=new Set(words(it.d.km)),wrong=[];
+  for(const o of shuffle(allItems().filter(o=>o.c!==it.c&&o.d.km))){
+    const w=words(o.d.km);
+    if(w.some(x=>taken.has(x))) continue;
+    w.forEach(x=>taken.add(x));wrong.push(o.d.km);
+    if(wrong.length===2) return shuffle([it.d.km,...wrong]);
+  }
+  return null;
+}
+function nextKo(choices,n,prac){
+  const it=cur;
+  curForm=(it.d.kx.match(wordRe(it.c.word))||[it.c.word])[0];curSay=it.noEx?'':it.d.ex;
+  $('testBody').innerHTML=`
+    <div class="progress"><span class="count">${n}<small> / ${total}</small></span><div class="pbar"><i style="width:${(n-1)/total*100}%"></i></div>${prac?'<span class="tag prac">Practice</span>':''}</div>
+    <div class="card" id="qcard">
+      <div class="kxq" data-noi18n>${koMark(it.d.kx,it.c.word)}</div>
+      <div class="kxopts" data-noi18n>${choices.map((m,i)=>`<button class="kxopt" type="button" data-i="${i}">${esc(m)}</button>`).join('')}</div>
+      <div id="afterArea" hidden></div>
+    </div>
+    <div id="askArea" class="askrow" hidden></div>`;
+  $('testBody').querySelectorAll('.kxopt').forEach(b=>b.onclick=()=>pickKo(choices,+b.dataset.i));
+  $('testScroll').scrollTop=0;
+}
+function pickKo(choices,i){
+  if(answered) return;answered=true;
+  const it=cur,ok=choices[i]===it.d.km,prac=!isDue(it.d);
+  const when=settle(ok,ok?'':choices[i],true);
+  $('testBody').querySelectorAll('.kxopt').forEach((b,j)=>{b.disabled=true;if(choices[j]===it.d.km) b.classList.add('ok');else if(j===i) b.classList.add('no')});
+  const after=$('afterArea');after.hidden=false;
+  after.innerHTML=`<div class="verdict ${ok?'ok':'no'}">${ok?'Correct':'Not quite'} · <span style="font-weight:400">${when}</span></div>
+    <button class="fill ${ok?'ok':'no'}" type="button" data-pop="${esc(it.c.word)}" title="Show the word's entry" style="align-self:flex-start">${esc(it.c.word)}</button>
+    ${curSay?`<div class="qdef"><div>${koMark(curSay,it.c.word)}</div></div><div class="row"><button class="hintbtn trbtn" id="qListen" type="button">${SPK_ICON}<span>Listen</span></button></div>`:''}`;
+  const say=curSay,w=it.c.word,au=it.c.audio;
+  if(say) $('qListen').onclick=()=>sayExample(say);
+  $('askArea').hidden=false;
+  $('askArea').innerHTML=`<button class="btn block" id="nextBtn" type="button" style="grid-column:1 / -1">${queue.length?'Next':'See results'}</button>`;
+  $('nextBtn').onclick=next;
+  flash(ok);
+  const reveal=()=>{if(!say||!sayExample(say)) playWord(w,au)};
+  if(ok){chime();setTimeout(reveal,600)}else reveal();
+  $('nextBtn').focus({preventScroll:true});
+}
+
 // ---------- schedule test ----------
 // Answer form = the word as it appears in the sentence (e.g. "mitigating"); the base word is accepted too.
 let curForm='',curForms=[],curSay='';
@@ -5942,7 +6058,7 @@ function quitTest(){
 }
 function saveHistory(secs,quit){
   const h={at:testStartedAt||new Date().toISOString(),secs,total:results.length,planned:total,ok:score.ok,quit:!!quit,kind:testCustom?testCustom.label:'',items:results.map(r=>({
-    w:r.c.word,form:r.form,ok:r.ok,prac:r.prac,typed:r.typed||'',s:r.noEx?r.d.d:r.d.ex,noEx:r.noEx,due:r.d.due}))};
+    w:r.c.word,form:r.form,ok:r.ok,prac:r.prac,typed:r.typed||'',s:r.noEx?r.d.d:r.d.ex,noEx:r.noEx,due:r.d.due,...(r.q==='ko'?{q:'ko',kx:r.d.kx}:{})}))};
   testHist.unshift(h);if(testHist.length>60) testHist.length=60;
   save();
   return h;
@@ -5952,6 +6068,8 @@ function next(){
   if(!cur){finish();return}
   const prac=!isDue(cur.d);
   const n=total-queue.length;
+  const choices=koMissing(cur)?null:koChoices(cur);
+  if(choices){nextKo(choices,n,prac);return}
   let sentHTML,defText;
   if(cur.noEx){
     curForm=cur.c.word;curForms=[cur.c.word];curSay='';
@@ -5988,10 +6106,8 @@ function flash(ok){
   c.classList.remove('flash-ok','flash-no');void c.offsetWidth;
   c.classList.add(ok?'flash-ok':'flash-no');
 }
-function grade(ans){
-  if(answered) return;answered=true;
-  const a=ans===null?null:ans.trim().toLowerCase();
-  const ok=a!==null&&(a===cur.c.word.toLowerCase()||curForms.includes(a));
+// records an answer to the current item and moves its schedule; returns the "when it comes back" text
+function settle(ok,typed,ko){
   const d=cur.d,prac=!isDue(d);
   let when;
   if(prac) when='Practice · schedule unchanged';
@@ -6000,8 +6116,15 @@ function grade(ans){
   else{d.stage=0;d.v=2;d.due=addDays(1);d.last=today();when='Back tomorrow'}
   if(!prac){const t=today();log[t]=log[t]||{ok:0,no:0};log[t][ok?'ok':'no']++}
   ok?score.ok++:score.no++;
-  results.push({c:cur.c,d,ok,prac,form:curForm,typed:a,noEx:!!cur.noEx});
+  results.push({c:cur.c,d,ok,prac,form:curForm,typed,noEx:!!cur.noEx,q:ko?'ko':''});
   save();renderBadge();
+  return when;
+}
+function grade(ans){
+  if(answered) return;answered=true;
+  const a=ans===null?null:ans.trim().toLowerCase();
+  const ok=a!==null&&(a===cur.c.word.toLowerCase()||curForms.includes(a));
+  const when=settle(ok,a);
   // Fill the blank(s) with the answer: green if right, red if not. Tap it for the word's entry.
   $('ansIn').blur();
   document.querySelector('[data-gap="ansIn"]').outerHTML=`<button class="fill ${ok?'ok':'no'}" type="button" data-pop="${esc(cur.c.word)}" title="Show the word's entry">${esc(curForm)}</button>`;
@@ -6070,7 +6193,7 @@ function renderResult(h,fresh){
     <div class="rlist">${order.map(r=>`<button class="ri" type="button" ${cards.some(c=>c.word===r.w)?`data-pop="${esc(r.w)}"`:''}>
       <span class="mk ${r.ok?'ok':'no'}">${r.ok?'✓':'✗'}</span>
       <span class="top">${esc(r.form)}<span>${r.prac?'Practice':fresh?dueLabel(r.due):'Next: '+shortDate(r.due)}</span></span>
-      <span class="sent">${sent(r)}${!r.ok&&r.typed?` <span style="font-style:normal;color:var(--bad)">· you wrote “${esc(r.typed)}”</span>`:''}</span>
+      <span class="sent">${r.q==='ko'?`${koMark(r.kx||'',r.w)}${!r.ok&&r.typed?` <span style="font-style:normal;color:var(--bad)" data-noi18n>· ${RK('you picked','고른 답')} “${esc(r.typed)}”</span>`:''}`:sent(r)}${r.q!=='ko'&&!r.ok&&r.typed?` <span style="font-style:normal;color:var(--bad)">· you wrote “${esc(r.typed)}”</span>`:''}</span>
     </button>`).join('')}</div>`;
   if(!fresh) $('resBack').onclick=testHome;
   // the same sentences as this test (practice unless they are due)
@@ -6924,7 +7047,7 @@ function overwriteCard(old,c){
   for(const g of old.meanings||[]) for(const d of g.defs||[]) if(d.ex) prev.set(d.ex.trim().toLowerCase(),d);
   for(const g of c.meanings) g.defs=g.defs.map(d=>{
     const p=d.ex&&prev.get(d.ex.trim().toLowerCase());
-    return p?{...d,stage:p.stage,due:p.due,last:p.last,exKo:p.exKo}:d;
+    return p?{...d,stage:p.stage,due:p.due,last:p.last,exKo:p.exKo,kx:p.kx,km:p.km,kt:p.kt}:d;
   });
   old.meanings=c.meanings;old.synonyms=c.synonyms;
   if(c.phonetic) old.phonetic=c.phonetic;
@@ -7035,7 +7158,7 @@ function bulkResult(added,skipped,failed,updated=[]){
 // Every try is saved in XT.rtries {id, at, sid, title, level, ok, total, score, said} (best score per story in the list).
 const RP_SECS=60;
 const RK=(en,ko)=>LANG==='ko'?ko:en;   // composite strings (numbers inside) are written in both languages here, shown with data-noi18n
-document.querySelectorAll('.splabel').forEach(e=>e.textContent=RK('Speak','말하기'));
+document.querySelectorAll('.splabel').forEach(e=>e.textContent=RK('Speaking','말하기'));
 $('spseg-rp').textContent=RK('Repeat','따라하기');
 const RP_LV=['','Beginner','Elementary','Intermediate','Upper-intermediate','Advanced'];
 const RP_LV_KO=['','입문','초급','중급','중상급','고급'];
@@ -8249,7 +8372,7 @@ const I18N_KO={
 'Slash reading voice':'끊어읽기 목소리',"Slash reading reads each sentence in one go and pauses at every slash. This needs a Neural2 Google voice — the voice you picked can't mark the slashes.":'끊어읽기는 문장을 한 번에 읽고 / 마다 잠깐 쉬어요. 이 기능은 구글 Neural2 목소리에서만 돼요. 지금 고른 목소리는 / 위치를 표시할 수 없어요.','Choose a Neural2 voice in Me → Settings → Voice.':'나 → 설정 → 음성에서 Neural2 목소리를 골라 주세요.','Open Voice settings':'음성 설정 열기',
 'Reading mode':'읽기 모드','Reading settings':'읽기 설정','Layout':'보기','Line by line':'한 줄씩','Paragraphs':'이어붙여 읽기','Background':'배경','Auto':'자동','No transcript yet.':'아직 자막이 없어요.','Clean up transcript':'자막 정리하기','Undo +0.5 s shift':'+0.5초 밀기 되돌리기','Shift sentences 0.5 s later':'문장 0.5초 뒤로 밀기','Sentence times moved back 0.5 s earlier.':'문장 시간을 0.5초 앞으로 되돌렸어요.','Every sentence now plays 0.5 s later.':'모든 문장을 0.5초 뒤로 밀었어요.','The transcript is already clean.':'자막이 이미 깔끔해요.',
 // tabs, bars, common
-'Home':'홈','Test':'테스트','Words':'단어','Me':'나','Story':'스토리','Stories':'스토리','Dictionary':'사전','Settings':'설정','About':'정보',
+'Home':'홈','Vocab':'어휘','Listening':'듣기','Test':'테스트','Words':'단어','Me':'나','Story':'스토리','Stories':'스토리','Dictionary':'사전','Settings':'설정','About':'정보',
 'Back':'뒤로','Collapse':'접기','Expand':'펼치기','Close':'닫기','Main':'메인','Cancel':'취소','Delete':'삭제','Edit':'편집','Select':'선택','Search':'검색','Check':'확인','Next':'다음',
 'Start':'시작','Stop':'정지','Listen':'듣기','🔊 Listen':'🔊 듣기','Translate':'번역','Show':'보기','Hide':'숨기기','Selected':'선택됨','New':'신규','Today':'오늘','Tomorrow':'내일',
 'today':'오늘','yesterday':'어제','Saved':'저장됨','Saving…':'저장 중…','Syncing…':'동기화 중…','Offline · saved on this device':'오프라인 · 이 기기에 저장됨',
@@ -8271,8 +8394,8 @@ const I18N_KO={
 'Review stages':'복습 단계','sentences per stage':'단계별 문장 수','Last 7 days':'최근 7일',
 // test
 'To review':'복습할 문장','Done today':'오늘 완료','Start test':'테스트 시작','Practice again':'다시 연습','History':'기록','Just now':'방금',
-'Fill the blank in each example sentence. If you stop halfway, your answers are saved and the next test picks up the rest.':'예문의 빈칸을 채우세요. 중간에 그만둬도 푼 답은 저장되고, 다음 테스트는 남은 문장부터 이어서 해요.',
-'Fill the blank in each example sentence. Everything due is done. Practicing again won’t change the schedule.':'예문의 빈칸을 채우세요. 오늘 복습은 다 끝났어요. 다시 연습해도 일정은 바뀌지 않아요.',
+'Pick the meaning of the word in each Korean sentence. If you stop halfway, your answers are saved and the next test picks up the rest.':'한글 예문 속 단어의 뜻을 고르세요. 중간에 그만둬도 푼 답은 저장되고, 다음 테스트는 남은 문장부터 이어서 해요.',
+'Pick the meaning of the word in each Korean sentence. Everything due is done. Practicing again won’t change the schedule.':'한글 예문 속 단어의 뜻을 고르세요. 오늘 복습은 다 끝났어요. 다시 연습해도 일정은 바뀌지 않아요.',
 'No tests yet. Your results will appear here.':'아직 테스트 기록이 없어요. 결과가 여기에 쌓여요.','All done for today':'오늘 할 일 끝!','Add words in the Words tab to start.':'단어 탭에서 단어를 추가해 시작하세요.',
 'Stopped':'중단','Selected words':'선택한 단어','Retest':'다시 테스트','💡 Hint':'💡 힌트','Reveal':'정답 보기','See results':'결과 보기',
 'Correct ·':'정답 ·','Not quite ·':'아쉬워요 ·','Answer shown ·':'정답 공개 ·','Back tomorrow':'내일 다시','Practice · schedule unchanged':'연습 · 일정 그대로',
