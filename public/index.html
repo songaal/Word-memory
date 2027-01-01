@@ -1340,7 +1340,7 @@ body.tbhide #s-story:has(#pane-bible:not([hidden])) #storyBarEl{margin-top:calc(
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.79.0</span> · <span class="version-date">2027/01/02</span></p>
+          <p class="note"><span class="version-tag">v2.79.1</span> · <span class="version-date">2027/01/02</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -2716,13 +2716,15 @@ function setTabbarHidden(h){
   document.body.classList.toggle('tbhide',h);
 }
 document.querySelectorAll('#s-dict .scroll:not(#testScroll), #s-story .scroll:not(#storyTestScroll), #vpane-list .scroll, #jnScroll').forEach(el=>{
-  let last=0;
+  let last=0,deep=0;   // deep: where the last downward move ended
+  const back=el.id==='bibleScroll'?48:8;   // how far to scroll up before the rows return (the Bible asks for more)
   el.addEventListener('scroll',()=>{
     const max=el.scrollHeight-el.clientHeight, top=Math.max(0,Math.min(el.scrollTop,max)), d=top-last;
-    if(Date.now()<tbIgnore){last=top;return}
+    if(Date.now()<tbIgnore){last=deep=top;return}
+    if(d>8||top>deep||top<20) deep=top;
     if(top<20) setTabbarHidden(false);
     else if(d>8){if(el.id!=='bibleScroll'||max>320) setTabbarHidden(true)}
-    else if(d<-8&&top<max-2) setTabbarHidden(false);
+    else if(deep-top>back&&top<max-2) setTabbarHidden(false);
     if(Math.abs(d)>8||top<20) last=top;
   },{passive:true});
 });
