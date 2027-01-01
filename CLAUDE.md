@@ -13,7 +13,7 @@ The app version is shown in the About card on the Me tab in `public/index.html`:
 3. **Minor (second digit)**: new user-facing feature (reset patch to 0). e.g. v1.0.x → v1.1.0
 4. **Date**: update to today's date in `YYYY/MM/DD` format every time.
 
-**Current version: v2.78.0 — 2027/01/02**
+**Current version: v2.78.1 — 2027/01/02**
 
 ## How to start a new session (read this first)
 
@@ -192,11 +192,11 @@ word-memory/
 - Reading: `GET /api/bible/book?t=&b=` returns that entry's compressed bytes; the browser inflates (`DecompressionStream('deflate-raw')`), keeps the book in memory and draws the chapter (`bbChapter`, `bbBlock`). Titles and introductions are skipped, footnotes are a `*` that opens a sheet, cross-references are dropped.
 - **No tap-for-dictionary anywhere in Reading** (v2.77.0, the user found it bothersome): Bible, story pages (study words and chips included) and story test results don't open the dictionary on a tap; don't add it back. Selecting a word still leaves the system menu (Look Up / Translate).
 - **Book names** (`bbName`): always the full name from `BB_BOOKS` (Korean if the file's name is Hangul, else English), never the file's abbreviation.
-- ‹ › chapter buttons sit both under the chapter (`#bbNav`) and small right after the chapter list in `.bbbar` (`#bbPrevTop`/`#bbNextTop`); the translation list is kept very narrow (50px).
+- ‹ › chapter buttons sit both under the chapter (`#bbNav`) and small right after the chapter list in `.bbbar` (`#bbPrevTop`/`#bbNextTop`); the chapter list shows numbers only; the bottom buttons show the target chapter (with the book name when it is another book).
 - **Place and options** (v2.78.0): URL `/story/bible?t=&b=&c=&lines=1&rate=` (`bbQuery`/`bbFromUrl`; replaces the history entry, never pushes). The verse at the top of the screen is kept in `wm.bible.v` and scrolled to on return (`bbRestore`).
 - ⋯ → **Verse per line** (`wm.bbLines`, CSS `.bibletext.vlines`).
-- Scrolling down hides the title, sub-tabs and select rows along with the tab bar (`body.tbhide`), only when the chapter overflows by >320px; the play row stays while reading aloud (`#pane-bible.playing`).
-- **USJ layouts** (`bbNorm`): "para:p"-style types, text nested in chapter or verse nodes, loose verses and numbers only in `sid` are all flattened to one shape; the chapter count read from the file overrides the one saved at upload. An empty chapter shows the file's node types (for diagnosing from a screenshot).
+- Scrolling down hides the title, sub-tabs and select rows along with the tab bar (`body.tbhide`), only when the chapter overflows by >320px; the rows slide up (`--bbtop` from `bbTopH`, negative margin on `#storyBarEl`, like the tab bar), and the play row stays while reading aloud (`#pane-bible.playing`).
+- **USJ layouts** (`bbNorm`): "para:p"-style types, text nested in chapter or verse nodes, loose verses and numbers only in `sid` are all flattened to one shape; when the chapter marks leave all text in one chapter (or are missing), `bbByVerses` splits by verse sid or by the numbering starting over; the chapter count read from the file overrides the one saved at upload. An empty chapter shows the file's node types (for diagnosing from a screenshot).
 - **Read aloud** (v2.76.0, `.bbplay` row, `bbRead`/`bbReadNext`, uses the shared `reader` with `bible:true` so `stopReading` stops it): verse by verse (`bbRun` wraps each verse in `span.bvs[data-v]` (not `.vs`: that is the video sentence row); headings and footnotes are not read), Google voice when a Google key is set else device voice, speed per device `wm.bbRate`. ⏸ keeps the verse, ■ goes back to the start, tapping a verse number reads from it; a word / footnote tap or ⋯ pauses. Stops at the end of the chapter. Play / stop / speed are shown for English text only.
 - The translation files are copyrighted: never commit them.
 

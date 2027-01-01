@@ -928,15 +928,17 @@ html.vrd .vrbody{overflow:visible;min-height:0}
 .bbplay select{height:42px;flex:0 0 66px;font:800 13px var(--f-ui);color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:0 4px}
 .bibletext .bvs.reading{background:var(--accent-soft);border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .bibletext sup.bv[data-play]{cursor:pointer;padding:4px 2px}
-#bbT{flex:0 0 50px}#bbB{flex:1 1 0}#bbC{flex:0 0 62px}.bbbar .hbtn{flex:none;width:36px}
+#bbT{flex:0 0 78px}#bbB{flex:1 1 0}#bbC{flex:0 0 50px}.bbbar .hbtn{flex:none;width:36px}
 .bbbar{gap:5px}
-@media (max-width:360px){#bbT{flex-basis:42px}#bbC{flex-basis:56px}}
+@media (max-width:360px){#bbT{flex-basis:58px}#bbC{flex-basis:46px}}
 /* one verse per line: a line break before every verse number that doesn't start its paragraph */
 .bibletext.vlines p sup.bv:not(:first-child)::before{content:'\A';white-space:pre}
 .bibletext.vlines p{text-indent:0}
 /* scrolling down in the Bible hides the top rows (together with the tab bar); the play row stays while reading aloud */
-body.tbhide #s-story:has(#pane-bible:not([hidden])) :is(#storyBarEl,#storySeg,.bbbar),body.tbhide #pane-bible:not(.playing) .bbplay{display:none}
-body.tbhide #pane-bible:not([hidden]){padding-top:env(safe-area-inset-top,0px)}
+#storyBarEl{transition:margin-top .28s ease}
+#s-story:has(#pane-bible:not([hidden])){position:relative;overflow:hidden}
+#s-story:has(#pane-bible:not([hidden]))::before{content:'';position:absolute;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:2}
+body.tbhide #s-story:has(#pane-bible:not([hidden])) #storyBarEl{margin-top:calc(-1 * var(--bbtop,0px))}
 .bibletext{font:400 19px/1.85 var(--f-word);color:var(--fg);word-break:keep-all;overflow-wrap:break-word}
 .bibletext h2{font:900 22px/1.3 var(--f-ui);margin:4px 0 14px}
 .bibletext p{margin:0 0 12px;text-indent:.6em}
@@ -952,7 +954,7 @@ body.tbhide #pane-bible:not([hidden]){padding-top:env(safe-area-inset-top,0px)}
 .bibletext .bc-wj{color:var(--coral-d)}.bibletext .bc-nd,.bibletext .bc-sc{font-variant:small-caps}.bibletext .bc-add,.bibletext .bc-it,.bibletext .bc-qs{font-style:italic}.bibletext .bc-bd{font-weight:700}.bibletext .bc-bdit{font-weight:700;font-style:italic}
 .bibletext table{border-collapse:collapse;margin:0 0 12px}.bibletext td{border:1px solid var(--line);padding:4px 8px;vertical-align:top}
 .bfntext{margin:0;font:500 17px/1.6 var(--f-word)}
-.bbnav{display:flex;gap:10px}.bbnav .btn{flex:1;font-size:22px;padding:8px}
+.bbnav{display:flex;gap:10px}.bbnav .btn{flex:1;min-width:0;font-size:17px;padding:10px 6px;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bbfile{display:block;text-align:center}
 .seg{display:flex;background:var(--line);border-radius:14px;padding:3px;margin:0 var(--gutter-r) 8px var(--gutter-l)}
 .seg button{flex:1;border:0;background:none;border-radius:11px;padding:7px 0;font:800 14px var(--f-ui);color:var(--muted);cursor:pointer}
@@ -1324,7 +1326,7 @@ body.tbhide #pane-bible:not([hidden]){padding-top:env(safe-area-inset-top,0px)}
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.78.0</span> · <span class="version-date">2027/01/02</span></p>
+          <p class="note"><span class="version-tag">v2.78.1</span> · <span class="version-date">2027/01/02</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -2695,7 +2697,7 @@ function routeStory(){
 let tbHidden=false,tbIgnore=0;
 function setTabbarHidden(h){
   if(h===tbHidden) return; tbHidden=h;
-  if(h) document.body.style.setProperty('--tbh',document.querySelector('.tabbar').offsetHeight+'px');
+  if(h){document.body.style.setProperty('--tbh',document.querySelector('.tabbar').offsetHeight+'px');bbTopH()}
   tbIgnore=Date.now()+350;   // the scroll area resizes during the slide; ignore those scroll events
   document.body.classList.toggle('tbhide',h);
 }
@@ -6341,7 +6343,37 @@ function bbNorm(doc){
   if(!doc||!Array.isArray(doc.content)) return doc;
   const kinds={};
   for(const n of doc.content){const k=typeof n==='string'?'text':String(n&&n.type);kinds[k]=(kinds[k]||0)+1}
-  return {type:doc.type,content:bbFlat(bbKids(doc.content),[]),kinds};
+  return {type:doc.type,content:bbByVerses(bbFlat(bbKids(doc.content),[])),kinds};
+}
+// When the chapter marks don't separate the text (all together, at the end, or missing, so that one chapter holds
+// everything), chapters come from the verses instead: "GEN 2:1" in sid / number, else the numbering starting over.
+function bbByVerses(blocks){
+  const filled=new Set();let cur=0;
+  for(const n of blocks){if(n.type==='chapter') cur=n.number;else if(n.type==='verse'||bbHas(n,bbIs(/^verse$/))) filled.add(cur)}
+  if(filled.size>1) return blocks;
+  let ch=0,last=0,at=0;const out=[];
+  const chapterOf=v=>{
+    const m=/(\d+):(\d+)/.exec(String(v.sid||''))||/^(\d+):(\d+)/.exec(String(v.number||''));
+    const num=parseInt(m?m[2]:v.number,10)||0;
+    ch=m?+m[1]:!ch||num<last?ch+1:ch;last=num;
+    if(m) v.number=m[2];
+    return ch;
+  };
+  const open=c=>{if(c!==at){at=c;out.push({type:'chapter',number:String(c),content:[]})}};
+  const body=blocks.filter(n=>n.type!=='chapter');
+  let held=[];   // headings and other text before a chapter's first verse go with that chapter
+  for(const n of body){
+    if(n.type!=='para'||!n.content.some(x=>x.type==='verse')){held.push(n);continue}
+    let part=[],pc=at;
+    const flush=()=>{if(part.length){open(pc||1);out.push(...held.splice(0),{...n,content:part});part=[]}};
+    for(const x of n.content){
+      if(x.type==='verse'){const c=chapterOf(x);if(c!==pc){flush();pc=c}}
+      part.push(x);
+    }
+    flush();
+  }
+  out.push(...held);
+  return ch>1?out:blocks;
 }
 const bbMaxCh=doc=>doc.content.reduce((m,n)=>n.type==='chapter'?Math.max(m,parseInt(n.number,10)||0):m,0);
 const bbText=n=>typeof n==='string'?n:(n&&Array.isArray(n.content)?n.content.map(bbText).join(''):'');
@@ -6485,7 +6517,7 @@ function renderBible(){
   $('bbT').disabled=$('bbB').disabled=$('bbC').disabled=false;
   $('bbT').innerHTML=bbOpts(BB.list,x=>x.id,x=>x.name);$('bbT').value=tr.id;
   $('bbB').innerHTML=bbOpts(books,x=>x.code,bbName);$('bbB').value=book.code;
-  $('bbC').innerHTML=bbOpts(Array.from({length:nch},(_,i)=>i+1),x=>x,x=>bbT('Ch. '+x,x+'장'));$('bbC').value=ch;
+  $('bbC').innerHTML=bbOpts(Array.from({length:nch},(_,i)=>i+1),x=>x,x=>x);$('bbC').value=ch;
   bbNavPaint();
   bbShow(tr,books,book,ch);
 }
@@ -6529,8 +6561,26 @@ function bbStep(d){
   if(c>=1&&c<=books[i].chapters) return {b:books[i].code,c};
   const n=books[i+d];return n?{b:n.code,c:d>0?1:n.chapters}:null;
 }
-function bbNavPaint(){$('bbPrev').disabled=$('bbPrevTop').disabled=!bbStep(-1);$('bbNext').disabled=$('bbNextTop').disabled=!bbStep(1)}
+// the bottom buttons say where they go: the chapter number, with the book's name when it is another book
+function bbNavPaint(){
+  const tr=BB.list&&BB.list.find(x=>x.id===BB.pos.t);
+  for(const [d,id] of [[-1,'bbPrev'],[1,'bbNext']]){
+    const p=bbStep(d),book=p&&p.b!==BB.pos.b&&tr.books.find(x=>x.code===p.b);
+    const label=p?(book?bbName(book)+' ':'')+(p.c||''):'';
+    $(id).disabled=$(id+'Top').disabled=!p;
+    $(id).textContent=d<0?'‹ '+label:label+' ›';
+  }
+}
 function bbGo(p){if(p.b||p.c) BB.pos.v='';Object.assign(BB.pos,p);setTabbarHidden(false);renderBible()}
+// how far the rows above the chapter slide up (the play row stays while reading aloud; the notch stays clear)
+function bbTopH(){
+  if($('pane-bible').hidden) return;
+  const bar=$('storyBarEl'),play=$('bbPlayBar');
+  const last=!play.hidden&&!$('pane-bible').classList.contains('playing')?play:document.querySelector('#pane-bible .bbbar');
+  const inset=parseFloat(getComputedStyle($('s-story'),'::before').height)||0;
+  const h=last.getBoundingClientRect().bottom-bar.getBoundingClientRect().top-inset;
+  if(h>0) $('s-story').style.setProperty('--bbtop',h+'px');
+}
 // the verse at the top of the screen is remembered, so coming back (or reloading) lands on it
 function bbRestore(){
   const el=BB.pos.v&&$('bibleBody').querySelector(`.bvs[data-v="${CSS.escape(BB.pos.v)}"]`),sc=$('bibleScroll');
@@ -6566,7 +6616,7 @@ $('bbRate').value=bbRate();
 $('bbRate').onchange=()=>{lsSet('wm.bbRate',$('bbRate').value);urlSync();if(reader&&reader.bible) gAudio.playbackRate=bbRate()};
 function bbPaint(){
   const on=!!(reader&&reader.bible),v=on?reader.parts[reader.i]&&reader.parts[reader.i].v:null;
-  $('pane-bible').classList.toggle('playing',on);$('bbRate').value=bbRate();
+  $('pane-bible').classList.toggle('playing',on);bbTopH();$('bbRate').value=bbRate();
   $('bbPlay').textContent=on?'⏸ '+bbT('Pause','일시정지'):'▶ '+bbT(BB.vi?'Resume':'Read aloud',BB.vi?'이어 읽기':'읽어주기');
   let first=null;
   for(const el of $('bibleBody').querySelectorAll('.bvs')){const hit=el.dataset.v===v;el.classList.toggle('reading',hit);if(hit&&!first) first=el}
