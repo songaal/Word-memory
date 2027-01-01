@@ -962,6 +962,22 @@ body.tbhide #s-story:has(#pane-bible:not([hidden])) #storyBarEl{margin-top:calc(
 .bibletext .bc-wj{color:var(--coral-d)}.bibletext .bc-nd,.bibletext .bc-sc{font-variant:small-caps}.bibletext .bc-add,.bibletext .bc-it,.bibletext .bc-qs{font-style:italic}.bibletext .bc-bd{font-weight:700}.bibletext .bc-bdit{font-weight:700;font-style:italic}
 .bibletext table{border-collapse:collapse;margin:0 0 12px}.bibletext td{border:1px solid var(--line);padding:4px 8px;vertical-align:top}
 .bfntext{margin:0;font:500 17px/1.6 var(--f-word)}
+.bbdone{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.bbdone label{flex:1;display:flex;align-items:center;gap:10px;min-height:46px;padding:0 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);font:800 15px var(--f-ui);cursor:pointer}
+.bbdone label:has(:checked){border-color:var(--brand);color:var(--brand)}
+.bbdone input{width:22px;height:22px;flex:none;accent-color:var(--brand)}
+.bbdone .btn{flex:none;font-size:14px;padding:10px 14px;text-transform:none}
+.bbmap h3{font:900 15px var(--f-ui);margin:18px 0 8px}
+.bbmap .sum{font:800 14px var(--f-ui);margin:0}
+.bbmap .meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0 2px}
+.bbmap .meter i{display:block;height:100%;background:var(--brand)}
+.bbmap .bk{display:flex;justify-content:space-between;font:800 13px var(--f-ui);margin:12px 0 5px}
+.bbmap .bk span{color:var(--muted)}
+.bbmap .bk.full span{color:var(--brand)}
+.bbmap .chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:4px}
+.bbmap .chs button{height:30px;padding:0;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--muted);font:800 11px var(--f-ui);cursor:pointer}
+.bbmap .chs button.on{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.bbmap .chs button.cur{outline:2px solid var(--accent);outline-offset:1px}
 .bbnav{display:flex;gap:10px}.bbnav .btn{flex:1;min-width:0;font-size:17px;padding:10px 6px;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bbfile{display:block;text-align:center}
 .seg{display:flex;background:var(--line);border-radius:14px;padding:3px;margin:0 var(--gutter-r) 8px var(--gutter-l)}
@@ -1225,7 +1241,9 @@ body.tbhide #s-story:has(#pane-bible:not([hidden])) #storyBarEl{margin-top:calc(
         <select id="bbFRate" aria-label="Speed"></select>
       </div>
       <div class="scroll" id="bibleScroll"><div class="stack" data-noi18n><div class="stack" id="bibleBody"></div>
-        <div class="bbnav" id="bbNav" hidden><button class="btn ghost" id="bbPrev" type="button">‹</button><button class="btn ghost" id="bbNext" type="button">›</button></div></div></div>
+        <div id="bbNav" hidden>
+          <div class="bbdone"><label><input type="checkbox" id="bbChk"><span id="bbChkT"></span></label><button class="btn ghost" id="bbMapBtn" type="button"></button></div>
+          <div class="bbnav"><button class="btn ghost" id="bbPrev" type="button">‹</button><button class="btn ghost" id="bbNext" type="button">›</button></div></div></div></div>
     </div>
     <div class="pane" id="pane-story">
       <div class="scroll" id="storyScroll"><div class="stack" id="storyBody"></div></div>
@@ -1340,7 +1358,7 @@ body.tbhide #s-story:has(#pane-bible:not([hidden])) #storyBarEl{margin-top:calc(
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.79.2</span> · <span class="version-date">2027/01/02</span></p>
+          <p class="note"><span class="version-tag">v2.80.0</span> · <span class="version-date">2027/01/02</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -2748,9 +2766,9 @@ function showIn(name){
   if(name==='write') renderWrite();
   if(name==='video') renderVideo();else{vPause();document.body.classList.remove('vplay');vrClose();vDocSync()}
 }
-for(const t of TABS) if($('tab-'+t)) $('tab-'+t).onclick=()=>{if(t==='dict'&&!inTest) dictPane='list';show(t)};
+for(const t of TABS) if($('tab-'+t)) $('tab-'+t).onclick=()=>show(t);   // a tab opens on the sub-tab used last (each pane variable is kept per device)
 $('meBtn').onclick=()=>{mePage='main';show('me')};
-$('meHome').onclick=()=>show('home');   // the Words tab always opens on the word list
+$('meHome').onclick=()=>show('home');
 function renderBadge(){
   const n=allItems().filter(it=>isDue(it.d)).length;
   $('dueBadge').hidden=!n;$('dueBadge').textContent=n>99?'99+':n;
@@ -4211,7 +4229,7 @@ for(const k of ['tr','jn','sn']) $('wseg-'+k).onclick=()=>{writePane=k;lsSet('wm
 // Kept in this browser (wm.extra.<sub|guest>) and, signed in, in /api/extra (merged per item on the server, like the journal).
 let XT=null,xtLoadedAt=0,xtPushT=null;
 const xtKey=()=>'wm.extra.'+(acct==='cloud'&&user?user.sub:'guest');
-function xt(){if(!XT){const d=lsJSON(xtKey())||{};XT={sentences:Array.isArray(d.sentences)?d.sentences:[],vtests:Array.isArray(d.vtests)?d.vtests:[],paused:d.paused&&typeof d.paused.at==='number'?d.paused:{at:0,data:null},rstories:Array.isArray(d.rstories)?d.rstories:[],rtries:Array.isArray(d.rtries)?d.rtries:[]}}return XT}
+function xt(){if(!XT){const d=lsJSON(xtKey())||{};XT={sentences:Array.isArray(d.sentences)?d.sentences:[],vtests:Array.isArray(d.vtests)?d.vtests:[],paused:d.paused&&typeof d.paused.at==='number'?d.paused:{at:0,data:null},rstories:Array.isArray(d.rstories)?d.rstories:[],rtries:Array.isArray(d.rtries)?d.rtries:[],bread:d.bread&&typeof d.bread==='object'?d.bread:{}}}return XT}
 // one test saved for later ({at, data}); the newer `at` wins when copies meet, data:null = nothing paused
 const xtPaused=()=>{const p=xt().paused,d=p&&p.data;return d&&d.kind!=='jn'?d:null};
 function xtSetPaused(data){xt().paused={at:Date.now(),data:data||null};xtPush()}
@@ -4229,6 +4247,8 @@ function xtMerge(d){
   x.rstories=[...rm.values()];
   const rt=new Map(x.rtries.map(a=>[a.id,a]));for(const r of (d&&d.rtries)||[]) if(!rt.has(r.id)) rt.set(r.id,r);
   x.rtries=[...rt.values()].sort((a,b)=>a.at<b.at?1:-1).slice(0,500);
+  // Bible read marks: per chapter, the later change wins
+  for(const [k,m] of Object.entries((d&&d.bread)||{})) if(Array.isArray(m)&&(!x.bread[k]||m[0]>x.bread[k][0])) x.bread[k]=m;
 }
 async function xtLoad(force){
   if(acct!=='cloud'||(!force&&Date.now()-xtLoadedAt<15000)) return;
@@ -4243,7 +4263,7 @@ function xtPush(){
     try{const r=await api('/api/extra',{method:'PUT',body:JSON.stringify(xt())});if(r.ok){xtMerge(await r.json());xtSaveLocal()}}catch(_){}
   },900);
 }
-function xtRedraw(){if(curTab==='repeat'&&$('rp').hidden) renderRepeat();if(curTab==='write'&&writePane==='sn'&&!snBusy()) renderSentences();if(curTab==='write') renderWriteBar();if(curTab==='video'&&!V.vid) renderVideoList()}
+function xtRedraw(){if(curTab==='story'&&storyPane==='bible'){bbDonePaint();bbMapPaint()}if(curTab==='repeat'&&$('rp').hidden) renderRepeat();if(curTab==='write'&&writePane==='sn'&&!snBusy()) renderSentences();if(curTab==='write') renderWriteBar();if(curTab==='video'&&!V.vid) renderVideoList()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&curTab==='write'&&writePane==='sn') xtLoad()});
 const xtId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const snNorm=t=>String(t||'').replace(/\s+/g,' ').trim();
@@ -5633,13 +5653,14 @@ $('testBody').addEventListener('click',e=>{
 });
 // ---------- test tab: Words / Story ----------
 let testPane='schedule';   // which test is showing: 'schedule' (Words → Test) or 'story' (Story → Test)
-let storyPane='list';      // Story tab: 'bible' | 'list' | 'test'
+let storyPane=['bible','test'].includes(lsGet('wm.storyPane'))?lsGet('wm.storyPane'):'list';      // Story tab: 'bible' | 'list' | 'test'
 // The open tab's sub-tabs hide while a test runs
 function testSegHide(h){$(testPane==='story'?'storySeg':'dictSeg').hidden=h}
 function openWordsTest(){testPane='schedule';dictPane='test';show('dict')}
 function openStoryTest(id){testPane='story';storyPane='test';show('story');if(id) startStoryTest(id)}
 // Story tab: Bible | Stories | Test
 function renderStoryTab(){
+  lsSet('wm.storyPane',storyPane);
   for(const k of ['bible','list','test']) $('sseg-'+k).setAttribute('aria-selected',storyPane===k);
   $('pane-bible').hidden=storyPane!=='bible';
   $('pane-story').hidden=storyPane!=='list';$('pane-stest').hidden=storyPane!=='test';
@@ -6260,10 +6281,11 @@ $('sheet').addEventListener('click',e=>{if(e.target===$('sheet')) closeSheet()})
 document.addEventListener('keydown',e=>{if(e.key!=='Escape') return;if(!$('pracSheet').hidden) closePracSheet();else if(!$('pop').hidden) closePop();else if(!$('sheet').hidden) closeSheet()});
 
 // ---------- dict: search ----------
-let dictPane='search',searchResults=[];   // [{q, card} | {q, error}]
+let dictPane=['search','test'].includes(lsGet('wm.dictPane'))?lsGet('wm.dictPane'):'list',searchResults=[];   // [{q, card} | {q, error}]
 let tbScreen='';
 function tbScreenIs(k){if(k!==tbScreen){tbScreen=k;setTabbarHidden(false)}}
 function renderDict(){
+  lsSet('wm.dictPane',dictPane);
   if(dictPane!=='list') listSel=null;
   tbScreenIs(dictPane);
   for(const k of ['search','list','test']){$('seg-'+k).setAttribute('aria-selected',dictPane===k);$('pane-'+k).hidden=dictPane!==k}
@@ -6513,6 +6535,7 @@ function bbBook(t,code){
 function bbOpts(list,val,label){return list.map(x=>`<option value="${esc(String(val(x)))}">${esc(label(x))}</option>`).join('')}
 function bbGuest(){$('bbT').disabled=$('bbB').disabled=$('bbC').disabled=$('bbMore').disabled=true}
 function renderBible(){
+  if(acct==='cloud') xtLoad();
   const body=$('bibleBody'),nav=$('bbNav');nav.hidden=true;
   if(acct!=='cloud'||!BB.list||!BB.list.length){$('bbPlayBar').hidden=true;body.dataset.key='';$('bbFloat').hidden=true}
   if(acct!=='cloud'){
@@ -6584,6 +6607,7 @@ function bbStep(d){
 }
 // the bottom buttons say where they go: the chapter number, with the book's name when it is another book
 function bbNavPaint(){
+  bbDonePaint();
   const tr=BB.list&&BB.list.find(x=>x.id===BB.pos.t);
   for(const [d,id] of [[-1,'bbPrev'],[1,'bbNext']]){
     const p=bbStep(d),book=p&&p.b!==BB.pos.b&&tr.books.find(x=>x.code===p.b);
@@ -6592,6 +6616,42 @@ function bbNavPaint(){
     $(id).textContent=d<0?'‹ '+label:label+' ›';
   }
 }
+// ---- read marks: {'GEN.1':[changed at, 1|0]} in the account's extra data, shared by every translation
+const BB_CHAPTERS='50 40 27 36 34 24 21 4 31 24 22 25 29 36 10 13 10 42 150 31 12 8 66 52 5 48 12 14 3 9 1 4 7 3 3 3 2 14 4 28 16 24 21 28 16 16 13 6 6 4 4 5 3 6 4 3 1 13 5 5 3 5 1 1 1 22'.split(' ').map(Number);
+const bbIsRead=(b,c)=>{const m=xt().bread[b+'.'+c];return !!(m&&m[1])};
+function bbDonePaint(){
+  $('bbChk').checked=bbIsRead(BB.pos.b,BB.pos.c);
+  $('bbChkT').textContent=bbT('I read this chapter','이 장 읽었어요');
+  $('bbMapBtn').textContent=bbT('Reading map','읽기 지도');
+}
+$('bbChk').onchange=()=>{xt().bread[BB.pos.b+'.'+BB.pos.c]=[Date.now(),$('bbChk').checked?1:0];xtPush()};
+// the whole Bible, one square per chapter
+function bbMap(){
+  if(reader&&reader.bible) stopReading();
+  xtLoad();
+  openSheet(bbT('Reading map','읽기 지도'),'<div class="bbmap" id="bbMapBody" data-noi18n></div>');
+  bbMapPaint();
+  const cur=$('bbMapBody').querySelector('.cur');if(cur) cur.scrollIntoView({block:'center'});
+}
+function bbMapPaint(){
+  const box=$('bbMapBody');if(!box) return;
+  const counts=BB_BOOKS.map((x,i)=>{let n=0;for(let c=1;c<=BB_CHAPTERS[i];c++) if(bbIsRead(x[0],c)) n++;return n});
+  const sum=(a,f,t)=>a.slice(f,t).reduce((p,n)=>p+n,0),total=sum(BB_CHAPTERS),done=sum(counts);
+  const half=(name,f,t)=>`<h3>${name} · ${sum(counts,f,t)}/${sum(BB_CHAPTERS,f,t)}</h3>`+BB_BOOKS.slice(f,t).map((x,j)=>{
+    const i=f+j,all=BB_CHAPTERS[i];
+    return `<div class="bk${counts[i]===all?' full':''}"><b>${esc(LANG==='ko'?x[1]:x[2].replace(/_/g,' '))}</b><span>${counts[i]===all?'✓ ':''}${counts[i]}/${all}</span></div><div class="chs">`+
+      Array.from({length:all},(_,k)=>`<button type="button" data-go="${x[0]}.${k+1}" class="${bbIsRead(x[0],k+1)?'on':''}${x[0]===BB.pos.b&&k+1===BB.pos.c?' cur':''}" aria-pressed="${bbIsRead(x[0],k+1)}">${k+1}</button>`).join('')+'</div>';
+  }).join('');
+  box.innerHTML=`<p class="sum">${bbT(`${done} of ${total} chapters read`,`${total}장 중 ${done}장 읽음`)} · ${done&&done<total/100?'<1':Math.floor(done*100/total)}%</p><div class="meter"><i style="width:${done*100/total}%"></i></div>`+
+    half(bbT('Old Testament','구약'),0,39)+half(bbT('New Testament','신약'),39,66);
+  box.onclick=e=>{
+    const b=e.target.closest('[data-go]');if(!b) return;
+    const [code,c]=b.dataset.go.split('.'),tr=BB.list&&BB.list.find(x=>x.id===BB.pos.t);
+    if(!tr||!tr.books.some(x=>x.code===code)){toast(bbT('This translation does not have that book.','이 번역본에는 없는 책이에요.'));return}
+    closeSheet();bbGo({b:code,c:+c});
+  };
+}
+$('bbMapBtn').onclick=bbMap;
 function bbGo(p){if(p.b||p.c) BB.pos.v='';Object.assign(BB.pos,p);setTabbarHidden(false);renderBible()}
 // how far the rows above the chapter slide up (the notch stays clear)
 function bbTopH(){
@@ -6706,8 +6766,9 @@ $('bibleBody').addEventListener('click',e=>{
 $('bbMore').onclick=()=>{
   if(reader&&reader.bible) stopReading();
   const tr=BB.list&&BB.list.find(x=>x.id===BB.pos.t);
-  openSheet(bbT('Bible','성경'),`<div class="qconfirm" data-noi18n><button class="btn ghost block" id="bbmLines" type="button" aria-pressed="${bbLines()}">${bbT('Verse per line','절 줄바꿈')}${bbLines()?' ✓':''}</button><button class="btn block" id="bbmUp" type="button">${bbT('Upload a Bible','성경 업로드')}</button>${tr?`<button class="btn ghost block" id="bbmDel" type="button">${esc(bbT(`Delete “${tr.name}”`,`“${tr.name}” 삭제`))}</button>`:''}</div>`);
+  openSheet(bbT('Bible','성경'),`<div class="qconfirm" data-noi18n><button class="btn ghost block" id="bbmLines" type="button" aria-pressed="${bbLines()}">${bbT('Verse per line','절 줄바꿈')}${bbLines()?' ✓':''}</button><button class="btn ghost block" id="bbmMap" type="button">${bbT('Reading map','읽기 지도')}</button><button class="btn block" id="bbmUp" type="button">${bbT('Upload a Bible','성경 업로드')}</button>${tr?`<button class="btn ghost block" id="bbmDel" type="button">${esc(bbT(`Delete “${tr.name}”`,`“${tr.name}” 삭제`))}</button>`:''}</div>`);
   $('bbmUp').onclick=bbUploadSheet;
+  $('bbmMap').onclick=()=>{closeSheet();bbMap()};
   $('bbmLines').onclick=()=>{
     lsSet('wm.bbLines',bbLines()?'0':'1');closeSheet();
     const a=$('bibleBody').querySelector('.bibletext');if(a) a.classList.toggle('vlines',bbLines());

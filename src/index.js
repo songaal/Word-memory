@@ -27,7 +27,7 @@ import { FREQ_WORDS } from './freq.js';
 //                        POST /api/inbox/accept {id} → {entries} once (then "used", 409); POST /api/inbox/decline {id}
 //   wm:note:<word>     → shared notes on a word (anyone signed in can edit) {text, at, by, history:[{at, by, text}]}
 //   wm:bible:<sub>:…   → the user's Bible translations: the uploaded zips as they are + an index (src/bible.js)
-//   wm:extra:<sub>     → saved sentences + video test results + Repeat tab {sentences:[…], vtests:[…], paused, rstories:[…], rtries:[…], updatedAt} (merged per item)
+//   wm:extra:<sub>     → saved sentences + video test results + Repeat tab + Bible read marks {sentences:[…], vtests:[…], paused, rstories:[…], rtries:[…], bread:{}, updatedAt} (merged per item)
 //   wm:dict3:<word>    → cached dictionary entry (90 days; "not found" for 1 day)
 //   wm:vt:<videoId>    → video transcript {sentences:[{text,start,end}], source} (shared by video, 1 year)
 //   wm:vtr:<videoId>   → Korean translations of that transcript {index: text} (1 year)
@@ -544,7 +544,7 @@ async function getExtra(request, env) {
   const user = await currentUser(request, env);
   if (!user) return json({ error: 'Not signed in' }, 401);
   const d = await env.WORDS.get(`wm:extra:${user.sub}`, 'json').catch(() => null);
-  return json(d || { sentences: [], vtests: [], paused: { at: 0, data: null }, rstories: [], rtries: [], updatedAt: null });
+  return json(d || { sentences: [], vtests: [], paused: { at: 0, data: null }, rstories: [], rtries: [], bread: {}, updatedAt: null });
 }
 async function putExtra(request, env) {
   const user = await currentUser(request, env);
@@ -601,7 +601,16 @@ async function putExtra(request, env) {
       score: Math.min(100, Math.max(0, Math.round(+x.score) || 0)), said: String(x.said || '').slice(0, 3000) });
   }
   const rtries = [...rtm.values()].sort((a, b) => a.at < b.at ? 1 : -1).slice(0, 500);
-  const rec = { sentences, vtests, paused, rstories, rtries, updatedAt: new Date().toISOString() };
+  // Bible read marks {'GEN.1': [changed at, 1|0]}: per chapter, the later change wins
+  const bread = {};
+  for (const src of [cur.bread, body && body.bread]) {
+    if (!src || typeof src !== 'object') continue;
+    for (const [k, m] of Object.entries(src).slice(0, 2000)) {
+      if (!/^[0-9A-Z]{3}\.\d{1,3}$/.test(k) || !Array.isArray(m) || !(m[0] > 0)) continue;
+      if (!bread[k] || m[0] >= bread[k][0]) bread[k] = [Number(m[0]), m[1] ? 1 : 0];
+    }
+  }
+  const rec = { sentences, vtests, paused, rstories, rtries, bread, updatedAt: new Date().toISOString() };
   await env.WORDS.put(key, JSON.stringify(rec));
   return json(rec);
 }
