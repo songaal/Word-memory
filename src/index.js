@@ -26,6 +26,7 @@ import { FREQ_WORDS } from './freq.js';
 //                        (newest first, max 100). POST /api/share {email, entries} adds one; GET /api/inbox lists them (no html);
 //                        POST /api/inbox/accept {id} → {entries} once (then "used", 409); POST /api/inbox/decline {id}
 //   wm:note:<word>     → shared notes on a word (anyone signed in can edit) {text, at, by, history:[{at, by, text}]}
+//   wm:bible:<sub>:…   → the user's Bible translations: the uploaded zips as they are + an index (src/bible.js)
 //   wm:extra:<sub>     → saved sentences + video test results + Repeat tab {sentences:[…], vtests:[…], paused, rstories:[…], rtries:[…], updatedAt} (merged per item)
 //   wm:dict3:<word>    → cached dictionary entry (90 days; "not found" for 1 day)
 //   wm:vt:<videoId>    → video transcript {sentences:[{text,start,end}], source} (shared by video, 1 year)
@@ -40,6 +41,7 @@ import { FREQ_WORDS } from './freq.js';
 //   Similar words: at most 3, the most common ones from the thesaurus's main meaning (FREQ_WORDS); none if MW has none.
 
 import { speakApi } from './speak.js';
+import { bibleApi } from './bible.js';
 
 const GOOGLE_CLIENT_ID = '719116381133-drmp1g433dj5qfnhp7u5ujbichl7d0j2.apps.googleusercontent.com';
 const SESSION_TTL = 60 * 60 * 24 * 60;
@@ -81,6 +83,7 @@ export default {
       if (pathname === '/api/repeat/claim' && method === 'POST') return await claimRepeatAdmin(request, env);
       if (pathname === '/api/settings' && method === 'GET') return await getSettings(request, env);
       if (pathname === '/api/settings' && method === 'PUT') return await putSettings(request, env);
+      if (pathname === '/api/bible' || pathname.startsWith('/api/bible/')) return await bibleApi(request, env, url, await currentUser(request, env));
       if (pathname.startsWith('/api/speak/')) return await speakApi(request, env, url, await currentUser(request, env));
       if (pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
     } catch (e) {

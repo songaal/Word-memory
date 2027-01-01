@@ -13,7 +13,7 @@ The app version is shown in the About card on the Me tab in `public/index.html`:
 3. **Minor (second digit)**: new user-facing feature (reset patch to 0). e.g. v1.0.x → v1.1.0
 4. **Date**: update to today's date in `YYYY/MM/DD` format every time.
 
-**Current version: v2.74.0 — 2026/12/31**
+**Current version: v2.75.0 — 2027/01/01**
 
 ## How to start a new session (read this first)
 
@@ -33,6 +33,7 @@ word-memory/
 ├── src/
 │   ├── index.js            Cloudflare Worker: all /api/* routes (~600 lines)
 │   ├── speak.js            /api/speak/* (Speak Up data in D1)
+│   ├── bible.js            /api/bible* (Reading → Bible: the user's translation zips in KV)
 │   └── freq.js             FREQ_WORDS: 20k common English words (ranks similar words)
 ├── dev/server.mjs          local test server (real worker + in-memory KV + node:sqlite as D1 + mocked dictionary); not deployed
 ├── tests/                  `node --test tests/*.test.mjs` (Speak Up pure logic: core.js, sxcore.js)
@@ -53,7 +54,7 @@ word-memory/
    - `word notes` (shared per word: `NOTE_ICON`, `noteCache`/`noteFetch`, `openNote`/`renderNote`/`saveNote`, `#noteSheet`)
    - `writing` → `Video` (state `V`, `vDocOn`/`vDocSync` (page scroll), `openVideo`, `renderVideoPlay`, `vImportClean`/`vCleanTranscript`, reading mode `VR`/`vrOpen`/`vrRender`/`vrParas`/`vrMark`/`vrClose`, `vPlaySingle`/`vStartTracker`, `vFetchTr`) → `renderWrite` → `extra data` (`XT`, `xt()`, `xtLoad`/`xtPush`, sentences `snAdd`/`snFind`/`snRemove`, hearts `heartHTML`) → Writing → Sentences (`renderSentences`) → `Video test` (`VT` from `vtNew`, `vtStart`, `vtOpenOverlay`, `vtQuestion`, `vtHint`, `vtKoGet`, `vtCheck(skip)`, `vtRetryIntro`, `vtFinish`, pause `vtPauseLater`/`vtResume`/`vtContinue`, `vtStartLatest`, `vtHistory(scope)`/`vtHistDetail`) → Article Forward/Backward (`jnSentences`, `jko`/`jkoFetch`, `jdOpen`/`jdRender`/`jdCompare`/`jdClose`) → Translate (`renderTranslate`) → Journal (`jn*`, tags `JN_TAG`/`jnEntryTags`/`jnAllTags`/`jnFilter`, reading mode `jrOpen`/`jrRender`/`jrClose`, ⋯ `jnMenu`/`jnAskDelete`, editor tag picker `jtagCtx`/`jtagSuggest`) → Enhance
    - `test` (`renderResult`, history), `test tab` (`testPane`, `storyPane`, `renderStoryTab`, `setQuit`, timer `tmr*`, `openWordsTest`/`openStoryTest`), `stories: shared helpers` (`storyMatches`, `storyHTML`, `tapWordsHTML`), `story test`, `letter-slot blank` (`gapHTML`/`setupGap`), `schedule test` (`startTest`, `grade` = **the review schedule**)
-   - `sheet` (`openSheet`/`closeSheet`, `openPop`), `dict: search` (`renderDict`, `dictPane`), `words tab: stories` (`renderStories`), `slash reading` (`renderStoryView`, `loadChunks`, `slashPlay`, `openStoryMenu`), `dict: word list` (`renderList`, `cardsNewest`, `LIST_FILTERS`, `openWord`), `dict: bulk add` (`openBulk`, JSON import, `photoToJson`)
+   - `sheet` (`openSheet`/`closeSheet`, `openPop`), `dict: search` (`renderDict`, `dictPane`), `Reading → Bible` (`BB`, `renderBible`, `bbChapter`/`bbBlock` = USJ → HTML, `bbUploadSheet`), `words tab: stories` (`renderStories`), `slash reading` (`renderStoryView`, `loadChunks`, `slashPlay`, `openStoryMenu`), `dict: word list` (`renderList`, `cardsNewest`, `LIST_FILTERS`, `openWord`), `dict: bulk add` (`openBulk`, JSON import, `photoToJson`)
    - `repeat` (`RP_BUILTIN`, `renderRepeat`, `rpOpen`/`rpRender`/`rpListen`/`rpSpeak`/`rpFinish`, `rpRecognizer`, `rpScore`, `rpForm`, `meBtnPaint`), `me` (`renderMe`, `SETTINGS_MENU`, `openMePage`, settings pages `render*`), `AI story writer` (`AI` table, `aiProv`/`aiKey`/`aiModel`, `aiFetch`, `aiComplete`, `aiChat`, `claudeStream`, `aiVision`, `writeStory`)
    - `native feel` (keyboard, zoom blocking, `--vvh`), `Korean dictionary` (`I18N_KO`, `I18N_KO_RE`, `I18N_SKIP`), `Korean UI` (`trTree` + MutationObserver), `start` (boot: load cache → `loadSettings` → `/api/words` → `renderAll`)
 
@@ -183,6 +184,13 @@ word-memory/
 - Each test item's def has `kx` (Korean sentence that keeps the English word, e.g. "우리는 과학시간에 copious 양의 메모를 했어"), `km` (short Korean meaning) and `kt` (made at; newer wins in `mergeData`).
 - `startTest` → items missing either (`koMissing`) go to `koPrepare` (sheet with progress, `koAsk` in batches of 15 through `aiComplete`, saved per batch, one retry pass; no key or failure → Try again / Start without them) → `runTest`. The user chose AI only: no paste/import tool for these.
 - `next` → `koChoices` (right meaning + 2 from other words) → `nextKo`/`pickKo`; fewer than 2 other meanings or no `kx` → the English letter-slot blank. Both kinds share `settle()` (schedule). Word cards show `kx`/`km` under the example.
+
+## Reading → Bible (v2.75.0)
+
+- Sub-tab left of Stories (`storyPane` 'bible', `#pane-bible`, URL `/story/bible`). Row `.bbbar`: translation, book, chapter selects + ⋯ (Upload a Bible; Delete the shown translation, tap twice). ‹ › under the chapter cross into the next book. Place per device: localStorage `wm.bible` `{t,b,c}`; list cached in `wm.bibles.<sub>`. Signed in only.
+- Upload: a zip with one USJ `.json` per book (≤24 MB, ≤10 translations, same name = replaced). The browser reads every entry once to get code (`book.code`), name (`h`, else `toc2`), chapter count and where the entry sits (`off`, `size`, `method`). The zip is stored **as it is** (never unpacked): KV `wm:bible:<sub>:zip:<id>` + `wm:bible:<sub>:index` (`src/bible.js`).
+- Reading: `GET /api/bible/book?t=&b=` returns that entry's compressed bytes; the browser inflates (`DecompressionStream('deflate-raw')`), keeps the book in memory and draws the chapter (`bbChapter`, `bbBlock`). Titles and introductions are skipped, footnotes are a `*` that opens a sheet, cross-references are dropped. Words are tappable (dictionary popup).
+- The translation files are copyrighted: never commit them.
 
 ## Review schedule
 

@@ -45,7 +45,7 @@ button{font:inherit;color:inherit}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 /* …but English content is selectable, for the system menu (Look Up / Translate). Keep in step with SEL_BOX in the script. */
-.storytext,.slashtext,.qsent,.stitle,.word,.ex,.def,.ko,.pko,.ri,.si .t,.si .ws,.li .w,.jitem .jt,.jitem .js,.jrdoc,.jds .src,.jds .mine,#vSents,#vrDoc,.snrow,.vtpop,.vtrev,.ntext,.trh,.trout,.jtrout,#rp{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.storytext,.slashtext,.qsent,.stitle,.word,.ex,.def,.ko,.pko,.ri,.si .t,.si .ws,.li .w,.jitem .jt,.jitem .js,.jrdoc,.jds .src,.jds .mine,#vSents,#vrDoc,.snrow,.vtpop,.vtrev,.ntext,.trh,.trout,.jtrout,#rp,.bibletext,.bfntext{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 @media (pointer:coarse){.lcard .word{-webkit-user-select:text;user-select:text}}
 @media (pointer:fine){.lcard .word,.lcard .word *{-webkit-user-select:none;user-select:none}}
 .selword{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:49;border:0;border-radius:99px;background:var(--accent);color:#fff;font:800 14.5px var(--f-ui);padding:10px 18px;box-shadow:0 4px 14px #0004;white-space:nowrap;cursor:pointer}
@@ -914,6 +914,28 @@ html.vrd .vrbody{overflow:visible;min-height:0}
 .trbtn svg{width:16px;height:16px}
 
 /* ---- dict ---- */
+/* ---- Reading → Bible ---- */
+.bbbar{display:flex;gap:6px;align-items:center;padding:0 var(--gutter-r) 10px var(--gutter-l);max-width:672px;width:100%;margin:0 auto;box-sizing:border-box}
+.bbbar select{min-width:0;height:42px;font:800 13px var(--f-ui);color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:0 2px;text-overflow:ellipsis}
+.bbbar select:disabled{opacity:.5}
+#bbT{flex:1.2 1 0}#bbB{flex:1.2 1 0}#bbC{flex:0 0 66px}.bbbar .hbtn{width:36px}
+.bibletext{font:400 19px/1.85 var(--f-word);color:var(--fg);word-break:keep-all;overflow-wrap:break-word}
+.bibletext h2{font:900 22px/1.3 var(--f-ui);margin:4px 0 14px}
+.bibletext p{margin:0 0 12px;text-indent:.6em}
+.bibletext p.bm,.bibletext p.bq,.bibletext p.br,.bibletext p.bctr{text-indent:0}
+.bibletext p.bq{margin:0 0 2px}.bibletext .bq1{padding-left:1em}.bibletext .bq2{padding-left:2em}.bibletext .bq3{padding-left:3em}.bibletext .bq4{padding-left:4em}
+.bibletext p.br{text-align:right}.bibletext p.bctr{text-align:center}
+.bibletext .bgap{height:12px}
+.bibletext .bh{font:800 17px/1.4 var(--f-ui);margin:20px 0 8px}
+.bibletext .bh-r,.bibletext .bh-mr,.bibletext .bh-sr{font-weight:600;font-size:13px;color:var(--muted);margin-top:0}
+.bibletext .bh-d,.bibletext .bh-sp{font-weight:600;font-style:italic;font-size:15px}
+.bibletext sup.bv{font:800 11px var(--f-ui);color:var(--accent);margin-right:3px;-webkit-user-select:none;user-select:none}
+.bibletext .bfn{border:0;background:none;padding:0 3px;color:var(--accent);font:900 15px var(--f-ui);vertical-align:super;cursor:pointer;text-indent:0}
+.bibletext .bc-wj{color:var(--coral-d)}.bibletext .bc-nd,.bibletext .bc-sc{font-variant:small-caps}.bibletext .bc-add,.bibletext .bc-it,.bibletext .bc-qs{font-style:italic}.bibletext .bc-bd{font-weight:700}.bibletext .bc-bdit{font-weight:700;font-style:italic}
+.bibletext table{border-collapse:collapse;margin:0 0 12px}.bibletext td{border:1px solid var(--line);padding:4px 8px;vertical-align:top}
+.bfntext{margin:0;font:500 17px/1.6 var(--f-word)}
+.bbnav{display:flex;gap:10px}.bbnav .btn{flex:1;font-size:22px;padding:8px}
+.bbfile{display:block;text-align:center}
 .seg{display:flex;background:var(--line);border-radius:14px;padding:3px;margin:0 var(--gutter-r) 8px var(--gutter-l)}
 .seg button{flex:1;border:0;background:none;border-radius:11px;padding:7px 0;font:800 14px var(--f-ui);color:var(--muted);cursor:pointer}
 .seg button[aria-selected="true"]{background:var(--card);color:var(--accent);box-shadow:0 2px 0 var(--line-d)}
@@ -1151,8 +1173,19 @@ html.vrd .vrbody{overflow:visible;min-height:0}
   <section class="screen" id="s-story" hidden>
     <div class="bar" id="storyBarEl"><h1>Reading</h1></div>
     <div class="seg" role="tablist" id="storySeg">
+      <button role="tab" id="sseg-bible" aria-selected="false" type="button">Bible</button>
       <button role="tab" id="sseg-list" aria-selected="true" type="button">Stories</button>
       <button role="tab" id="sseg-test" aria-selected="false" type="button">Test</button>
+    </div>
+    <div class="pane" id="pane-bible" hidden>
+      <div class="bbbar" data-noi18n>
+        <select id="bbT" aria-label="Translation"></select>
+        <select id="bbB" aria-label="Book"></select>
+        <select id="bbC" aria-label="Chapter"></select>
+        <button class="hbtn" id="bbMore" type="button" aria-label="More"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+      </div>
+      <div class="scroll" id="bibleScroll"><div class="stack" data-noi18n><div class="stack" id="bibleBody"></div>
+        <div class="bbnav" id="bbNav" hidden><button class="btn ghost" id="bbPrev" type="button">‹</button><button class="btn ghost" id="bbNext" type="button">›</button></div></div></div>
     </div>
     <div class="pane" id="pane-story">
       <div class="scroll" id="storyScroll"><div class="stack" id="storyBody"></div></div>
@@ -1267,7 +1300,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.74.0</span> · <span class="version-date">2026/12/31</span></p>
+          <p class="note"><span class="version-tag">v2.75.0</span> · <span class="version-date">2027/01/01</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -1837,7 +1870,7 @@ function rerenderCurrent(){
   renderBadge();
   if(document.body.classList.contains('intest')||storyRun) return;
   if(curTab==='home') renderHome();
-  else if(curTab==='story'){if(storyPane==='list') renderStories();else renderTestTab()}
+  else if(curTab==='story'){if(storyPane==='list') renderStories();else if(storyPane==='test') renderTestTab();else renderBible()}
   else if(curTab==='dict'){if(dictPane==='search') renderSearch(false);else if(dictPane==='list') renderList();else renderTestTab()}
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){refreshCloud(3000);if(acct==='cloud') loadSettings()}});
@@ -2524,7 +2557,7 @@ function parseRoute(){
   const tab=old?q.get('tab'):(seg[0]||''),sub=old?(q.get('view')||q.get('page')||''):(seg[1]||'');
   const r={sp:tab==='speak'?'su':tab==='repeat'?'rp':'',tab:tab==='speak'?'repeat':urlInv(URL_TAB)[tab]||'home',id:q.get('id')||'',v:q.get('v')||'',s:parseInt(q.get('s'),10)||0,dict:'',story:'',write:'',page:''};
   if(r.tab==='dict') r.dict=old?URL_DICT_OLD[sub]||'list':urlInv(URL_DICT)[sub]||'list';
-  if(r.tab==='story') r.story=sub==='test'?'test':'list';
+  if(r.tab==='story') r.story=sub==='test'||sub==='bible'?sub:'list';
   if(r.tab==='write'&&(old?sub:true)) r.write=old?URL_WRITE_OLD[sub]||'':urlInv(URL_WRITE)[sub]||'tr';
   if(r.tab==='me') r.page=sub;
   if(r.tab==='video') r.read=sub==='read';
@@ -2535,7 +2568,7 @@ let urlReady=false,routeDone=false,routeStoryRetry=false;
 function urlNow(){
   if(curTab==='repeat'&&spPane==='su') return speakPath()?location.pathname:'/speak';
   const path=[URL_TAB[curTab]],q=new URLSearchParams();
-  if(curTab==='story'){if(storyPane==='test') path.push('test');else if(storyView) q.set('id',storyView)}
+  if(curTab==='story'){if(storyPane!=='list') path.push(storyPane);else if(storyView) q.set('id',storyView)}
   else if(curTab==='dict') path.push(URL_DICT[dictPane]||'');
   else if(curTab==='video'&&V.vid){const rd=!$('vread').hidden;if(rd) path.push('read');q.set('v',V.vid);if(!rd&&V.sents.length&&V.cur>=0) q.set('s',V.cur+1)}
   else if(curTab==='write'){path.push(URL_WRITE[writePane]||'');if(writePane==='jn'&&JR&&!$('jread').hidden) q.set('id',JR.id)}
@@ -5554,19 +5587,21 @@ $('testBody').addEventListener('click',e=>{
 });
 // ---------- test tab: Words / Story ----------
 let testPane='schedule';   // which test is showing: 'schedule' (Words → Test) or 'story' (Story → Test)
-let storyPane='list';      // Story tab: 'list' | 'test'
+let storyPane='list';      // Story tab: 'bible' | 'list' | 'test'
 // The open tab's sub-tabs hide while a test runs
 function testSegHide(h){$(testPane==='story'?'storySeg':'dictSeg').hidden=h}
 function openWordsTest(){testPane='schedule';dictPane='test';show('dict')}
 function openStoryTest(id){testPane='story';storyPane='test';show('story');if(id) startStoryTest(id)}
-// Story tab: Stories | Test
+// Story tab: Bible | Stories | Test
 function renderStoryTab(){
-  for(const k of ['list','test']) $('sseg-'+k).setAttribute('aria-selected',storyPane===k);
+  for(const k of ['bible','list','test']) $('sseg-'+k).setAttribute('aria-selected',storyPane===k);
+  $('pane-bible').hidden=storyPane!=='bible';
   $('pane-story').hidden=storyPane!=='list';$('pane-stest').hidden=storyPane!=='test';
   if(storyPane==='test'){testPane='story';tbScreenIs('stest');renderTestTab()}
-  else{$('storySeg').hidden=false;if(!storyRun||storyRun.done) setQuit(null);hideStoryHint();renderStories()}
+  else{$('storySeg').hidden=false;if(!storyRun||storyRun.done) setQuit(null);hideStoryHint();if(storyPane==='bible'){tbScreenIs('bible');renderBible()}else renderStories()}
   tmrSync();urlSync();
 }
+$('sseg-bible').onclick=()=>{setTabbarHidden(false);storyPane='bible';stopReading();storyView=null;renderStoryTab()};
 $('sseg-list').onclick=()=>{setTabbarHidden(false);storyPane='list';stopReading();storyView=null;renderStoryTab()};
 $('sseg-test').onclick=()=>{setTabbarHidden(false);storyPane='test';stopReading();renderStoryTab()};
 // Timer, Hint and Quit sit in the fixed header while a test runs; no tab bar during a test
@@ -6113,7 +6148,7 @@ document.addEventListener('click',e=>{
 // Video sentences, reading mode and Writing → Sentences: a tap plays the sentence; selecting one word shows a "Word card" button
 const TW_HOLD='#vSents,#vrDoc,#snBody .snrow';
 // Selectable English content (same list as the CSS)
-const SEL_BOX='.storytext,.slashtext,.qsent,.stitle,.word,.ex,.def,.ko,.pko,.ri,.si,.li,.jitem,.jrdoc,.jds,#vSents,#vrDoc,.snrow,.vtpop,.vtrev,.ntext,.trh,.trout,.jtrout,#rp';
+const SEL_BOX='.bibletext,.bfntext,.storytext,.slashtext,.qsent,.stitle,.word,.ex,.def,.ko,.pko,.ri,.si,.li,.jitem,.jrdoc,.jds,#vSents,#vrDoc,.snrow,.vtpop,.vtrev,.ntext,.trh,.trout,.jtrout,#rp';
 (()=>{
   const selText=()=>{const s=document.getSelection();return s&&s.rangeCount&&!s.isCollapsed&&!(document.activeElement&&document.activeElement.matches('input,textarea'))?s.toString().trim():''};
   // a click that ends a drag-selection, or only dismisses one, must not play / open anything
@@ -6193,6 +6228,268 @@ function renderDict(){
 $('seg-search').onclick=()=>{setTabbarHidden(false);dictPane='search';renderDict();$('searchIn').focus()};
 $('seg-list').onclick=()=>{setTabbarHidden(false);dictPane='list';renderDict()};
 $('seg-test').onclick=()=>{setTabbarHidden(false);dictPane='test';renderDict()};
+
+// ---------- Reading → Bible: your own translations (a zip of 66 USJ files, kept zipped) ----------
+const BB_BOOKS='GEN:창세기:Genesis EXO:출애굽기:Exodus LEV:레위기:Leviticus NUM:민수기:Numbers DEU:신명기:Deuteronomy JOS:여호수아:Joshua JDG:사사기:Judges RUT:룻기:Ruth 1SA:사무엘상:1_Samuel 2SA:사무엘하:2_Samuel 1KI:열왕기상:1_Kings 2KI:열왕기하:2_Kings 1CH:역대상:1_Chronicles 2CH:역대하:2_Chronicles EZR:에스라:Ezra NEH:느헤미야:Nehemiah EST:에스더:Esther JOB:욥기:Job PSA:시편:Psalms PRO:잠언:Proverbs ECC:전도서:Ecclesiastes SNG:아가:Song_of_Songs ISA:이사야:Isaiah JER:예레미야:Jeremiah LAM:예레미야애가:Lamentations EZK:에스겔:Ezekiel DAN:다니엘:Daniel HOS:호세아:Hosea JOL:요엘:Joel AMO:아모스:Amos OBA:오바댜:Obadiah JON:요나:Jonah MIC:미가:Micah NAM:나훔:Nahum HAB:하박국:Habakkuk ZEP:스바냐:Zephaniah HAG:학개:Haggai ZEC:스가랴:Zechariah MAL:말라기:Malachi MAT:마태복음:Matthew MRK:마가복음:Mark LUK:누가복음:Luke JHN:요한복음:John ACT:사도행전:Acts ROM:로마서:Romans 1CO:고린도전서:1_Corinthians 2CO:고린도후서:2_Corinthians GAL:갈라디아서:Galatians EPH:에베소서:Ephesians PHP:빌립보서:Philippians COL:골로새서:Colossians 1TH:데살로니가전서:1_Thessalonians 2TH:데살로니가후서:2_Thessalonians 1TI:디모데전서:1_Timothy 2TI:디모데후서:2_Timothy TIT:디도서:Titus PHM:빌레몬서:Philemon HEB:히브리서:Hebrews JAS:야고보서:James 1PE:베드로전서:1_Peter 2PE:베드로후서:2_Peter 1JN:요한일서:1_John 2JN:요한이서:2_John 3JN:요한삼서:3_John JUD:유다서:Jude REV:요한계시록:Revelation'
+  .split(' ').map(x=>x.split(':'));
+const BB_ORDER=new Map(BB_BOOKS.map((b,i)=>[b[0],i]));
+const BB_MAX=24*1024*1024;
+// BB: the translation list of the signed-in user (sub), books read this session (cache) and the place being read (pos {t,b,c})
+const BB={sub:null,list:null,loading:false,err:'',cache:new Map(),pos:lsJSON('wm.bible')||{},seq:0};
+const bbT=(en,ko)=>LANG==='ko'?ko:en;
+
+// ---- zip (read in the browser; the stored file stays zipped)
+function bbZipEntries(buf){
+  const v=new DataView(buf),n=buf.byteLength;let e=-1;
+  for(let i=n-22;i>=0&&i>=n-22-65535;i--) if(v.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0) throw new Error(bbT('This is not a zip file.','zip 파일이 아니에요.'));
+  const count=v.getUint16(e+10,true);let p=v.getUint32(e+16,true);
+  const list=[],dec=new TextDecoder();
+  for(let i=0;i<count;i++){
+    if(p+46>n||v.getUint32(p,true)!==0x02014b50) throw new Error(bbT('The zip file is damaged.','zip 파일이 손상됐어요.'));
+    const flags=v.getUint16(p+8,true),method=v.getUint16(p+10,true),size=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),off=v.getUint32(p+42,true);
+    const name=dec.decode(new Uint8Array(buf,p+46,nl));
+    p+=46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true);
+    if(/\.(json|usj)$/i.test(name)&&!/(^|\/)(__MACOSX\/|\._)/.test(name)) list.push({name,method,size,off,locked:flags&1});
+  }
+  return list;
+}
+async function bbInflate(bytes,method){
+  if(method===0) return new TextDecoder().decode(bytes);
+  if(typeof DecompressionStream==='undefined') throw new Error(bbT('This browser is too old to open zip files.','이 브라우저는 zip을 읽을 수 없어요. 최신 버전으로 업데이트해 주세요.'));
+  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+}
+const bbParse=t=>JSON.parse(t.replace(/^\uFEFF/,''));
+
+// ---- USJ
+const bbText=n=>typeof n==='string'?n:(n&&Array.isArray(n.content)?n.content.map(bbText).join(''):'');
+function bbBookInfo(doc){
+  if(!doc||doc.type!=='USJ'||!Array.isArray(doc.content)) return null;
+  let code='',h='',toc='',chapters=0;
+  for(const n of doc.content){
+    if(!n||typeof n!=='object') continue;
+    if(n.type==='book') code=String(n.code||'').toUpperCase();
+    else if(n.type==='chapter') chapters=Math.max(chapters,parseInt(n.number,10)||0);
+    else if(n.marker==='h'&&!h) h=bbText(n).trim();
+    else if(n.marker==='toc2'&&!toc) toc=bbText(n).trim();
+  }
+  return code?{code,name:h||toc,chapters}:null;
+}
+// The nodes of one chapter. Section headings written just before a chapter mark go with that chapter.
+const BB_HEAD=/^(ms\d?|mr|s\d?|sr|r|d|sp|cl|cd)$/;
+function bbChapter(doc,num){
+  let cur=0,held=[];const out=[];
+  for(const n of doc.content){
+    if(n&&n.type==='chapter'){cur=parseInt(n.number,10)||0;if(cur===num) out.push(...held);held=[];continue}
+    if(n&&n.type==='para'&&/^(ms\d?|mr|s\d?|sr)$/.test(n.marker)){held.push(n);continue}
+    if(cur===num) out.push(...held,n);
+    held=[];
+  }
+  return out;
+}
+function bbInline(n){
+  if(typeof n==='string') return tapWordsHTML(n);
+  if(!n||typeof n!=='object') return '';
+  const kids=()=>(n.content||[]).map(bbInline).join('');
+  if(n.type==='verse') return `<sup class="bv">${esc(n.pubnumber||n.number||'')}</sup>`;
+  if(n.type==='note'){
+    if(n.marker!=='f'&&n.marker!=='fe') return '';
+    const t=(n.content||[]).filter(x=>!(x&&(x.marker==='fr'||x.marker==='fv'))).map(bbText).join('').trim();
+    return t?`<button class="bfn" type="button" aria-label="${bbT('Footnote','각주')}" data-fn="${esc(t)}">*</button>`:'';
+  }
+  if(n.type==='figure'||n.type==='ms') return '';
+  if(n.type==='optbreak') return ' ';
+  if(n.type==='char'){
+    const c=/^(wj|nd|add|it|bd|bdit|sc|qs)$/.exec(n.marker||'');
+    return c?`<span class="bc-${c[1]}">${kids()}</span>`:kids();
+  }
+  return kids();
+}
+function bbBlock(n){
+  if(typeof n==='string') return n.trim()?`<p>${tapWordsHTML(n)}</p>`:'';
+  if(!n||typeof n!=='object') return '';
+  const m=String(n.marker||'');
+  if(n.type==='para'){
+    if(/^(h|toc\d?|toca\d?|mt\d?|mte\d?|ide|id|rem|sts|usfm|i\w*|cl|cd|cp)$/.test(m)) return '';   // titles and introductions
+    if(m==='b') return '<div class="bgap"></div>';
+    const body=(n.content||[]).map(bbInline).join('');
+    if(!body) return '';
+    if(BB_HEAD.test(m)) return `<h3 class="bh bh-${m.replace(/\d/g,'')}">${body}</h3>`;
+    const q=/^q(\d?)$/.exec(m)||/^(?:li|pi)(\d?)$/.exec(m);
+    return `<p class="${q?'bq bq'+Math.min(+q[1]||1,4):m==='nb'||m==='m'?'bm':m==='qr'||m==='pr'?'br':m==='qc'||m==='pc'?'bctr':''}">${body}</p>`;
+  }
+  if(n.type==='table') return `<table>${(n.content||[]).map(r=>`<tr>${(r.content||[]).map(c=>`<td>${(c.content||[]).map(bbInline).join('')}</td>`).join('')}</tr>`).join('')}</table>`;
+  if(n.type==='sidebar') return (n.content||[]).map(bbBlock).join('');
+  const body=bbInline(n);return body?`<p>${body}</p>`:'';
+}
+
+// ---- data
+const bbSorted=tr=>[...tr.books].sort((a,b)=>(BB_ORDER.get(a.code)??99)-(BB_ORDER.get(b.code)??99));
+const bbName=b=>b.name||((BB_BOOKS[BB_ORDER.get(b.code)]||[])[LANG==='ko'?1:2]||b.code).replace(/_/g,' ');
+const bbCacheKey=()=>'wm.bibles.'+BB.sub;
+function bbSetList(list){BB.list=list;lsSet(bbCacheKey(),JSON.stringify(list))}
+async function bbLoad(){
+  if(BB.sub!==user.sub){BB.sub=user.sub;BB.list=lsJSON(bbCacheKey());BB.cache.clear();BB.at=0}
+  if(BB.loading||Date.now()-BB.at<15000) return;
+  BB.loading=true;BB.err='';const started=++BB.seq;
+  try{
+    const r=await api('/api/bible');
+    if(!r.ok) throw new Error(r.status);
+    const d=await r.json();
+    // an upload or delete meanwhile is newer than this answer
+    if(started===BB.seq){const changed=JSON.stringify(d.list)!==JSON.stringify(BB.list);bbSetList(d.list);BB.at=Date.now();if(changed) bbRedraw()}
+  }catch(e){BB.err=bbT('Could not load your Bibles. Check your connection.','성경을 불러오지 못했어요. 연결을 확인해 주세요.');BB.at=0;if(!BB.list) bbRedraw()}
+  finally{BB.loading=false}
+}
+function bbRedraw(){if(curTab==='story'&&storyPane==='bible') renderBible()}
+function bbBook(t,code){
+  const k=BB.sub+':'+t+':'+code;
+  if(!BB.cache.has(k)){
+    const p=(async()=>{
+      const r=await api(`/api/bible/book?t=${encodeURIComponent(t)}&b=${encodeURIComponent(code)}`);
+      if(!r.ok) throw new Error(r.status===404?bbT('The file was not found. Try again in a moment.','파일을 찾지 못했어요. 잠시 후 다시 해 보세요.'):bbT('Could not load this book.','이 책을 불러오지 못했어요.'));
+      return bbParse(await bbInflate(await r.arrayBuffer(),+r.headers.get('X-Zip-Method')));
+    })();
+    BB.cache.set(k,p);p.catch(()=>BB.cache.delete(k));
+  }
+  return BB.cache.get(k);
+}
+
+// ---- screen
+function bbOpts(list,val,label){return list.map(x=>`<option value="${esc(String(val(x)))}">${esc(label(x))}</option>`).join('')}
+function bbGuest(){$('bbT').disabled=$('bbB').disabled=$('bbC').disabled=$('bbMore').disabled=true}
+function renderBible(){
+  const body=$('bibleBody'),nav=$('bbNav');nav.hidden=true;
+  if(acct!=='cloud'){
+    bbGuest();$('bbT').innerHTML=$('bbB').innerHTML=$('bbC').innerHTML='';
+    body.innerHTML=`<div class="card empty">${bbT('Sign in to upload and read your own Bibles.','성경을 올리고 읽으려면 로그인해 주세요.')}<button class="btn" id="bbSign" type="button">${bbT('Sign in','로그인')}</button></div>`;
+    $('bbSign').onclick=signOut;return;
+  }
+  bbLoad();
+  $('bbMore').disabled=false;
+  const tr=BB.list&&(BB.list.find(x=>x.id===BB.pos.t)||BB.list[0]);
+  if(!tr){
+    bbGuest();$('bbMore').disabled=false;$('bbT').innerHTML=`<option>${bbT('Translation','번역본')}</option>`;$('bbB').innerHTML=`<option>${bbT('Book','성경')}</option>`;$('bbC').innerHTML='<option>–</option>';
+    if(!BB.list){body.innerHTML=`<div class="card empty">${esc(BB.err||bbT('Loading…','불러오는 중…'))}</div>`;return}
+    body.innerHTML=`<div class="card empty">${bbT('No Bible yet. Upload a zip file with one USJ file per book.','아직 성경이 없어요. 성경별 USJ 파일이 담긴 zip을 올려 주세요.')}<button class="btn" id="bbFirst" type="button">${bbT('Upload a Bible','성경 업로드')}</button></div>`;
+    $('bbFirst').onclick=bbUploadSheet;return;
+  }
+  const books=bbSorted(tr),book=books.find(x=>x.code===BB.pos.b)||books[0];
+  const ch=Math.max(book.chapters?1:0,Math.min(+BB.pos.c||1,book.chapters));
+  BB.pos={t:tr.id,b:book.code,c:ch};lsSet('wm.bible',JSON.stringify(BB.pos));
+  $('bbT').disabled=$('bbB').disabled=$('bbC').disabled=false;
+  $('bbT').innerHTML=bbOpts(BB.list,x=>x.id,x=>x.name);$('bbT').value=tr.id;
+  $('bbB').innerHTML=bbOpts(books,x=>x.code,bbName);$('bbB').value=book.code;
+  $('bbC').innerHTML=bbOpts(Array.from({length:book.chapters},(_,i)=>i+1),x=>x,x=>bbT('Ch. '+x,x+'장'));$('bbC').value=ch;
+  bbShow(tr,books,book,ch);
+}
+async function bbShow(tr,books,book,ch){
+  const body=$('bibleBody'),key=tr.id+':'+book.code+':'+ch;
+  if(body.dataset.key===key&&body.querySelector('.bibletext')){$('bbNav').hidden=false;bbNavPaint(books,book,ch);return}
+  body.dataset.key=key;
+  body.innerHTML=`<div class="card empty">${bbT('Loading…','불러오는 중…')}</div>`;
+  try{
+    const doc=await bbBook(tr.id,book.code);
+    if(body.dataset.key!==key) return;
+    const html=bbChapter(doc,ch).map(bbBlock).join('');
+    body.innerHTML=`<article class="bibletext"><h2>${esc(bbName(book))} ${ch||''}</h2>${html||`<p>${bbT('This chapter is empty.','이 장에는 내용이 없어요.')}</p>`}</article>`;
+    $('bbNav').hidden=false;bbNavPaint(books,book,ch);$('bibleScroll').scrollTop=0;
+  }catch(e){
+    if(body.dataset.key!==key) return;
+    body.dataset.key='';
+    body.innerHTML=`<div class="card empty">${esc(e.message||bbT('Could not load this book.','이 책을 불러오지 못했어요.'))}<button class="btn ghost" id="bbRetry" type="button">${bbT('Try again','다시 시도')}</button></div>`;
+    $('bbRetry').onclick=renderBible;
+  }
+}
+// previous / next chapter, crossing into the neighbouring book
+function bbStep(d){
+  const tr=BB.list&&BB.list.find(x=>x.id===BB.pos.t);if(!tr) return null;
+  const books=bbSorted(tr),i=books.findIndex(x=>x.code===BB.pos.b),c=BB.pos.c+d;
+  if(i<0) return null;
+  if(c>=1&&c<=books[i].chapters) return {b:books[i].code,c};
+  const n=books[i+d];return n?{b:n.code,c:d>0?1:n.chapters}:null;
+}
+function bbNavPaint(){$('bbPrev').disabled=!bbStep(-1);$('bbNext').disabled=!bbStep(1)}
+function bbGo(p){Object.assign(BB.pos,p);renderBible()}
+$('bbT').onchange=()=>bbGo({t:$('bbT').value});
+$('bbB').onchange=()=>bbGo({b:$('bbB').value,c:1});
+$('bbC').onchange=()=>bbGo({c:+$('bbC').value});
+$('bbPrev').onclick=()=>{const p=bbStep(-1);if(p) bbGo(p)};
+$('bbNext').onclick=()=>{const p=bbStep(1);if(p) bbGo(p)};
+$('bibleBody').addEventListener('click',e=>{
+  const f=e.target.closest('[data-fn]');
+  if(f) openSheet(bbT('Footnote','각주'),`<p class="bfntext" data-noi18n>${esc(f.dataset.fn)}</p>`);
+});
+
+// ---- ⋯ menu, upload, delete
+$('bbMore').onclick=()=>{
+  const tr=BB.list&&BB.list.find(x=>x.id===BB.pos.t);
+  openSheet(bbT('Bible','성경'),`<div class="qconfirm" data-noi18n><button class="btn block" id="bbmUp" type="button">${bbT('Upload a Bible','성경 업로드')}</button>${tr?`<button class="btn ghost block" id="bbmDel" type="button">${esc(bbT(`Delete “${tr.name}”`,`“${tr.name}” 삭제`))}</button>`:''}</div>`);
+  $('bbmUp').onclick=bbUploadSheet;
+  if(tr) $('bbmDel').onclick=async()=>{
+    const b=$('bbmDel');
+    if(!b.dataset.sure){b.dataset.sure='1';b.className='btn danger block';b.textContent=bbT('Tap again to delete','한 번 더 누르면 삭제해요');return}
+    b.disabled=true;
+    try{
+      const r=await api('/api/bible?t='+encodeURIComponent(tr.id),{method:'DELETE'});
+      if(!r.ok) throw new Error(r.status);
+      BB.seq++;bbSetList((await r.json()).list);BB.cache.clear();closeSheet();bbRedraw();
+    }catch(e){b.disabled=false;toast(bbT('Could not delete.','삭제하지 못했어요.'))}
+  };
+};
+function bbUploadSheet(){
+  openSheet(bbT('Upload a Bible','성경 업로드'),`<div class="qconfirm" data-noi18n>
+    <p class="note">${bbT('A zip file with one USJ (.json) file per book. It is stored as it is, only for your account.','성경 한 권당 USJ(.json) 파일 하나씩 담은 zip이에요. 압축한 그대로 내 계정에만 저장돼요.')}</p>
+    <label class="btn ghost block bbfile">${bbT('Choose a zip file','zip 파일 선택')}<input type="file" id="bbFile" accept=".zip,application/zip" hidden></label>
+    <div class="msg" id="bbMsg"></div>
+    <input type="text" id="bbNameIn" maxlength="60" placeholder="${bbT('Translation name','번역본 이름')}" hidden>
+    <button class="btn block" id="bbDo" type="button" disabled>${bbT('Upload','업로드')}</button></div>`);
+  let picked=null,turn=0;
+  const msg=(t,cls='')=>{const m=$('bbMsg');if(m){m.className='msg '+cls;m.textContent=t}};
+  $('bbFile').onchange=async()=>{
+    const file=$('bbFile').files[0];if(!file) return;
+    const mine=++turn,btn=$('bbDo'),live=()=>mine===turn&&btn.isConnected;
+    picked=null;btn.disabled=true;$('bbNameIn').hidden=true;
+    try{
+      if(file.size>BB_MAX) throw new Error(bbT('The file is over 24 MB.','파일이 24MB를 넘어요.'));
+      const buf=await file.arrayBuffer(),entries=bbZipEntries(buf),books=[],bad=[];
+      for(let i=0;i<entries.length;i++){
+        const e=entries[i];
+        msg(bbT(`${file.name} · checking ${i+1} / ${entries.length}`,`${file.name} · 확인 중 ${i+1} / ${entries.length}`));
+        let info=null;
+        try{
+          if(e.locked||(e.method!==0&&e.method!==8)) throw 0;
+          const v=new DataView(buf),start=e.off+30+v.getUint16(e.off+26,true)+v.getUint16(e.off+28,true);
+          info=bbBookInfo(bbParse(await bbInflate(buf.slice(start,start+e.size),e.method)));
+        }catch(x){if(typeof DecompressionStream==='undefined') throw x}
+        if(!live()) return;
+        if(info&&!books.some(b=>b.code===info.code)) books.push({...info,off:e.off,size:e.size,method:e.method});
+        else bad.push(e.name.split('/').pop());
+      }
+      if(!books.length) throw new Error(bbT('No USJ files were found in this zip.','이 zip에서 USJ 파일을 찾지 못했어요.'));
+      picked={file,books};
+      msg(bbT(`${books.length} books found.`,`성경 ${books.length}권을 찾았어요.`)+(bad.length?bbT(` Skipped: ${bad.slice(0,3).join(', ')}${bad.length>3?' …':''} (${bad.length})`,` 제외: ${bad.slice(0,3).join(', ')}${bad.length>3?' …':''} (${bad.length}개)`):''),'ok');
+      $('bbNameIn').hidden=false;$('bbNameIn').value=file.name.replace(/\.zip$/i,'').slice(0,60);btn.disabled=false;
+    }catch(e){if(live()) msg(e.message,'err')}
+  };
+  $('bbDo').onclick=async()=>{
+    const name=$('bbNameIn').value.trim(),btn=$('bbDo');
+    if(!picked||!name) return;
+    btn.disabled=true;msg(bbT('Uploading…','올리는 중…'));
+    const form=new FormData();
+    form.append('meta',JSON.stringify({name,books:picked.books}));form.append('file',picked.file,'bible.zip');
+    try{
+      // not api(): the browser sets the multipart Content-Type itself
+      const r=await fetch('/api/bible',{method:'POST',headers:{'Authorization':'Bearer '+session},body:form});
+      if(!r.ok) throw new Error(r.status===409?bbT('You can keep up to 10 translations. Delete one first.','번역본은 10개까지예요. 하나를 지워 주세요.'):r.status===401?bbT('Please sign in again.','다시 로그인해 주세요.'):bbT('Could not upload.','업로드하지 못했어요.'));
+      const d=await r.json();
+      BB.seq++;bbSetList(d.list);BB.cache.clear();BB.pos={t:d.id,b:BB.pos.b,c:BB.pos.c};
+      toast(bbT('Bible uploaded.','성경을 올렸어요.'));
+      if(btn.isConnected) closeSheet();
+      bbRedraw();
+    }catch(e){if(btn.isConnected){msg(e.message,'err');btn.disabled=false}else toast(e.message)}
+  };
+}
 
 // ---------- words tab: stories ----------
 let storyView=null,storyConfirm=false,storyTrMsg='',storyTrErr=false,storyTrBusy=false;
@@ -8267,6 +8564,7 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1) e.preventDefaul
 
 // ---------- Korean dictionary (exact interface strings, then patterns) ----------
 const I18N_KO={
+'Bible':'성경',
 'No admin yet':'아직 관리자가 없어요','The stories here are shared by everyone. The admin adds and edits them. Become the admin with this account? Only one account can, and only once.':'여기 스토리는 모든 사용자가 함께 써요. 관리자가 추가하고 수정해요. 이 계정을 관리자로 할까요? 한 계정만, 한 번만 할 수 있어요.','Become the admin':'관리자 되기','You are the admin now.':'이제 관리자예요.','Someone is already the admin.':'이미 관리자가 있어요.','Could not reach the server.':'서버에 연결하지 못했어요.','Loading stories…':'스토리를 불러오는 중…','Only the admin can change shared stories.':'공유 스토리는 관리자만 바꿀 수 있어요.','Could not save.':'저장하지 못했어요.','Could not delete.':'삭제하지 못했어요.','Speaking speed':'말 속도','Pause between sentences':'문장 사이 쉬는 시간','Saved on this device. The next playback uses it.':'이 기기에만 저장돼요. 다음 재생부터 적용돼요.','🔊 Try it':'🔊 들어보기','Skip to speaking':'바로 말하기','Add a Google Translate key in Me → Settings → Google Translate.':'나 → 설정 → Google 번역에서 Google 번역 키를 넣어 주세요.','Write the story first.':'먼저 스토리를 써 주세요.','Listen to a short story twice. After the ding-dong, say it back from memory. You have 1 minute.':'짧은 스토리를 두 번 들려줘요. 딩동 소리가 나면 기억나는 대로 똑같이 말해 보세요. 시간은 1분이에요.','No stories at this level yet.':'이 레벨에는 아직 스토리가 없어요.','No stories with these tags.':'이 태그가 붙은 스토리가 없어요.','Tags':'태그','e.g. daily, travel':'예: daily, travel','1. Listen to the story twice. The text stays hidden.':'1. 스토리를 두 번 들어요. 글은 보이지 않아요.','2. After the ding-dong, say it back as closely as you can.':'2. 딩동 소리가 나면 최대한 똑같이 따라 말해요.','3. You have 1 minute. Tap Done when you finish.':'3. 시간은 1분이에요. 다 말했으면 완료를 누르세요.','Show the story':'스토리 보기','Speech recognition is not available in this browser. Try Safari or Chrome.':'이 브라우저에서는 음성 인식을 쓸 수 없어요. Safari나 Chrome에서 해 보세요.','Speak now':'지금 말하세요','Speak now ':'지금 말하세요','Listen carefully. It plays once more.':'잘 들어보세요. 한 번 더 들려줘요.','Last time. Get ready to speak after the ding-dong.':'마지막이에요. 딩동 소리 뒤에 바로 말할 준비를 하세요.','Tap to speak':'눌러서 말하기','Checking…':'확인 중…','The microphone or speech recognition was blocked. Allow it for this site, then tap to speak.':'마이크나 음성 인식이 막혀 있어요. 이 사이트에 허용한 뒤 눌러서 말하세요.','No microphone was found.':'마이크를 찾지 못했어요.','Speech recognition needs an internet connection.':'음성 인식은 인터넷 연결이 필요해요.','Speech recognition stopped. Tap to speak.':'음성 인식이 멈췄어요. 눌러서 다시 말하세요.','The story':'스토리','What you said':'내가 말한 것','■ said':'■ 맞음','■ different word (what you said)':'■ 다른 단어 (내가 말한 것)','■ missed':'■ 빠뜨림','Hide translation':'번역 숨기기','Add an AI key in Me → Settings → AI to write stories with AI.':'AI로 스토리를 쓰려면 나 → 설정 → AI에서 AI 키를 넣어 주세요.','Paste or type a short story in English.':'짧은 영어 스토리를 붙여넣거나 입력하세요.','e.g. The Spare Key':'예: The Spare Key','Keep it under 200 words so you can say it in 1 minute.':'1분 안에 말할 수 있게 200단어 이하로 써 주세요.','The AI sent nothing usable. Try again.':'AI가 쓸 만한 답을 보내지 않았어요. 다시 해 보세요.','Could not write a story.':'스토리를 쓰지 못했어요.',
 'Reading':'읽기','Reading mode':'읽기 모드','No transcript for this video yet.':'이 영상은 아직 자막이 없어요.',
 'Slash reading voice':'끊어읽기 목소리',"Slash reading reads each sentence in one go and pauses at every slash. This needs a Neural2 Google voice — the voice you picked can't mark the slashes.":'끊어읽기는 문장을 한 번에 읽고 / 마다 잠깐 쉬어요. 이 기능은 구글 Neural2 목소리에서만 돼요. 지금 고른 목소리는 / 위치를 표시할 수 없어요.','Choose a Neural2 voice in Me → Settings → Voice.':'나 → 설정 → 음성에서 Neural2 목소리를 골라 주세요.','Open Voice settings':'음성 설정 열기',
