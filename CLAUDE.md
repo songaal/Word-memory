@@ -13,7 +13,7 @@ The app version is shown in the About card on the Me tab in `public/index.html`:
 3. **Minor (second digit)**: new user-facing feature (reset patch to 0). e.g. v1.0.x → v1.1.0
 4. **Date**: update to today's date in `YYYY/MM/DD` format every time.
 
-**Current version: v2.75.0 — 2027/01/01**
+**Current version: v2.76.0 — 2027/01/02**
 
 ## How to start a new session (read this first)
 
@@ -190,6 +190,7 @@ word-memory/
 - Sub-tab left of Stories (`storyPane` 'bible', `#pane-bible`, URL `/story/bible`). Row `.bbbar`: translation, book, chapter selects + ⋯ (Upload a Bible; Delete the shown translation, tap twice). ‹ › under the chapter cross into the next book. Place per device: localStorage `wm.bible` `{t,b,c}`; list cached in `wm.bibles.<sub>`. Signed in only.
 - Upload: a zip with one USJ `.json` per book (≤24 MB, ≤10 translations, same name = replaced). The browser reads every entry once to get code (`book.code`), name (`h`, else `toc2`), chapter count and where the entry sits (`off`, `size`, `method`). The zip is stored **as it is** (never unpacked): KV `wm:bible:<sub>:zip:<id>` + `wm:bible:<sub>:index` (`src/bible.js`).
 - Reading: `GET /api/bible/book?t=&b=` returns that entry's compressed bytes; the browser inflates (`DecompressionStream('deflate-raw')`), keeps the book in memory and draws the chapter (`bbChapter`, `bbBlock`). Titles and introductions are skipped, footnotes are a `*` that opens a sheet, cross-references are dropped. Words are tappable (dictionary popup).
+- **Read aloud** (v2.76.0, `.bbplay` row, `bbRead`/`bbReadNext`, uses the shared `reader` with `bible:true` so `stopReading` stops it): verse by verse (`bbRun` wraps each verse in `span.vs[data-v]`; headings and footnotes are not read), Google voice when a Google key is set else device voice, speed per device `wm.bbRate`. ⏸ keeps the verse, ■ goes back to the start, tapping a verse number reads from it; a word / footnote tap or ⋯ pauses. Stops at the end of the chapter. Shown for English text only.
 - The translation files are copyrighted: never commit them.
 
 ## Review schedule

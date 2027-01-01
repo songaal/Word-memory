@@ -918,6 +918,11 @@ html.vrd .vrbody{overflow:visible;min-height:0}
 .bbbar{display:flex;gap:6px;align-items:center;padding:0 var(--gutter-r) 10px var(--gutter-l);max-width:672px;width:100%;margin:0 auto;box-sizing:border-box}
 .bbbar select{min-width:0;height:42px;font:800 13px var(--f-ui);color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:0 2px;text-overflow:ellipsis}
 .bbbar select:disabled{opacity:.5}
+.bbplay{display:flex;gap:8px;align-items:center;padding:0 var(--gutter-r) 10px var(--gutter-l);max-width:672px;width:100%;margin:0 auto;box-sizing:border-box}
+.bbplay .btn{flex:1;padding:9px 12px;margin:0}
+.bbplay select{height:42px;flex:0 0 76px;font:800 13px var(--f-ui);color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:0 4px}
+.bibletext .vs.reading{background:var(--accent-soft);border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.bibletext sup.bv[data-play]{cursor:pointer;padding:4px 2px}
 #bbT{flex:1.2 1 0}#bbB{flex:1.2 1 0}#bbC{flex:0 0 66px}.bbbar .hbtn{width:36px}
 .bibletext{font:400 19px/1.85 var(--f-word);color:var(--fg);word-break:keep-all;overflow-wrap:break-word}
 .bibletext h2{font:900 22px/1.3 var(--f-ui);margin:4px 0 14px}
@@ -1184,6 +1189,11 @@ html.vrd .vrbody{overflow:visible;min-height:0}
         <select id="bbC" aria-label="Chapter"></select>
         <button class="hbtn" id="bbMore" type="button" aria-label="More"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
       </div>
+      <div class="bbplay" id="bbPlayBar" data-noi18n hidden>
+        <button class="btn" id="bbPlay" type="button"></button>
+        <button class="hbtn" id="bbStop" type="button" aria-label="Stop"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+        <select id="bbRate" aria-label="Speed"></select>
+      </div>
       <div class="scroll" id="bibleScroll"><div class="stack" data-noi18n><div class="stack" id="bibleBody"></div>
         <div class="bbnav" id="bbNav" hidden><button class="btn ghost" id="bbPrev" type="button">‹</button><button class="btn ghost" id="bbNext" type="button">›</button></div></div></div>
     </div>
@@ -1300,7 +1310,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.75.0</span> · <span class="version-date">2027/01/01</span></p>
+          <p class="note"><span class="version-tag">v2.76.0</span> · <span class="version-date">2027/01/02</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -2239,10 +2249,11 @@ function markReading(){
 }
 function stopReading(){
   if(!reader) return;
+  const bible=reader.bible;
   reader=null;
   try{speechSynthesis.cancel()}catch(e){}
   gStop();
-  markReading();
+  if(bible) bbPaint();else markReading();
 }
 function startReading(s,ui,from){
   if(!gSent()&&!('speechSynthesis' in window)) return;
@@ -6291,7 +6302,7 @@ function bbInline(n){
   if(typeof n==='string') return tapWordsHTML(n);
   if(!n||typeof n!=='object') return '';
   const kids=()=>(n.content||[]).map(bbInline).join('');
-  if(n.type==='verse') return `<sup class="bv">${esc(n.pubnumber||n.number||'')}</sup>`;
+  if(n.type==='verse') return `<sup class="bv" data-play="${esc(n.number||'')}">${esc(n.pubnumber||n.number||'')}</sup>`;
   if(n.type==='note'){
     if(n.marker!=='f'&&n.marker!=='fe') return '';
     const t=(n.content||[]).filter(x=>!(x&&(x.marker==='fr'||x.marker==='fv'))).map(bbText).join('').trim();
@@ -6305,6 +6316,17 @@ function bbInline(n){
   }
   return kids();
 }
+// Inline content with each verse's text in a span.vs[data-v] (for read-aloud); a verse can run on into the next paragraph
+let bbVerse='';
+function bbRun(content){
+  let html='',run='';
+  const flush=()=>{if(run) html+=bbVerse?`<span class="vs" data-v="${esc(bbVerse)}">${run}</span>`:run;run=''};
+  for(const c of content||[]){
+    if(c&&c.type==='verse'){flush();bbVerse=String(c.number||'');html+=bbInline(c)}
+    else run+=bbInline(c);
+  }
+  flush();return html;
+}
 function bbBlock(n){
   if(typeof n==='string') return n.trim()?`<p>${tapWordsHTML(n)}</p>`:'';
   if(!n||typeof n!=='object') return '';
@@ -6312,13 +6334,13 @@ function bbBlock(n){
   if(n.type==='para'){
     if(/^(h|toc\d?|toca\d?|mt\d?|mte\d?|ide|id|rem|sts|usfm|i\w*|cl|cd|cp)$/.test(m)) return '';   // titles and introductions
     if(m==='b') return '<div class="bgap"></div>';
-    const body=(n.content||[]).map(bbInline).join('');
+    const body=BB_HEAD.test(m)?(n.content||[]).map(bbInline).join(''):bbRun(n.content);
     if(!body) return '';
     if(BB_HEAD.test(m)) return `<h3 class="bh bh-${m.replace(/\d/g,'')}">${body}</h3>`;
     const q=/^q(\d?)$/.exec(m)||/^(?:li|pi)(\d?)$/.exec(m);
     return `<p class="${q?'bq bq'+Math.min(+q[1]||1,4):m==='nb'||m==='m'?'bm':m==='qr'||m==='pr'?'br':m==='qc'||m==='pc'?'bctr':''}">${body}</p>`;
   }
-  if(n.type==='table') return `<table>${(n.content||[]).map(r=>`<tr>${(r.content||[]).map(c=>`<td>${(c.content||[]).map(bbInline).join('')}</td>`).join('')}</tr>`).join('')}</table>`;
+  if(n.type==='table') return `<table>${(n.content||[]).map(r=>`<tr>${(r.content||[]).map(c=>`<td>${bbRun(c.content)}</td>`).join('')}</tr>`).join('')}</table>`;
   if(n.type==='sidebar') return (n.content||[]).map(bbBlock).join('');
   const body=bbInline(n);return body?`<p>${body}</p>`:'';
 }
@@ -6360,6 +6382,7 @@ function bbOpts(list,val,label){return list.map(x=>`<option value="${esc(String(
 function bbGuest(){$('bbT').disabled=$('bbB').disabled=$('bbC').disabled=$('bbMore').disabled=true}
 function renderBible(){
   const body=$('bibleBody'),nav=$('bbNav');nav.hidden=true;
+  if(acct!=='cloud'||!BB.list||!BB.list.length){$('bbPlayBar').hidden=true;body.dataset.key=''}
   if(acct!=='cloud'){
     bbGuest();$('bbT').innerHTML=$('bbB').innerHTML=$('bbC').innerHTML='';
     body.innerHTML=`<div class="card empty">${bbT('Sign in to upload and read your own Bibles.','성경을 올리고 읽으려면 로그인해 주세요.')}<button class="btn" id="bbSign" type="button">${bbT('Sign in','로그인')}</button></div>`;
@@ -6386,14 +6409,21 @@ function renderBible(){
 async function bbShow(tr,books,book,ch){
   const body=$('bibleBody'),key=tr.id+':'+book.code+':'+ch;
   if(body.dataset.key===key&&body.querySelector('.bibletext')){$('bbNav').hidden=false;bbNavPaint(books,book,ch);return}
+  if(reader&&reader.bible) stopReading();
+  BB.vi=0;$('bbPlayBar').hidden=true;
   body.dataset.key=key;
   body.innerHTML=`<div class="card empty">${bbT('Loading…','불러오는 중…')}</div>`;
   try{
     const doc=await bbBook(tr.id,book.code);
     if(body.dataset.key!==key) return;
+    bbVerse='';
     const html=bbChapter(doc,ch).map(bbBlock).join('');
     body.innerHTML=`<article class="bibletext"><h2>${esc(bbName(book))} ${ch||''}</h2>${html||`<p>${bbT('This chapter is empty.','이 장에는 내용이 없어요.')}</p>`}</article>`;
     $('bbNav').hidden=false;bbNavPaint(books,book,ch);$('bibleScroll').scrollTop=0;
+    const parts=bbParts(),all=parts.map(x=>x.t).join(' ');
+    // read-aloud is for English text
+    $('bbPlayBar').hidden=!parts.length||(all.match(/[A-Za-z]/g)||[]).length<=(all.match(/[\uAC00-\uD7A3]/g)||[]).length;
+    bbPaint();
   }catch(e){
     if(body.dataset.key!==key) return;
     body.dataset.key='';
@@ -6416,13 +6446,69 @@ $('bbB').onchange=()=>bbGo({b:$('bbB').value,c:1});
 $('bbC').onchange=()=>bbGo({c:+$('bbC').value});
 $('bbPrev').onclick=()=>{const p=bbStep(-1);if(p) bbGo(p)};
 $('bbNext').onclick=()=>{const p=bbStep(1);if(p) bbGo(p)};
+// ---- read aloud, verse by verse (the app's Google voice when a Google key is set, else the device voice)
+function bbParts(){
+  const by=new Map();
+  for(const el of $('bibleBody').querySelectorAll('.vs')){
+    const c=el.cloneNode(true);c.querySelectorAll('.bfn').forEach(x=>x.remove());
+    by.set(el.dataset.v,(by.get(el.dataset.v)||'')+' '+c.textContent);
+  }
+  return [...by].map(([v,t])=>({v,t:t.replace(/\s+/g,' ').trim()})).filter(x=>x.t);
+}
+const bbRate=()=>+lsGet('wm.bbRate')||.9;
+$('bbRate').innerHTML=[.6,.7,.8,.9,1,1.1,1.2].map(r=>`<option value="${r}">${r}×</option>`).join('');
+$('bbRate').value=bbRate();
+$('bbRate').onchange=()=>{lsSet('wm.bbRate',$('bbRate').value);if(reader&&reader.bible) gAudio.playbackRate=bbRate()};
+function bbPaint(){
+  const on=!!(reader&&reader.bible),v=on?reader.parts[reader.i]&&reader.parts[reader.i].v:null;
+  $('bbPlay').textContent=on?'⏸ '+bbT('Pause','일시정지'):'▶ '+bbT(BB.vi?'Resume':'Read aloud',BB.vi?'이어 읽기':'읽어주기');
+  let first=null;
+  for(const el of $('bibleBody').querySelectorAll('.vs')){const hit=el.dataset.v===v;el.classList.toggle('reading',hit);if(hit&&!first) first=el}
+  if(first){
+    const sc=$('bibleScroll'),r=first.getBoundingClientRect(),sr=sc.getBoundingClientRect();
+    if(r.top<sr.top+8||r.bottom>sr.bottom-sr.height*.25) sc.scrollTo({top:Math.max(0,sc.scrollTop+(r.top-sr.top)-sr.height*.2),behavior:'smooth'});
+  }
+}
+function bbRead(from){
+  const parts=bbParts();if(!parts.length) return;
+  if(!gSent()&&!('speechSynthesis' in window)){toast(bbT('This browser cannot read aloud.','이 브라우저에서는 읽어주기를 쓸 수 없어요.'));return}
+  if(gSent()) gPrime();
+  stopReading();try{speechSynthesis.cancel()}catch(e){}gStop();
+  reader={bible:true,id:'bible',parts,i:Math.max(0,Math.min(from,parts.length-1)),token:Math.random(),google:gSent()};
+  bbReadNext(reader.token);
+}
+function bbReadNext(token){
+  const live=()=>reader&&reader.token===token;
+  if(!live()) return;
+  if(reader.i>=reader.parts.length){reader=null;BB.vi=0;bbPaint();return}
+  BB.vi=reader.i;bbPaint();
+  const t=reader.parts[reader.i].t,next=reader.parts[reader.i+1];
+  const step=()=>{reader.i++;bbReadNext(token)};
+  if(reader.google){
+    gSay(t,null,bbRate()).then(()=>{
+      if(!live()) return;
+      if(gAudio.ended||gAudio.currentTime>=gAudio.duration-.05) step();else stopReading();   // paused from outside (call, headphones)
+    }).catch(e=>{if(!live()) return;gLastError=e.message;reader.google=false;toast(bbT('Google voice failed, using the device voice.','Google 음성 실패, 기기 음성으로 읽어요.'));bbReadNext(token)});
+    if(next) gFetchUrl(next.t).catch(()=>{});
+    return;
+  }
+  const u=makeUtter(t);u.rate=bbRate();
+  u.onend=u.onerror=()=>{if(live()) step()};
+  speechSynthesis.speak(u);
+}
+$('bbPlay').onclick=()=>{if(reader&&reader.bible) stopReading();else bbRead(BB.vi||0)};
+$('bbStop').onclick=()=>{BB.vi=0;if(reader&&reader.bible) stopReading();else bbPaint();$('bibleScroll').scrollTo({top:0,behavior:'smooth'})};
 $('bibleBody').addEventListener('click',e=>{
+  const num=e.target.closest('[data-play]');
+  if(num&&!$('bbPlayBar').hidden){const i=bbParts().findIndex(x=>x.v===num.dataset.play);if(i>=0) bbRead(i);return}
+  if(reader&&reader.bible&&e.target.closest('[data-tw],[data-fn]')) stopReading();   // looking something up pauses
   const f=e.target.closest('[data-fn]');
   if(f) openSheet(bbT('Footnote','각주'),`<p class="bfntext" data-noi18n>${esc(f.dataset.fn)}</p>`);
 });
 
 // ---- ⋯ menu, upload, delete
 $('bbMore').onclick=()=>{
+  if(reader&&reader.bible) stopReading();
   const tr=BB.list&&BB.list.find(x=>x.id===BB.pos.t);
   openSheet(bbT('Bible','성경'),`<div class="qconfirm" data-noi18n><button class="btn block" id="bbmUp" type="button">${bbT('Upload a Bible','성경 업로드')}</button>${tr?`<button class="btn ghost block" id="bbmDel" type="button">${esc(bbT(`Delete “${tr.name}”`,`“${tr.name}” 삭제`))}</button>`:''}</div>`);
   $('bbmUp').onclick=bbUploadSheet;
