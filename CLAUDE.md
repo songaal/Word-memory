@@ -13,7 +13,7 @@ The app version is shown in the About card on the Me tab in `public/index.html`:
 3. **Minor (second digit)**: new user-facing feature (reset patch to 0). e.g. v1.0.x → v1.1.0
 4. **Date**: update to today's date in `YYYY/MM/DD` format every time.
 
-**Current version: v2.80.0 — 2027/01/02**
+**Current version: v2.81.0 — 2027/01/02**
 
 ## How to start a new session (read this first)
 
@@ -200,6 +200,7 @@ word-memory/
 - **Read aloud** (v2.76.0, `.bbplay` row, `bbRead`/`bbReadNext`, uses the shared `reader` with `bible:true` so `stopReading` stops it): verse by verse (`bbRun` wraps each verse in `span.bvs[data-v]` (not `.vs`: that is the video sentence row); headings and footnotes are not read), Google voice when a Google key is set else device voice, speed per device `wm.bbRate`. ⏸ keeps the verse, ■ goes back to the start, tapping a verse number reads from it; a word / footnote tap or ⋯ pauses. Stops at the end of the chapter. Play / stop / speed are shown for English text only.
 - **Read marks** (v2.80.0): under each chapter a checkbox `#bbChk` (I read this chapter) and **Reading map** (also in ⋯): `bbMap`/`bbMapPaint` sheet with all 66 books, one square per chapter (`BB_CHAPTERS`, 1189), filled = read, totals for OT/NT/all, tap a square to open it. Marks are per chapter, not per translation (`XT.bread`, synced through `/api/extra`).
 - **Sub-tabs are remembered** (v2.80.0): a bottom tab opens on the sub-tab used last (`wm.dictPane`, `wm.storyPane`, `wm.writePane`, `wm.spPane`, per device); a URL that names a screen still wins.
+- **Swipe** (v2.81.0): dragging the chapter sideways goes to the next (to the left) or previous chapter, crossing books; the text follows the finger (`touch-action:pan-y` on `#bibleScroll`). Ignored from the screen edges (24px, system back), with text selected, after a long hold, or when the move is mostly up-down.
 - The translation files are copyrighted: never commit them.
 
 ## Review schedule

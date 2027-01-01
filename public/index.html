@@ -978,6 +978,8 @@ body.tbhide #s-story:has(#pane-bible:not([hidden])) #storyBarEl{margin-top:calc(
 .bbmap .chs button{height:30px;padding:0;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--muted);font:800 11px var(--f-ui);cursor:pointer}
 .bbmap .chs button.on{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
 .bbmap .chs button.cur{outline:2px solid var(--accent);outline-offset:1px}
+#bibleScroll{touch-action:pan-y;overflow-x:hidden}
+#bibleScroll>.stack.bbback{transition:transform .2s ease,opacity .2s ease}
 .bbnav{display:flex;gap:10px}.bbnav .btn{flex:1;min-width:0;font-size:17px;padding:10px 6px;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bbfile{display:block;text-align:center}
 .seg{display:flex;background:var(--line);border-radius:14px;padding:3px;margin:0 var(--gutter-r) 8px var(--gutter-l)}
@@ -1358,7 +1360,7 @@ body.tbhide #s-story:has(#pane-bible:not([hidden])) #storyBarEl{margin-top:calc(
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.80.0</span> · <span class="version-date">2027/01/02</span></p>
+          <p class="note"><span class="version-tag">v2.81.0</span> · <span class="version-date">2027/01/02</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -6682,6 +6684,42 @@ $('bbB').onchange=()=>bbGo({b:$('bbB').value,c:1});
 $('bbC').onchange=()=>bbGo({c:+$('bbC').value});
 $('bbPrev').onclick=$('bbPrevTop').onclick=()=>{const p=bbStep(-1);if(p) bbGo(p)};
 $('bbNext').onclick=$('bbNextTop').onclick=()=>{const p=bbStep(1);if(p) bbGo(p)};
+// ---- swipe sideways for the previous / next chapter (the text follows the finger)
+(()=>{
+  const sc=$('bibleScroll'),page=sc.firstElementChild;
+  let s=null;   // {x, y, at, side: false until the move is clearly sideways}
+  const put=(dx,back)=>{page.classList.toggle('bbback',!!back);page.style.transform=dx?`translateX(${dx}px)`:'';page.style.opacity=dx?String(1-Math.min(.5,Math.abs(dx)/600)):''};
+  const drop=()=>{if(s&&s.side) put(0,true);s=null};
+  sc.addEventListener('touchstart',e=>{
+    const t=e.touches[0],sel=String(document.getSelection()||'');
+    // not with two fingers, not while text is selected, not from the screen edges (the system back gesture)
+    if(e.touches.length>1||sel||!sc.querySelector('.bibletext')||t.clientX<24||t.clientX>innerWidth-24) return drop();
+    s={x:t.clientX,y:t.clientY,at:Date.now(),dx:0,side:false};
+  },{passive:true});
+  sc.addEventListener('touchmove',e=>{
+    if(!s) return;
+    if(e.touches.length>1) return drop();
+    const t=e.touches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;
+    if(!s.side){
+      if(Math.abs(dx)<12&&Math.abs(dy)<12) return;
+      // up-down is a scroll; a move that starts after a long hold is a text selection
+      if(Math.abs(dx)<Math.abs(dy)*1.5||Date.now()-s.at>450){s=null;return}
+      s.side=true;
+    }
+    e.preventDefault();s.dx=dx;
+    put(bbStep(dx<0?1:-1)?dx:dx/4);   // stiff where there is no chapter that way
+  },{passive:false});
+  sc.addEventListener('touchend',()=>{
+    if(!s||!s.side){s=null;return}
+    const dx=s.dx,far=Math.abs(dx)>Math.min(90,sc.clientWidth*.25),flick=Math.abs(dx)>40&&Math.abs(dx)/(Date.now()-s.at)>.4;
+    const p=(far||flick)&&bbStep(dx<0?1:-1);
+    if(!p) return drop();
+    s=null;put(0);bbGo(p);
+    // the new chapter comes in from the side it was pulled from
+    put(dx<0?60:-60);page.offsetWidth;put(0,true);
+  });
+  sc.addEventListener('touchcancel',drop);
+})();
 // ---- read aloud, verse by verse (the app's Google voice when a Google key is set, else the device voice)
 function bbParts(){
   const by=new Map();
