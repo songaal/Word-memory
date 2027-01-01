@@ -921,7 +921,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
 .bbplay{display:flex;gap:8px;align-items:center;padding:0 var(--gutter-r) 10px var(--gutter-l);max-width:672px;width:100%;margin:0 auto;box-sizing:border-box}
 .bbplay .btn{flex:1;padding:9px 12px;margin:0}
 .bbplay select{height:42px;flex:0 0 76px;font:800 13px var(--f-ui);color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:0 4px}
-.bibletext .vs.reading{background:var(--accent-soft);border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.bibletext .bvs.reading{background:var(--accent-soft);border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .bibletext sup.bv[data-play]{cursor:pointer;padding:4px 2px}
 #bbT{flex:1.2 1 0}#bbB{flex:1.2 1 0}#bbC{flex:0 0 66px}.bbbar .hbtn{width:36px}
 .bibletext{font:400 19px/1.85 var(--f-word);color:var(--fg);word-break:keep-all;overflow-wrap:break-word}
@@ -1310,7 +1310,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.76.0</span> · <span class="version-date">2027/01/02</span></p>
+          <p class="note"><span class="version-tag">v2.76.1</span> · <span class="version-date">2027/01/02</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -6316,11 +6316,11 @@ function bbInline(n){
   }
   return kids();
 }
-// Inline content with each verse's text in a span.vs[data-v] (for read-aloud); a verse can run on into the next paragraph
+// Inline content with each verse's text in a span.bvs[data-v] (for read-aloud); a verse can run on into the next paragraph
 let bbVerse='';
 function bbRun(content){
   let html='',run='';
-  const flush=()=>{if(run) html+=bbVerse?`<span class="vs" data-v="${esc(bbVerse)}">${run}</span>`:run;run=''};
+  const flush=()=>{if(run) html+=bbVerse?`<span class="bvs" data-v="${esc(bbVerse)}">${run}</span>`:run;run=''};
   for(const c of content||[]){
     if(c&&c.type==='verse'){flush();bbVerse=String(c.number||'');html+=bbInline(c)}
     else run+=bbInline(c);
@@ -6449,7 +6449,7 @@ $('bbNext').onclick=()=>{const p=bbStep(1);if(p) bbGo(p)};
 // ---- read aloud, verse by verse (the app's Google voice when a Google key is set, else the device voice)
 function bbParts(){
   const by=new Map();
-  for(const el of $('bibleBody').querySelectorAll('.vs')){
+  for(const el of $('bibleBody').querySelectorAll('.bvs')){
     const c=el.cloneNode(true);c.querySelectorAll('.bfn').forEach(x=>x.remove());
     by.set(el.dataset.v,(by.get(el.dataset.v)||'')+' '+c.textContent);
   }
@@ -6463,7 +6463,7 @@ function bbPaint(){
   const on=!!(reader&&reader.bible),v=on?reader.parts[reader.i]&&reader.parts[reader.i].v:null;
   $('bbPlay').textContent=on?'⏸ '+bbT('Pause','일시정지'):'▶ '+bbT(BB.vi?'Resume':'Read aloud',BB.vi?'이어 읽기':'읽어주기');
   let first=null;
-  for(const el of $('bibleBody').querySelectorAll('.vs')){const hit=el.dataset.v===v;el.classList.toggle('reading',hit);if(hit&&!first) first=el}
+  for(const el of $('bibleBody').querySelectorAll('.bvs')){const hit=el.dataset.v===v;el.classList.toggle('reading',hit);if(hit&&!first) first=el}
   if(first){
     const sc=$('bibleScroll'),r=first.getBoundingClientRect(),sr=sc.getBoundingClientRect();
     if(r.top<sr.top+8||r.bottom>sr.bottom-sr.height*.25) sc.scrollTo({top:Math.max(0,sc.scrollTop+(r.top-sr.top)-sr.height*.2),behavior:'smooth'});
