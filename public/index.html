@@ -639,7 +639,8 @@ button.chip:active{filter:brightness(.92)}
 .storytext{font:400 18px/1.8 var(--f-word)}
 .storytext p{margin:0 0 14px}
 .storytext p:last-child{margin:0}
-.sw{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--accent);cursor:pointer;text-decoration:underline dotted 1.5px;text-underline-offset:4px}
+.sw{font-weight:700;color:var(--accent)}
+span.fill{cursor:default;text-decoration:none}div.ri{cursor:default}
 .storytext .fill{font-size:17px}
 .slist{display:flex;flex-direction:column;gap:10px}
 .si{display:grid;grid-template-columns:46px 1fr auto;gap:4px 12px;align-items:start;padding:14px;border:2px solid var(--line);border-bottom-width:4px;border-radius:18px;background:var(--card);text-align:left;cursor:pointer;width:100%}
@@ -918,12 +919,17 @@ html.vrd .vrbody{overflow:visible;min-height:0}
 .bbbar{display:flex;gap:6px;align-items:center;padding:0 var(--gutter-r) 10px var(--gutter-l);max-width:672px;width:100%;margin:0 auto;box-sizing:border-box}
 .bbbar select{min-width:0;height:42px;font:800 13px var(--f-ui);color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:0 2px;text-overflow:ellipsis}
 .bbbar select:disabled{opacity:.5}
-.bbplay{display:flex;gap:8px;align-items:center;padding:0 var(--gutter-r) 10px var(--gutter-l);max-width:672px;width:100%;margin:0 auto;box-sizing:border-box}
-.bbplay .btn{flex:1;padding:9px 12px;margin:0}
-.bbplay select{height:42px;flex:0 0 76px;font:800 13px var(--f-ui);color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:0 4px}
+.bbplay{display:flex;gap:6px;align-items:center;padding:0 var(--gutter-r) 10px var(--gutter-l);max-width:672px;width:100%;margin:0 auto;box-sizing:border-box}
+.bbplay .btn{flex:1 1 0;min-width:0;padding:9px 4px;margin:0;white-space:nowrap}
+.bbplay .hbtn{flex:0 0 40px}
+@media (max-width:360px){.bbplay .btn{font-size:12px;letter-spacing:0;text-transform:none}}
+.bbplay .bbmini{flex:0 0 32px;height:36px;padding:0;font:800 20px/1 var(--f-ui);color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.bbplay .bbmini:disabled{opacity:.35}
+.bbplay #bbPrevTop{margin-left:auto}
+.bbplay select{height:42px;flex:0 0 66px;font:800 13px var(--f-ui);color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:0 4px}
 .bibletext .bvs.reading{background:var(--accent-soft);border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .bibletext sup.bv[data-play]{cursor:pointer;padding:4px 2px}
-#bbT{flex:1.2 1 0}#bbB{flex:1.2 1 0}#bbC{flex:0 0 66px}.bbbar .hbtn{width:36px}
+#bbT{flex:.6 1 0}#bbB{flex:1.8 1 0}#bbC{flex:0 0 66px}.bbbar .hbtn{width:36px}
 .bibletext{font:400 19px/1.85 var(--f-word);color:var(--fg);word-break:keep-all;overflow-wrap:break-word}
 .bibletext h2{font:900 22px/1.3 var(--f-ui);margin:4px 0 14px}
 .bibletext p{margin:0 0 12px;text-indent:.6em}
@@ -1193,6 +1199,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
         <button class="btn" id="bbPlay" type="button"></button>
         <button class="hbtn" id="bbStop" type="button" aria-label="Stop"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
         <select id="bbRate" aria-label="Speed"></select>
+        <button class="bbmini" id="bbPrevTop" type="button" aria-label="Previous chapter">‹</button><button class="bbmini" id="bbNextTop" type="button" aria-label="Next chapter">›</button>
       </div>
       <div class="scroll" id="bibleScroll"><div class="stack" data-noi18n><div class="stack" id="bibleBody"></div>
         <div class="bbnav" id="bbNav" hidden><button class="btn ghost" id="bbPrev" type="button">‹</button><button class="btn ghost" id="bbNext" type="button">›</button></div></div></div>
@@ -1310,7 +1317,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.76.1</span> · <span class="version-date">2027/01/02</span></p>
+          <p class="note"><span class="version-tag">v2.77.0</span> · <span class="version-date">2027/01/02</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -5775,12 +5782,12 @@ function checkStoryTest(){
       <div class="splitbar"><div class="ok" style="width:${ok/total*100}%"></div><div class="no" style="width:${(total-ok)/total*100}%"></div></div>
     </div>
     <div class="row" style="gap:8px"><button class="hintbtn trbtn" id="srRead" type="button" aria-pressed="false">${SPK_ICON}<span>Listen</span></button><button class="hintbtn trbtn" id="srTr" type="button" aria-pressed="false">${TR_ICON}<span>Translate</span></button><span class="msg" id="srMsg" style="min-height:0"></span></div>
-    <div class="card" id="srCard"><div class="storytext">${storyHTML(s,(m,k)=>`<button class="fill ${res[k].ok?'ok':'no'}" type="button" data-pop="${esc(m.w)}">${esc(m.form)}</button>`)}</div></div>
-    ${misses.length?`<div class="label" style="padding-left:4px">Missed · tap to see the word</div>
-      <div class="rlist">${misses.map(r=>`<button class="ri" type="button" data-pop="${esc(r.m.w)}"><span class="mk no">✗</span><span class="top">${esc(r.m.form)}<span>${r.m.form.toLowerCase()!==r.m.w?esc(r.m.w):''}</span></span><span class="sent" style="font-style:normal">${r.v?`You wrote “${esc(r.v)}”`:'Left blank'}</span></button>`).join('')}</div>`:''}
+    <div class="card" id="srCard"><div class="storytext">${storyHTML(s,(m,k)=>`<span class="fill ${res[k].ok?'ok':'no'}">${esc(m.form)}</span>`)}</div></div>
+    ${misses.length?`<div class="label" style="padding-left:4px">Missed words</div>
+      <div class="rlist">${misses.map(r=>`<div class="ri"><span class="mk no">✗</span><span class="top">${esc(r.m.form)}<span>${r.m.form.toLowerCase()!==r.m.w?esc(r.m.w):''}</span></span><span class="sent" style="font-style:normal">${r.v?`You wrote “${esc(r.v)}”`:'Left blank'}</span></div>`).join('')}</div>`:''}
     <div class="split"><button class="btn ghost" id="stList" type="button">Back to stories</button><button class="btn" id="stAgain" type="button">Try again</button></div>`;
   const id=storyRun.id;
-  const fillFn=(m,k)=>`<button class="fill ${res[k].ok?'ok':'no'}" type="button" data-pop="${esc(m.w)}">${esc(m.form)}</button>`;
+  const fillFn=(m,k)=>`<span class="fill ${res[k].ok?'ok':'no'}">${esc(m.form)}</span>`;
   const RUI={body:'#srCard',scroll:'storyTestScroll',btn:'srRead'};
   $('srRead').onclick=()=>{if(reader&&reader.id===s.id&&readUI===RUI) stopReading();else startReading(s,RUI)};
   let trOn=false;
@@ -6299,7 +6306,7 @@ function bbChapter(doc,num){
   return out;
 }
 function bbInline(n){
-  if(typeof n==='string') return tapWordsHTML(n);
+  if(typeof n==='string') return esc(n);
   if(!n||typeof n!=='object') return '';
   const kids=()=>(n.content||[]).map(bbInline).join('');
   if(n.type==='verse') return `<sup class="bv" data-play="${esc(n.number||'')}">${esc(n.pubnumber||n.number||'')}</sup>`;
@@ -6328,7 +6335,7 @@ function bbRun(content){
   flush();return html;
 }
 function bbBlock(n){
-  if(typeof n==='string') return n.trim()?`<p>${tapWordsHTML(n)}</p>`:'';
+  if(typeof n==='string') return n.trim()?`<p>${esc(n)}</p>`:'';
   if(!n||typeof n!=='object') return '';
   const m=String(n.marker||'');
   if(n.type==='para'){
@@ -6347,7 +6354,14 @@ function bbBlock(n){
 
 // ---- data
 const bbSorted=tr=>[...tr.books].sort((a,b)=>(BB_ORDER.get(a.code)??99)-(BB_ORDER.get(b.code)??99));
-const bbName=b=>b.name||((BB_BOOKS[BB_ORDER.get(b.code)]||[])[LANG==='ko'?1:2]||b.code).replace(/_/g,' ');
+// Full book name from our table (a file may only carry an abbreviation like "REV"), in the translation's language
+function bbName(b){
+  const t=BB_BOOKS[BB_ORDER.get(b.code)],n=b.name||'';
+  if(!t) return n||b.code;
+  if(/[\uAC00-\uD7A3]/.test(n)) return t[1];
+  if(/[^\x00-\u024F\u2000-\u206F]/.test(n)) return n;   // another script: keep the file's own name
+  return (!n&&LANG==='ko'?t[1]:t[2]).replace(/_/g,' ');
+}
 const bbCacheKey=()=>'wm.bibles.'+BB.sub;
 function bbSetList(list){BB.list=list;lsSet(bbCacheKey(),JSON.stringify(list))}
 async function bbLoad(){
@@ -6408,7 +6422,7 @@ function renderBible(){
 }
 async function bbShow(tr,books,book,ch){
   const body=$('bibleBody'),key=tr.id+':'+book.code+':'+ch;
-  if(body.dataset.key===key&&body.querySelector('.bibletext')){$('bbNav').hidden=false;bbNavPaint(books,book,ch);return}
+  if(body.dataset.key===key&&body.querySelector('.bibletext')){$('bbNav').hidden=$('bbPlayBar').hidden=false;bbNavPaint(books,book,ch);return}
   if(reader&&reader.bible) stopReading();
   BB.vi=0;$('bbPlayBar').hidden=true;
   body.dataset.key=key;
@@ -6422,7 +6436,8 @@ async function bbShow(tr,books,book,ch){
     $('bbNav').hidden=false;bbNavPaint(books,book,ch);$('bibleScroll').scrollTop=0;
     const parts=bbParts(),all=parts.map(x=>x.t).join(' ');
     // read-aloud is for English text
-    $('bbPlayBar').hidden=!parts.length||(all.match(/[A-Za-z]/g)||[]).length<=(all.match(/[\uAC00-\uD7A3]/g)||[]).length;
+    $('bbPlay').hidden=$('bbStop').hidden=$('bbRate').hidden=!parts.length||(all.match(/[A-Za-z]/g)||[]).length<=(all.match(/[\uAC00-\uD7A3]/g)||[]).length;
+    $('bbPlayBar').hidden=false;
     bbPaint();
   }catch(e){
     if(body.dataset.key!==key) return;
@@ -6439,13 +6454,13 @@ function bbStep(d){
   if(c>=1&&c<=books[i].chapters) return {b:books[i].code,c};
   const n=books[i+d];return n?{b:n.code,c:d>0?1:n.chapters}:null;
 }
-function bbNavPaint(){$('bbPrev').disabled=!bbStep(-1);$('bbNext').disabled=!bbStep(1)}
+function bbNavPaint(){$('bbPrev').disabled=$('bbPrevTop').disabled=!bbStep(-1);$('bbNext').disabled=$('bbNextTop').disabled=!bbStep(1)}
 function bbGo(p){Object.assign(BB.pos,p);renderBible()}
 $('bbT').onchange=()=>bbGo({t:$('bbT').value});
 $('bbB').onchange=()=>bbGo({b:$('bbB').value,c:1});
 $('bbC').onchange=()=>bbGo({c:+$('bbC').value});
-$('bbPrev').onclick=()=>{const p=bbStep(-1);if(p) bbGo(p)};
-$('bbNext').onclick=()=>{const p=bbStep(1);if(p) bbGo(p)};
+$('bbPrev').onclick=$('bbPrevTop').onclick=()=>{const p=bbStep(-1);if(p) bbGo(p)};
+$('bbNext').onclick=$('bbNextTop').onclick=()=>{const p=bbStep(1);if(p) bbGo(p)};
 // ---- read aloud, verse by verse (the app's Google voice when a Google key is set, else the device voice)
 function bbParts(){
   const by=new Map();
@@ -6500,8 +6515,8 @@ $('bbPlay').onclick=()=>{if(reader&&reader.bible) stopReading();else bbRead(BB.v
 $('bbStop').onclick=()=>{BB.vi=0;if(reader&&reader.bible) stopReading();else bbPaint();$('bibleScroll').scrollTo({top:0,behavior:'smooth'})};
 $('bibleBody').addEventListener('click',e=>{
   const num=e.target.closest('[data-play]');
-  if(num&&!$('bbPlayBar').hidden){const i=bbParts().findIndex(x=>x.v===num.dataset.play);if(i>=0) bbRead(i);return}
-  if(reader&&reader.bible&&e.target.closest('[data-tw],[data-fn]')) stopReading();   // looking something up pauses
+  if(num&&!$('bbPlay').hidden){const i=bbParts().findIndex(x=>x.v===num.dataset.play);if(i>=0) bbRead(i);return}
+  if(reader&&reader.bible&&e.target.closest('[data-fn]')) stopReading();   // opening a footnote pauses
   const f=e.target.closest('[data-fn]');
   if(f) openSheet(bbT('Footnote','각주'),`<p class="bfntext" data-noi18n>${esc(f.dataset.fn)}</p>`);
 });
@@ -6844,8 +6859,8 @@ function renderStoryView(s){
   if(lv==='none'&&cfg.tr&&!(s.ko&&s.koSrc===s.text)&&trReady()&&!storyTrBusy&&!storyTrErr) setTimeout(()=>ensureStoryKo(s),0);
   if(lv!=='none'&&!chunksReady(s)&&!chunkJobs[s.id]&&!chunkErr) setTimeout(()=>loadChunks(s),0);
   let body;
-  if(lv==='none') body=`<div class="storytext${big}">${storyHTML(s,m=>`<button class="sw" type="button" data-pop="${esc(m.w)}">${esc(m.form)}</button>`,
-      cfg.tr&&s.ko&&s.koSrc===s.text?i=>s.ko[i]?`<div class="pko">${esc(s.ko[i])}</div>`:'':null,true)}</div>`;
+  if(lv==='none') body=`<div class="storytext${big}">${storyHTML(s,m=>`<b class="sw">${esc(m.form)}</b>`,
+      cfg.tr&&s.ko&&s.koSrc===s.text?i=>s.ko[i]?`<div class="pko">${esc(s.ko[i])}</div>`:'':null)}</div>`;
   else if(chunksReady(s)) body=`<div class="slashtext${cfg.tr?' tr':''}${big}" id="svSlash">${slashHTML(s,lv)}</div>`;
   else if(chunkJobs[s.id]) body=`<div class="empty" style="padding:18px 4px"><span class="spin"></span> <span>${esc(AI[aiProv()].name)} is splitting the story into chunks…</span><div class="note" id="svBusyN" style="margin-top:6px"></div></div>`;
   else body=`<div class="msg err">${esc(chunkErr||'Slash reading is not ready.')}</div><button class="btn ghost block" id="svRetry" type="button" style="margin-top:10px">Try again</button>`;
@@ -6858,7 +6873,7 @@ function renderStoryView(s){
       <span>Delete "${esc(s.title)}"?</span>
       <span class="row"><button class="btn ghost" id="svDelNo" type="button">Cancel</button><button class="btn" style="background:var(--bad);border-color:var(--bad)" id="svDelYes" type="button">Delete</button></span></div>`:''}
     <h2 class="stitle">${esc(s.title)}</h2>
-    <div class="note">${esc(fmtDay(s.created))} · ${plural(s.words.length,'study word')} · ${lv==='none'?'tap any word for its entry':'tap a chunk to play from there'}</div>
+    <div class="note">${esc(fmtDay(s.created))} · ${plural(s.words.length,'study word')}${lv==='none'?'':' · tap a chunk to play from there'}</div>
     <div class="svstick"><div class="rctl">
       <button class="ricon play" id="svRead" type="button" aria-label="Play">${PLAY_ICON}</button>
       <button class="ricon" id="svStop" type="button" aria-label="Stop">${STOP_ICON}</button>
@@ -6870,7 +6885,7 @@ function renderStoryView(s){
     <div class="card">${body}</div>
     <div class="card">
       <span class="label">Study words</span>
-      <div class="syn">${s.words.map(w=>`<button class="chip" type="button" data-pop="${esc(w)}" style="border:0;cursor:pointer">${esc(w)}</button>`).join('')}</div>
+      <div class="syn">${s.words.map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div>
     </div>
     <button class="btn block" id="svTest" type="button">Test this story</button>`;
   $('svBack').onclick=closeStoryView;
@@ -8685,7 +8700,7 @@ const I18N_KO={
 'Correct ·':'정답 ·','Not quite ·':'아쉬워요 ·','Answer shown ·':'정답 공개 ·','Back tomorrow':'내일 다시','Practice · schedule unchanged':'연습 · 일정 그대로',
 'Quit this test?':'테스트를 그만할까요?',"You haven't answered anything yet, so nothing will be saved.":'아직 푼 문제가 없어서 저장되는 건 없어요.',
 "Your answers in this story won't be checked or saved.":'이 스토리에 쓴 답은 채점되지도 저장되지도 않아요.','Test complete':'테스트 완료',
-'Retake test':'다시 테스트','Test these again':'이 문장들 다시 테스트','Answers · tap to see the word':'답 · 탭해서 단어 보기','Missed · tap to see the word':'틀린 단어 · 탭해서 보기',
+'Retake test':'다시 테스트','Test these again':'이 문장들 다시 테스트','Answers · tap to see the word':'답 · 탭해서 단어 보기','Missed words':'틀린 단어',
 'Every sentence moved to a longer review interval.':'모든 문장이 더 긴 복습 간격으로 넘어갔어요.','These sentences are no longer in your word list.':'이 문장들은 더 이상 단어 목록에 없어요.',
 'Left blank':'빈칸으로 둠',"I don't know. Show the answer":'모르겠어요. 정답 보기',"Show the word's entry":'단어 뜻 보기',
 // story test / list
@@ -8870,7 +8885,7 @@ const I18N_KO_RE=[
 [/^Looking up "(.+)"…$/,'“$1” 찾는 중…'],[/^Looking up (\d+) of (\d+)…$/,'$2개 중 $1번째 찾는 중…'],
 [/^– (.+): already in your list(?: as "(.+)")?$/,'– $1: 이미 목록에 있어요'],
 [/^Line (\d+) isn't valid JSON: (.+)$/,'$1번째 줄이 올바른 JSON이 아니에요: $2'],[/^"(.+)" has no example\/definition pairs$/,'“$1”에 예문/정의 쌍이 없어요'],
-[/^(.+) · (\d+) study words? · tap any word for its entry$/,'$1 · 공부할 단어 $2개 · 단어를 탭하면 뜻이 나와요'],
+[/^(.+) · (\d+) study words?$/,'$1 · 공부할 단어 $2개'],
 [/^(.+) is splitting the story into chunks…$/,'$1가 스토리를 끊어읽기 단위로 나누는 중…'],[/^(.+) could not split this story\. Try again\.$/,'$1가 이 스토리를 나누지 못했어요. 다시 시도해 주세요.'],
 [/^(.+) · (\d+) study words? · tap a chunk to play from there$/,'$1 · 공부할 단어 $2개 · 덩어리를 탭하면 거기서부터 읽어요'],
 [/^Write with (.+)$/,'$1로 쓰기'],[/^Write again with (.+)$/,'$1로 다시 쓰기'],
