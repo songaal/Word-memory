@@ -923,13 +923,20 @@ html.vrd .vrbody{overflow:visible;min-height:0}
 .bbplay .btn{flex:1 1 0;min-width:0;padding:9px 4px;margin:0;white-space:nowrap}
 .bbplay .hbtn{flex:0 0 40px}
 @media (max-width:360px){.bbplay .btn{font-size:12px;letter-spacing:0;text-transform:none}}
-.bbplay .bbmini{flex:0 0 32px;height:36px;padding:0;font:800 20px/1 var(--f-ui);color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:10px;cursor:pointer}
-.bbplay .bbmini:disabled{opacity:.35}
-.bbplay #bbPrevTop{margin-left:auto}
+.bbbar .bbmini{flex:0 0 30px;height:36px;padding:0;font:800 20px/1 var(--f-ui);color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.bbbar .bbmini:disabled{opacity:.35}
 .bbplay select{height:42px;flex:0 0 66px;font:800 13px var(--f-ui);color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:0 4px}
 .bibletext .bvs.reading{background:var(--accent-soft);border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .bibletext sup.bv[data-play]{cursor:pointer;padding:4px 2px}
-#bbT{flex:.6 1 0}#bbB{flex:1.8 1 0}#bbC{flex:0 0 66px}.bbbar .hbtn{width:36px}
+#bbT{flex:0 0 50px}#bbB{flex:1 1 0}#bbC{flex:0 0 62px}.bbbar .hbtn{flex:none;width:36px}
+.bbbar{gap:5px}
+@media (max-width:360px){#bbT{flex-basis:42px}#bbC{flex-basis:56px}}
+/* one verse per line: a line break before every verse number that doesn't start its paragraph */
+.bibletext.vlines p sup.bv:not(:first-child)::before{content:'\A';white-space:pre}
+.bibletext.vlines p{text-indent:0}
+/* scrolling down in the Bible hides the top rows (together with the tab bar); the play row stays while reading aloud */
+body.tbhide #s-story:has(#pane-bible:not([hidden])) :is(#storyBarEl,#storySeg,.bbbar),body.tbhide #pane-bible:not(.playing) .bbplay{display:none}
+body.tbhide #pane-bible:not([hidden]){padding-top:env(safe-area-inset-top,0px)}
 .bibletext{font:400 19px/1.85 var(--f-word);color:var(--fg);word-break:keep-all;overflow-wrap:break-word}
 .bibletext h2{font:900 22px/1.3 var(--f-ui);margin:4px 0 14px}
 .bibletext p{margin:0 0 12px;text-indent:.6em}
@@ -1193,13 +1200,13 @@ html.vrd .vrbody{overflow:visible;min-height:0}
         <select id="bbT" aria-label="Translation"></select>
         <select id="bbB" aria-label="Book"></select>
         <select id="bbC" aria-label="Chapter"></select>
+        <button class="bbmini" id="bbPrevTop" type="button" aria-label="Previous chapter">‹</button><button class="bbmini" id="bbNextTop" type="button" aria-label="Next chapter">›</button>
         <button class="hbtn" id="bbMore" type="button" aria-label="More"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
       </div>
       <div class="bbplay" id="bbPlayBar" data-noi18n hidden>
         <button class="btn" id="bbPlay" type="button"></button>
         <button class="hbtn" id="bbStop" type="button" aria-label="Stop"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
         <select id="bbRate" aria-label="Speed"></select>
-        <button class="bbmini" id="bbPrevTop" type="button" aria-label="Previous chapter">‹</button><button class="bbmini" id="bbNextTop" type="button" aria-label="Next chapter">›</button>
       </div>
       <div class="scroll" id="bibleScroll"><div class="stack" data-noi18n><div class="stack" id="bibleBody"></div>
         <div class="bbnav" id="bbNav" hidden><button class="btn ghost" id="bbPrev" type="button">‹</button><button class="btn ghost" id="bbNext" type="button">›</button></div></div></div>
@@ -1317,7 +1324,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.77.0</span> · <span class="version-date">2027/01/02</span></p>
+          <p class="note"><span class="version-tag">v2.78.0</span> · <span class="version-date">2027/01/02</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -2576,6 +2583,7 @@ function parseRoute(){
   const r={sp:tab==='speak'?'su':tab==='repeat'?'rp':'',tab:tab==='speak'?'repeat':urlInv(URL_TAB)[tab]||'home',id:q.get('id')||'',v:q.get('v')||'',s:parseInt(q.get('s'),10)||0,dict:'',story:'',write:'',page:''};
   if(r.tab==='dict') r.dict=old?URL_DICT_OLD[sub]||'list':urlInv(URL_DICT)[sub]||'list';
   if(r.tab==='story') r.story=sub==='test'||sub==='bible'?sub:'list';
+  if(r.story==='bible') r.bb={t:q.get('t'),b:q.get('b'),c:parseInt(q.get('c'),10)||0,lines:q.get('lines'),rate:q.get('rate')};
   if(r.tab==='write'&&(old?sub:true)) r.write=old?URL_WRITE_OLD[sub]||'':urlInv(URL_WRITE)[sub]||'tr';
   if(r.tab==='me') r.page=sub;
   if(r.tab==='video') r.read=sub==='read';
@@ -2586,7 +2594,7 @@ let urlReady=false,routeDone=false,routeStoryRetry=false;
 function urlNow(){
   if(curTab==='repeat'&&spPane==='su') return speakPath()?location.pathname:'/speak';
   const path=[URL_TAB[curTab]],q=new URLSearchParams();
-  if(curTab==='story'){if(storyPane!=='list') path.push(storyPane);else if(storyView) q.set('id',storyView)}
+  if(curTab==='story'){if(storyPane!=='list') path.push(storyPane);else if(storyView) q.set('id',storyView);if(storyPane==='bible') bbQuery(q)}
   else if(curTab==='dict') path.push(URL_DICT[dictPane]||'');
   else if(curTab==='video'&&V.vid){const rd=!$('vread').hidden;if(rd) path.push('read');q.set('v',V.vid);if(!rd&&V.sents.length&&V.cur>=0) q.set('s',V.cur+1)}
   else if(curTab==='write'){path.push(URL_WRITE[writePane]||'');if(writePane==='jn'&&JR&&!$('jread').hidden) q.set('id',JR.id)}
@@ -2600,7 +2608,8 @@ const urlFull=()=>location.origin+urlNow();
 // Changes that keep the screen (the selected video sentence, ?s=) replace instead of pushing.
 let urlApplying=false,urlLast=null,urlErr='';
 window.addEventListener('error',e=>{urlErr=(e.message||'error')+(e.lineno?' @'+e.lineno:'')});   // urlLast = the screen entry on top {u, st}: put back when back only closed a sheet or popup
-const urlKey=u=>u.replace(/[?&]s=\d+/,'').replace(/\?$/,'');
+// (the Bible's place and options, ?t=&b=&c=…, don't make a new history entry either)
+const urlKey=u=>u.replace(/^(\/story\/bible)\?.*$/,'$1').replace(/[?&]s=\d+/,'').replace(/\?$/,'');
 function urlMarks(){
   const m={};
   if(curTab==='video'&&V.vid) m.video=V.vid;
@@ -2626,7 +2635,7 @@ function routeApply(r){
     if(V.vid&&!(r.tab==='video'&&r.v===V.vid)) closeVideo();
     if(r.tab==='dict') dictPane=r.dict;
     if(r.tab==='story'){
-      storyPane=r.story;
+      storyPane=r.story;if(r.bb) bbFromUrl(r.bb);
       const sv=r.story==='list'&&r.id&&storyById(r.id)?r.id:null;
       if(sv!==storyView){stopReading();storyView=sv;storyConfirm=false;srPos=null}
     }
@@ -2652,6 +2661,7 @@ function routeBoot(){
   const r=ROUTE;curTab=TABS.includes(r.tab)?r.tab:'home';
   if(curTab==='dict') dictPane=r.dict;
   if(curTab==='story') storyPane=r.story;
+  if(r.bb) bbFromUrl(r.bb);
   if(curTab==='write'&&r.write){writePane=r.write;lsSet('wm.writePane',writePane)}
   if(curTab==='me') mePage='main';
   if(curTab==='repeat'&&r.sp) spPane=r.sp;
@@ -2695,7 +2705,7 @@ document.querySelectorAll('#s-dict .scroll:not(#testScroll), #s-story .scroll:no
     const max=el.scrollHeight-el.clientHeight, top=Math.max(0,Math.min(el.scrollTop,max)), d=top-last;
     if(Date.now()<tbIgnore){last=top;return}
     if(top<20) setTabbarHidden(false);
-    else if(d>8) setTabbarHidden(true);
+    else if(d>8){if(el.id!=='bibleScroll'||max>320) setTabbarHidden(true)}
     else if(d<-8&&top<max-2) setTabbarHidden(false);
     if(Math.abs(d)>8||top<20) last=top;
   },{passive:true});
@@ -6253,8 +6263,21 @@ const BB_BOOKS='GEN:창세기:Genesis EXO:출애굽기:Exodus LEV:레위기:Levi
 const BB_ORDER=new Map(BB_BOOKS.map((b,i)=>[b[0],i]));
 const BB_MAX=24*1024*1024;
 // BB: the translation list of the signed-in user (sub), books read this session (cache) and the place being read (pos {t,b,c})
-const BB={sub:null,list:null,loading:false,err:'',cache:new Map(),pos:lsJSON('wm.bible')||{},seq:0};
+const BB={chs:new Map(),sub:null,list:null,loading:false,err:'',cache:new Map(),pos:lsJSON('wm.bible')||{},seq:0};
 const bbT=(en,ko)=>LANG==='ko'?ko:en;
+const bbLines=()=>lsGet('wm.bbLines')==='1';
+// the place (translation, book, chapter) and options travel in the address: /story/bible?t=&b=&c=&lines=1&rate=
+function bbQuery(q){
+  const p=BB.pos;if(!p.t||!p.b) return;
+  q.set('t',p.t);q.set('b',p.b);if(p.c) q.set('c',p.c);
+  if(bbLines()) q.set('lines','1');
+  if(bbRate()!==.9) q.set('rate',bbRate());
+}
+function bbFromUrl(u){
+  if(u.t&&u.b){if(u.b!==BB.pos.b||u.c!==BB.pos.c) BB.pos.v='';Object.assign(BB.pos,{t:u.t,b:u.b,c:u.c||1});lsSet('wm.bible',JSON.stringify(BB.pos))}
+  if(u.lines!=null) lsSet('wm.bbLines',u.lines==='1'?'1':'0');
+  if(+u.rate>=.6&&+u.rate<=1.2) lsSet('wm.bbRate',+u.rate);
+}
 
 // ---- zip (read in the browser; the stored file stays zipped)
 function bbZipEntries(buf){
@@ -6280,6 +6303,47 @@ async function bbInflate(bytes,method){
 const bbParse=t=>JSON.parse(t.replace(/^\uFEFF/,''));
 
 // ---- USJ
+// Converters don't all write USJ the same way: "para:p"-style types, a chapter's text nested inside the chapter node,
+// text inside the verse node, verses outside any paragraph, numbers only in sid. bbNorm gives them all one flat shape.
+const bbHas=(n,test)=>typeof n==='object'&&n.content.some(x=>test(x)||bbHas(x,test));
+const BB_BLOCKS=/^(para|table|sidebar|book|chapter)$/;
+const bbIs=re=>x=>typeof x==='object'&&re.test(x.type);
+function bbClean(n){
+  if(typeof n==='string'||typeof n==='number') return String(n);
+  if(Array.isArray(n)) return {type:'group',content:bbKids(n)};
+  if(!n||typeof n!=='object') return '';
+  const [type,mk]=String(n.type||'').split(':'),c=n.content??n.text;
+  const o={...n,type,content:bbKids(Array.isArray(c)?c:c==null?[]:[c])};
+  if(!o.marker&&mk) o.marker=mk;
+  if(type==='chapter'||type==='verse'){
+    const own=o.content.length&&typeof o.content[0]==='string'&&/^\s*\d+\S{0,3}\s*$/.test(o.content[0])?o.content.shift().trim():'';
+    o.number=String(n.number??(own||(/(\d+)\s*$/.exec(String(n.sid||''))||[])[1]||''));
+  }
+  return o;
+}
+function bbKids(list){
+  return list.flatMap(x=>{const o=bbClean(x);return o.type==='verse'&&o.content.length?[{...o,content:[]},...o.content]:[o]});
+}
+function bbFlat(nodes,out){
+  let loose=null;
+  for(const n of nodes){
+    if(n.type==='chapter'){loose=null;out.push({...n,content:[]});bbFlat(n.content,out)}
+    else if(bbHas(n,bbIs(/^chapter$/))||(typeof n==='object'&&!BB_BLOCKS.test(n.type)&&n.content.some(bbIs(BB_BLOCKS)))){loose=null;bbFlat(n.content,out)}
+    else if(typeof n==='object'&&BB_BLOCKS.test(n.type)){loose=null;out.push(n)}
+    else{
+      if(!loose){if(typeof n==='string'&&!n.trim()) continue;loose={type:'para',marker:'p',content:[]};out.push(loose)}
+      loose.content.push(n);
+    }
+  }
+  return out;
+}
+function bbNorm(doc){
+  if(!doc||!Array.isArray(doc.content)) return doc;
+  const kinds={};
+  for(const n of doc.content){const k=typeof n==='string'?'text':String(n&&n.type);kinds[k]=(kinds[k]||0)+1}
+  return {type:doc.type,content:bbFlat(bbKids(doc.content),[]),kinds};
+}
+const bbMaxCh=doc=>doc.content.reduce((m,n)=>n.type==='chapter'?Math.max(m,parseInt(n.number,10)||0):m,0);
 const bbText=n=>typeof n==='string'?n:(n&&Array.isArray(n.content)?n.content.map(bbText).join(''):'');
 function bbBookInfo(doc){
   if(!doc||doc.type!=='USJ'||!Array.isArray(doc.content)) return null;
@@ -6349,6 +6413,7 @@ function bbBlock(n){
   }
   if(n.type==='table') return `<table>${(n.content||[]).map(r=>`<tr>${(r.content||[]).map(c=>`<td>${bbRun(c.content)}</td>`).join('')}</tr>`).join('')}</table>`;
   if(n.type==='sidebar') return (n.content||[]).map(bbBlock).join('');
+  if(n.type==='book'||n.type==='chapter') return '';
   const body=bbInline(n);return body?`<p>${body}</p>`:'';
 }
 
@@ -6365,7 +6430,7 @@ function bbName(b){
 const bbCacheKey=()=>'wm.bibles.'+BB.sub;
 function bbSetList(list){BB.list=list;lsSet(bbCacheKey(),JSON.stringify(list))}
 async function bbLoad(){
-  if(BB.sub!==user.sub){BB.sub=user.sub;BB.list=lsJSON(bbCacheKey());BB.cache.clear();BB.at=0}
+  if(BB.sub!==user.sub){BB.sub=user.sub;BB.list=lsJSON(bbCacheKey());BB.cache.clear(),BB.chs.clear();BB.at=0}
   if(BB.loading||Date.now()-BB.at<15000) return;
   BB.loading=true;BB.err='';const started=++BB.seq;
   try{
@@ -6384,7 +6449,7 @@ function bbBook(t,code){
     const p=(async()=>{
       const r=await api(`/api/bible/book?t=${encodeURIComponent(t)}&b=${encodeURIComponent(code)}`);
       if(!r.ok) throw new Error(r.status===404?bbT('The file was not found. Try again in a moment.','파일을 찾지 못했어요. 잠시 후 다시 해 보세요.'):bbT('Could not load this book.','이 책을 불러오지 못했어요.'));
-      return bbParse(await bbInflate(await r.arrayBuffer(),+r.headers.get('X-Zip-Method')));
+      return bbNorm(bbParse(await bbInflate(await r.arrayBuffer(),+r.headers.get('X-Zip-Method'))));
     })();
     BB.cache.set(k,p);p.catch(()=>BB.cache.delete(k));
   }
@@ -6412,17 +6477,23 @@ function renderBible(){
     $('bbFirst').onclick=bbUploadSheet;return;
   }
   const books=bbSorted(tr),book=books.find(x=>x.code===BB.pos.b)||books[0];
-  const ch=Math.max(book.chapters?1:0,Math.min(+BB.pos.c||1,book.chapters));
-  BB.pos={t:tr.id,b:book.code,c:ch};lsSet('wm.bible',JSON.stringify(BB.pos));
+  const nch=BB.chs.get(tr.id+':'+book.code)||book.chapters;   // the count read from the file itself wins
+  book.chapters=nch;
+  const ch=Math.max(nch?1:0,Math.min(+BB.pos.c||1,nch));
+  BB.pos={t:tr.id,b:book.code,c:ch||BB.pos.c,v:BB.pos.v||''};lsSet('wm.bible',JSON.stringify(BB.pos));
+  urlSync();
   $('bbT').disabled=$('bbB').disabled=$('bbC').disabled=false;
   $('bbT').innerHTML=bbOpts(BB.list,x=>x.id,x=>x.name);$('bbT').value=tr.id;
   $('bbB').innerHTML=bbOpts(books,x=>x.code,bbName);$('bbB').value=book.code;
-  $('bbC').innerHTML=bbOpts(Array.from({length:book.chapters},(_,i)=>i+1),x=>x,x=>bbT('Ch. '+x,x+'장'));$('bbC').value=ch;
+  $('bbC').innerHTML=bbOpts(Array.from({length:nch},(_,i)=>i+1),x=>x,x=>bbT('Ch. '+x,x+'장'));$('bbC').value=ch;
+  bbNavPaint();
   bbShow(tr,books,book,ch);
 }
 async function bbShow(tr,books,book,ch){
   const body=$('bibleBody'),key=tr.id+':'+book.code+':'+ch;
-  if(body.dataset.key===key&&body.querySelector('.bibletext')){$('bbNav').hidden=$('bbPlayBar').hidden=false;bbNavPaint(books,book,ch);return}
+  if(body.dataset.key===key&&body.querySelector('.bibletext')){
+    body.querySelector('.bibletext').classList.toggle('vlines',bbLines());
+    $('bbNav').hidden=false;$('bbPlayBar').hidden=$('bbPlay').hidden;bbPaint();if(!$('bibleScroll').scrollTop) bbRestore();return}
   if(reader&&reader.bible) stopReading();
   BB.vi=0;$('bbPlayBar').hidden=true;
   body.dataset.key=key;
@@ -6430,15 +6501,19 @@ async function bbShow(tr,books,book,ch){
   try{
     const doc=await bbBook(tr.id,book.code);
     if(body.dataset.key!==key) return;
+    const max=bbMaxCh(doc);
+    if(max&&max!==book.chapters){BB.chs.set(tr.id+':'+book.code,max);body.dataset.key='';renderBible();return}
     bbVerse='';
     const html=bbChapter(doc,ch).map(bbBlock).join('');
-    body.innerHTML=`<article class="bibletext"><h2>${esc(bbName(book))} ${ch||''}</h2>${html||`<p>${bbT('This chapter is empty.','이 장에는 내용이 없어요.')}</p>`}</article>`;
-    $('bbNav').hidden=false;bbNavPaint(books,book,ch);$('bibleScroll').scrollTop=0;
+    // when a chapter comes out empty, say what the file holds so the layout can be told from a screenshot
+    const empty=`<p>${bbT('This chapter is empty.','이 장에는 내용이 없어요.')}</p><p class="note">${esc(Object.entries(doc.kinds||{}).slice(0,8).map(([k,n])=>k+' ×'+n).join(', ')||JSON.stringify(doc).slice(0,120))}</p>`;
+    body.innerHTML=`<article class="bibletext${bbLines()?' vlines':''}"><h2>${esc(bbName(book))} ${ch||''}</h2>${html||empty}</article>`;
+    $('bbNav').hidden=false;bbNavPaint();$('bibleScroll').scrollTop=0;
     const parts=bbParts(),all=parts.map(x=>x.t).join(' ');
     // read-aloud is for English text
     $('bbPlay').hidden=$('bbStop').hidden=$('bbRate').hidden=!parts.length||(all.match(/[A-Za-z]/g)||[]).length<=(all.match(/[\uAC00-\uD7A3]/g)||[]).length;
-    $('bbPlayBar').hidden=false;
-    bbPaint();
+    $('bbPlayBar').hidden=$('bbPlay').hidden;
+    bbPaint();bbRestore();
   }catch(e){
     if(body.dataset.key!==key) return;
     body.dataset.key='';
@@ -6455,7 +6530,22 @@ function bbStep(d){
   const n=books[i+d];return n?{b:n.code,c:d>0?1:n.chapters}:null;
 }
 function bbNavPaint(){$('bbPrev').disabled=$('bbPrevTop').disabled=!bbStep(-1);$('bbNext').disabled=$('bbNextTop').disabled=!bbStep(1)}
-function bbGo(p){Object.assign(BB.pos,p);renderBible()}
+function bbGo(p){if(p.b||p.c) BB.pos.v='';Object.assign(BB.pos,p);setTabbarHidden(false);renderBible()}
+// the verse at the top of the screen is remembered, so coming back (or reloading) lands on it
+function bbRestore(){
+  const el=BB.pos.v&&$('bibleBody').querySelector(`.bvs[data-v="${CSS.escape(BB.pos.v)}"]`),sc=$('bibleScroll');
+  if(el){tbIgnore=Date.now()+350;sc.scrollTop+=el.getBoundingClientRect().top-sc.getBoundingClientRect().top-8}   // restoring doesn't hide the rows
+}
+let bbSaveT=0;
+$('bibleScroll').addEventListener('scroll',()=>{
+  clearTimeout(bbSaveT);
+  bbSaveT=setTimeout(()=>{
+    const sc=$('bibleScroll');if(!sc.offsetHeight||!sc.querySelector('.bibletext')) return;
+    const top=sc.getBoundingClientRect().top+12;
+    const el=sc.scrollTop>20&&[...sc.querySelectorAll('.bvs')].find(x=>x.getBoundingClientRect().bottom>top);
+    BB.pos.v=el?el.dataset.v:'';lsSet('wm.bible',JSON.stringify(BB.pos));
+  },250);
+},{passive:true});
 $('bbT').onchange=()=>bbGo({t:$('bbT').value});
 $('bbB').onchange=()=>bbGo({b:$('bbB').value,c:1});
 $('bbC').onchange=()=>bbGo({c:+$('bbC').value});
@@ -6473,9 +6563,10 @@ function bbParts(){
 const bbRate=()=>+lsGet('wm.bbRate')||.9;
 $('bbRate').innerHTML=[.6,.7,.8,.9,1,1.1,1.2].map(r=>`<option value="${r}">${r}×</option>`).join('');
 $('bbRate').value=bbRate();
-$('bbRate').onchange=()=>{lsSet('wm.bbRate',$('bbRate').value);if(reader&&reader.bible) gAudio.playbackRate=bbRate()};
+$('bbRate').onchange=()=>{lsSet('wm.bbRate',$('bbRate').value);urlSync();if(reader&&reader.bible) gAudio.playbackRate=bbRate()};
 function bbPaint(){
   const on=!!(reader&&reader.bible),v=on?reader.parts[reader.i]&&reader.parts[reader.i].v:null;
+  $('pane-bible').classList.toggle('playing',on);$('bbRate').value=bbRate();
   $('bbPlay').textContent=on?'⏸ '+bbT('Pause','일시정지'):'▶ '+bbT(BB.vi?'Resume':'Read aloud',BB.vi?'이어 읽기':'읽어주기');
   let first=null;
   for(const el of $('bibleBody').querySelectorAll('.bvs')){const hit=el.dataset.v===v;el.classList.toggle('reading',hit);if(hit&&!first) first=el}
@@ -6525,8 +6616,13 @@ $('bibleBody').addEventListener('click',e=>{
 $('bbMore').onclick=()=>{
   if(reader&&reader.bible) stopReading();
   const tr=BB.list&&BB.list.find(x=>x.id===BB.pos.t);
-  openSheet(bbT('Bible','성경'),`<div class="qconfirm" data-noi18n><button class="btn block" id="bbmUp" type="button">${bbT('Upload a Bible','성경 업로드')}</button>${tr?`<button class="btn ghost block" id="bbmDel" type="button">${esc(bbT(`Delete “${tr.name}”`,`“${tr.name}” 삭제`))}</button>`:''}</div>`);
+  openSheet(bbT('Bible','성경'),`<div class="qconfirm" data-noi18n><button class="btn ghost block" id="bbmLines" type="button" aria-pressed="${bbLines()}">${bbT('Verse per line','절 줄바꿈')}${bbLines()?' ✓':''}</button><button class="btn block" id="bbmUp" type="button">${bbT('Upload a Bible','성경 업로드')}</button>${tr?`<button class="btn ghost block" id="bbmDel" type="button">${esc(bbT(`Delete “${tr.name}”`,`“${tr.name}” 삭제`))}</button>`:''}</div>`);
   $('bbmUp').onclick=bbUploadSheet;
+  $('bbmLines').onclick=()=>{
+    lsSet('wm.bbLines',bbLines()?'0':'1');closeSheet();
+    const a=$('bibleBody').querySelector('.bibletext');if(a) a.classList.toggle('vlines',bbLines());
+    tbIgnore=Date.now()+350;bbRestore();urlSync();
+  };
   if(tr) $('bbmDel').onclick=async()=>{
     const b=$('bbmDel');
     if(!b.dataset.sure){b.dataset.sure='1';b.className='btn danger block';b.textContent=bbT('Tap again to delete','한 번 더 누르면 삭제해요');return}
@@ -6534,7 +6630,7 @@ $('bbMore').onclick=()=>{
     try{
       const r=await api('/api/bible?t='+encodeURIComponent(tr.id),{method:'DELETE'});
       if(!r.ok) throw new Error(r.status);
-      BB.seq++;bbSetList((await r.json()).list);BB.cache.clear();closeSheet();bbRedraw();
+      BB.seq++;bbSetList((await r.json()).list);BB.cache.clear(),BB.chs.clear();closeSheet();bbRedraw();
     }catch(e){b.disabled=false;toast(bbT('Could not delete.','삭제하지 못했어요.'))}
   };
 };
@@ -6561,7 +6657,7 @@ function bbUploadSheet(){
         try{
           if(e.locked||(e.method!==0&&e.method!==8)) throw 0;
           const v=new DataView(buf),start=e.off+30+v.getUint16(e.off+26,true)+v.getUint16(e.off+28,true);
-          info=bbBookInfo(bbParse(await bbInflate(buf.slice(start,start+e.size),e.method)));
+          info=bbBookInfo(bbNorm(bbParse(await bbInflate(buf.slice(start,start+e.size),e.method))));
         }catch(x){if(typeof DecompressionStream==='undefined') throw x}
         if(!live()) return;
         if(info&&!books.some(b=>b.code===info.code)) books.push({...info,off:e.off,size:e.size,method:e.method});
@@ -6584,7 +6680,7 @@ function bbUploadSheet(){
       const r=await fetch('/api/bible',{method:'POST',headers:{'Authorization':'Bearer '+session},body:form});
       if(!r.ok) throw new Error(r.status===409?bbT('You can keep up to 10 translations. Delete one first.','번역본은 10개까지예요. 하나를 지워 주세요.'):r.status===401?bbT('Please sign in again.','다시 로그인해 주세요.'):bbT('Could not upload.','업로드하지 못했어요.'));
       const d=await r.json();
-      BB.seq++;bbSetList(d.list);BB.cache.clear();BB.pos={t:d.id,b:BB.pos.b,c:BB.pos.c};
+      BB.seq++;bbSetList(d.list);BB.cache.clear(),BB.chs.clear();BB.pos={t:d.id,b:BB.pos.b,c:BB.pos.c};
       toast(bbT('Bible uploaded.','성경을 올렸어요.'));
       if(btn.isConnected) closeSheet();
       bbRedraw();
