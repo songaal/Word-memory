@@ -1340,7 +1340,7 @@ body.tbhide #s-story:has(#pane-bible:not([hidden])) #storyBarEl{margin-top:calc(
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.79.1</span> · <span class="version-date">2027/01/02</span></p>
+          <p class="note"><span class="version-tag">v2.79.2</span> · <span class="version-date">2027/01/02</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -2717,7 +2717,7 @@ function setTabbarHidden(h){
 }
 document.querySelectorAll('#s-dict .scroll:not(#testScroll), #s-story .scroll:not(#storyTestScroll), #vpane-list .scroll, #jnScroll').forEach(el=>{
   let last=0,deep=0;   // deep: where the last downward move ended
-  const back=el.id==='bibleScroll'?48:8;   // how far to scroll up before the rows return (the Bible asks for more)
+  const back=el.id==='bibleScroll'?96:8;   // how far to scroll up before the rows return (the Bible asks for more)
   el.addEventListener('scroll',()=>{
     const max=el.scrollHeight-el.clientHeight, top=Math.max(0,Math.min(el.scrollTop,max)), d=top-last;
     if(Date.now()<tbIgnore){last=deep=top;return}
