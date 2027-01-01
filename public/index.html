@@ -934,7 +934,15 @@ html.vrd .vrbody{overflow:visible;min-height:0}
 /* one verse per line: a line break before every verse number that doesn't start its paragraph */
 .bibletext.vlines p sup.bv:not(:first-child)::before{content:'\A';white-space:pre}
 .bibletext.vlines p{text-indent:0}
-/* scrolling down in the Bible hides the top rows (together with the tab bar); the play row stays while reading aloud */
+/* scrolling down in the Bible hides the top rows (together with the tab bar); one line of buttons floats over the text instead */
+.bbfloat{position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 8px);left:var(--gutter-l);right:var(--gutter-r);max-width:640px;margin:0 auto;display:flex;gap:6px;align-items:center;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(-12px);transition:opacity .28s ease,transform .28s ease,visibility .28s}
+body.tbhide .bbfloat{opacity:1;visibility:visible;transform:none}
+.bbfloat>*{pointer-events:auto;height:40px;box-sizing:border-box;font:800 13px var(--f-ui);color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:20px;box-shadow:0 2px 10px rgba(0,0,0,.16);cursor:pointer}
+.bbfloat>[hidden]{display:none}
+.bbftitle{min-width:0;margin-right:auto;padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bbfbtn{flex:0 0 40px;padding:0;display:flex;align-items:center;justify-content:center;color:var(--accent)}
+.bbfbtn svg{width:18px;height:18px}
+.bbfloat select{flex:0 0 64px;padding:0 6px;text-align:center}
 #storyBarEl{transition:margin-top .28s ease}
 #s-story:has(#pane-bible:not([hidden])){position:relative;overflow:hidden}
 #s-story:has(#pane-bible:not([hidden]))::before{content:'';position:absolute;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:2}
@@ -1210,6 +1218,12 @@ body.tbhide #s-story:has(#pane-bible:not([hidden])) #storyBarEl{margin-top:calc(
         <button class="hbtn" id="bbStop" type="button" aria-label="Stop"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
         <select id="bbRate" aria-label="Speed"></select>
       </div>
+      <div class="bbfloat" id="bbFloat" data-noi18n>
+        <button class="bbftitle" id="bbFTitle" type="button"></button>
+        <button class="bbfbtn" id="bbFPlay" type="button"></button>
+        <button class="bbfbtn" id="bbFStop" type="button" aria-label="Stop"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+        <select id="bbFRate" aria-label="Speed"></select>
+      </div>
       <div class="scroll" id="bibleScroll"><div class="stack" data-noi18n><div class="stack" id="bibleBody"></div>
         <div class="bbnav" id="bbNav" hidden><button class="btn ghost" id="bbPrev" type="button">‹</button><button class="btn ghost" id="bbNext" type="button">›</button></div></div></div>
     </div>
@@ -1326,7 +1340,7 @@ body.tbhide #s-story:has(#pane-bible:not([hidden])) #storyBarEl{margin-top:calc(
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.78.1</span> · <span class="version-date">2027/01/02</span></p>
+          <p class="note"><span class="version-tag">v2.79.0</span> · <span class="version-date">2027/01/02</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -6481,7 +6495,12 @@ function bbBook(t,code){
     const p=(async()=>{
       const r=await api(`/api/bible/book?t=${encodeURIComponent(t)}&b=${encodeURIComponent(code)}`);
       if(!r.ok) throw new Error(r.status===404?bbT('The file was not found. Try again in a moment.','파일을 찾지 못했어요. 잠시 후 다시 해 보세요.'):bbT('Could not load this book.','이 책을 불러오지 못했어요.'));
-      return bbNorm(bbParse(await bbInflate(await r.arrayBuffer(),+r.headers.get('X-Zip-Method'))));
+      const buf=await r.arrayBuffer(),parts=r.headers.get('X-Zip-Parts');
+      if(!parts) return bbNorm(bbParse(await bbInflate(buf,+r.headers.get('X-Zip-Method'))));
+      // one file per chapter: put them back together
+      let at=0;
+      const docs=await Promise.all(parts.split(',').map(x=>{const [size,method]=x.split('.').map(Number);return bbInflate(buf.slice(at,at+=size),method).then(bbParse)}));
+      return bbNorm({type:'USJ',content:docs.flatMap(d=>Array.isArray(d.content)?d.content:[])});
     })();
     BB.cache.set(k,p);p.catch(()=>BB.cache.delete(k));
   }
@@ -6493,7 +6512,7 @@ function bbOpts(list,val,label){return list.map(x=>`<option value="${esc(String(
 function bbGuest(){$('bbT').disabled=$('bbB').disabled=$('bbC').disabled=$('bbMore').disabled=true}
 function renderBible(){
   const body=$('bibleBody'),nav=$('bbNav');nav.hidden=true;
-  if(acct!=='cloud'||!BB.list||!BB.list.length){$('bbPlayBar').hidden=true;body.dataset.key=''}
+  if(acct!=='cloud'||!BB.list||!BB.list.length){$('bbPlayBar').hidden=true;body.dataset.key='';$('bbFloat').hidden=true}
   if(acct!=='cloud'){
     bbGuest();$('bbT').innerHTML=$('bbB').innerHTML=$('bbC').innerHTML='';
     body.innerHTML=`<div class="card empty">${bbT('Sign in to upload and read your own Bibles.','성경을 올리고 읽으려면 로그인해 주세요.')}<button class="btn" id="bbSign" type="button">${bbT('Sign in','로그인')}</button></div>`;
@@ -6529,7 +6548,7 @@ async function bbShow(tr,books,book,ch){
   if(reader&&reader.bible) stopReading();
   BB.vi=0;$('bbPlayBar').hidden=true;
   body.dataset.key=key;
-  body.innerHTML=`<div class="card empty">${bbT('Loading…','불러오는 중…')}</div>`;
+  body.innerHTML=`<div class="card empty">${bbT('Loading…','불러오는 중…')}</div>`;bbFloatPaint();
   try{
     const doc=await bbBook(tr.id,book.code);
     if(body.dataset.key!==key) return;
@@ -6544,7 +6563,7 @@ async function bbShow(tr,books,book,ch){
     const parts=bbParts(),all=parts.map(x=>x.t).join(' ');
     // read-aloud is for English text
     $('bbPlay').hidden=$('bbStop').hidden=$('bbRate').hidden=!parts.length||(all.match(/[A-Za-z]/g)||[]).length<=(all.match(/[\uAC00-\uD7A3]/g)||[]).length;
-    $('bbPlayBar').hidden=$('bbPlay').hidden;
+    $('bbPlayBar').hidden=$('bbPlay').hidden;$('bbFloat').hidden=false;
     bbPaint();bbRestore();
   }catch(e){
     if(body.dataset.key!==key) return;
@@ -6572,11 +6591,11 @@ function bbNavPaint(){
   }
 }
 function bbGo(p){if(p.b||p.c) BB.pos.v='';Object.assign(BB.pos,p);setTabbarHidden(false);renderBible()}
-// how far the rows above the chapter slide up (the play row stays while reading aloud; the notch stays clear)
+// how far the rows above the chapter slide up (the notch stays clear)
 function bbTopH(){
   if($('pane-bible').hidden) return;
   const bar=$('storyBarEl'),play=$('bbPlayBar');
-  const last=!play.hidden&&!$('pane-bible').classList.contains('playing')?play:document.querySelector('#pane-bible .bbbar');
+  const last=!play.hidden?play:document.querySelector('#pane-bible .bbbar');
   const inset=parseFloat(getComputedStyle($('s-story'),'::before').height)||0;
   const h=last.getBoundingClientRect().bottom-bar.getBoundingClientRect().top-inset;
   if(h>0) $('s-story').style.setProperty('--bbtop',h+'px');
@@ -6612,17 +6631,36 @@ function bbParts(){
 }
 const bbRate=()=>+lsGet('wm.bbRate')||.9;
 $('bbRate').innerHTML=[.6,.7,.8,.9,1,1.1,1.2].map(r=>`<option value="${r}">${r}×</option>`).join('');
-$('bbRate').value=bbRate();
-$('bbRate').onchange=()=>{lsSet('wm.bbRate',$('bbRate').value);urlSync();if(reader&&reader.bible) gAudio.playbackRate=bbRate()};
+$('bbFRate').innerHTML=$('bbRate').innerHTML;
+$('bbRate').value=$('bbFRate').value=bbRate();
+$('bbRate').onchange=$('bbFRate').onchange=e=>{lsSet('wm.bbRate',e.target.value);$('bbRate').value=$('bbFRate').value=bbRate();urlSync();if(reader&&reader.bible) gAudio.playbackRate=bbRate()};
+const BB_ICON={play:'<path d="M8 5.5v13l11-6.5z"/>',pause:'<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>'};
+// the floating line: where you are, and the same play / stop / speed as the row above
+function bbFloatPaint(){
+  const art=$('bibleBody').querySelector('.bibletext h2'),off=$('bbPlayBar').hidden,on=!!(reader&&reader.bible);
+  $('bbFTitle').hidden=!art;$('bbFTitle').textContent=art?art.textContent.trim():'';
+  $('bbFPlay').hidden=$('bbFStop').hidden=$('bbFRate').hidden=off;
+  $('bbFPlay').innerHTML=`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${BB_ICON[on?'pause':'play']}</svg>`;
+  $('bbFPlay').setAttribute('aria-label',on?bbT('Pause','일시정지'):bbT('Read aloud','읽어주기'));
+}
+$('bbFTitle').onclick=()=>setTabbarHidden(false);
+// from the floating line, a fresh start begins with the verse on screen, not the top of the chapter
+$('bbFPlay').onclick=()=>{
+  if((reader&&reader.bible)||BB.vi) return $('bbPlay').click();
+  const top=$('bibleScroll').getBoundingClientRect().top+56;
+  const el=[...$('bibleBody').querySelectorAll('.bvs')].find(x=>x.getBoundingClientRect().bottom>top);
+  bbRead(Math.max(0,el?bbParts().findIndex(x=>x.v===el.dataset.v):0));
+};
+$('bbFStop').onclick=()=>$('bbStop').click();
 function bbPaint(){
   const on=!!(reader&&reader.bible),v=on?reader.parts[reader.i]&&reader.parts[reader.i].v:null;
-  $('pane-bible').classList.toggle('playing',on);bbTopH();$('bbRate').value=bbRate();
+  bbTopH();bbFloatPaint();$('bbRate').value=$('bbFRate').value=bbRate();
   $('bbPlay').textContent=on?'⏸ '+bbT('Pause','일시정지'):'▶ '+bbT(BB.vi?'Resume':'Read aloud',BB.vi?'이어 읽기':'읽어주기');
   let first=null;
   for(const el of $('bibleBody').querySelectorAll('.bvs')){const hit=el.dataset.v===v;el.classList.toggle('reading',hit);if(hit&&!first) first=el}
   if(first){
     const sc=$('bibleScroll'),r=first.getBoundingClientRect(),sr=sc.getBoundingClientRect();
-    if(r.top<sr.top+8||r.bottom>sr.bottom-sr.height*.25) sc.scrollTo({top:Math.max(0,sc.scrollTop+(r.top-sr.top)-sr.height*.2),behavior:'smooth'});
+    if(r.top<sr.top+(tbHidden?56:8)||r.bottom>sr.bottom-sr.height*.25) tbIgnore=Date.now()+900,sc.scrollTo({top:Math.max(0,sc.scrollTop+(r.top-sr.top)-sr.height*.2),behavior:'smooth'});
   }
 }
 function bbRead(from){
@@ -6686,7 +6724,7 @@ $('bbMore').onclick=()=>{
 };
 function bbUploadSheet(){
   openSheet(bbT('Upload a Bible','성경 업로드'),`<div class="qconfirm" data-noi18n>
-    <p class="note">${bbT('A zip file with one USJ (.json) file per book. It is stored as it is, only for your account.','성경 한 권당 USJ(.json) 파일 하나씩 담은 zip이에요. 압축한 그대로 내 계정에만 저장돼요.')}</p>
+    <p class="note">${bbT('A zip file of USJ (.json) files, one per book or per chapter. It is stored as it is, only for your account.','USJ(.json) 파일을 담은 zip이에요. 권별, 장별 파일 모두 돼요. 압축한 그대로 내 계정에만 저장돼요.')}</p>
     <label class="btn ghost block bbfile">${bbT('Choose a zip file','zip 파일 선택')}<input type="file" id="bbFile" accept=".zip,application/zip" hidden></label>
     <div class="msg" id="bbMsg"></div>
     <input type="text" id="bbNameIn" maxlength="60" placeholder="${bbT('Translation name','번역본 이름')}" hidden>
@@ -6710,7 +6748,9 @@ function bbUploadSheet(){
           info=bbBookInfo(bbNorm(bbParse(await bbInflate(buf.slice(start,start+e.size),e.method))));
         }catch(x){if(typeof DecompressionStream==='undefined') throw x}
         if(!live()) return;
-        if(info&&!books.some(b=>b.code===info.code)) books.push({...info,off:e.off,size:e.size,method:e.method});
+        const same=info&&books.find(b=>b.code===info.code);   // one file per chapter: one book
+        if(same){same.chapters=Math.max(same.chapters,info.chapters);if(same.name===same.code) same.name=info.name}
+        else if(info) books.push({...info,off:e.off,size:e.size,method:e.method});
         else bad.push(e.name.split('/').pop());
       }
       if(!books.length) throw new Error(bbT('No USJ files were found in this zip.','이 zip에서 USJ 파일을 찾지 못했어요.'));
