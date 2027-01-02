@@ -601,13 +601,13 @@ async function putExtra(request, env) {
       score: Math.min(100, Math.max(0, Math.round(+x.score) || 0)), said: String(x.said || '').slice(0, 3000) });
   }
   const rtries = [...rtm.values()].sort((a, b) => a.at < b.at ? 1 : -1).slice(0, 500);
-  // Bible read marks {'GEN.1': [changed at, 1|0]}: per chapter, the later change wins
+  // Bible read marks {'GEN.1': [changed at, 1|0, day read?]}: per chapter, the later change wins
   const bread = {};
   for (const src of [cur.bread, body && body.bread]) {
     if (!src || typeof src !== 'object') continue;
     for (const [k, m] of Object.entries(src).slice(0, 2000)) {
       if (!/^[0-9A-Z]{3}\.\d{1,3}$/.test(k) || !Array.isArray(m) || !(m[0] > 0)) continue;
-      if (!bread[k] || m[0] >= bread[k][0]) bread[k] = [Number(m[0]), m[1] ? 1 : 0];
+      if (!bread[k] || m[0] >= bread[k][0]) bread[k] = [Number(m[0]), m[1] ? 1 : 0, ...(/^\d{4}-\d{2}-\d{2}$/.test(m[2]) ? [m[2]] : [])];
     }
   }
   const rec = { sentences, vtests, paused, rstories, rtries, bread, updatedAt: new Date().toISOString() };
