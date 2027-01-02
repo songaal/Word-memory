@@ -1425,7 +1425,7 @@ body.tbslow #storyBarEl,body.tbslow .tabbar{transition-duration:.9s}   /* a slow
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.87.1</span> · <span class="version-date">2027/01/02</span></p>
+          <p class="note"><span class="version-tag">v2.88.0</span> · <span class="version-date">2027/01/02</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -9358,6 +9358,69 @@ document.addEventListener('focusin',e=>{
 // ---------- native feel: no pinch/double-tap zoom ----------
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('touchmove',e=>{if(e.touches.length>1) e.preventDefault()},{passive:false});
+
+// ---- swipe a bottom sheet down to close it (every one, Speak Up's too: composedPath reaches into its shadow root)
+const swTyped=new WeakMap();   // text the user typed in a sheet: a swipe must not throw it away
+const swText=t=>t&&(t.tagName==='TEXTAREA'||t.tagName==='INPUT'&&/^(text|search|url|email|password|number)?$/.test(t.getAttribute('type')||''))&&!t.readOnly;
+document.addEventListener('beforeinput',e=>{const t=e.composedPath()[0];if(swText(t)){const r=swTyped.get(t);if(!r||r.last!==t.value) swTyped.set(t,{base:t.value,last:t.value})}},true);
+document.addEventListener('input',e=>{const t=e.composedPath()[0],r=swTyped.get(t);if(r) r.last=t.value},true);
+const swDirty=panel=>[...panel.querySelectorAll('textarea,input')].some(t=>{const r=swTyped.get(t);return !!r&&t.value===r.last&&t.value!==r.base});
+// the panel under the finger and the button that closes it
+function swFind(path){
+  for(const el of path){
+    if(!el.classList) continue;
+    if(el.classList.contains('sheet-panel')) return el.parentElement.classList.contains('hideback')?null:{panel:el,x:el.querySelector('.sheet-head .x')};   // .hideback hangs from the top
+    if(el.classList.contains('hintpop')) return {panel:el,x:el.querySelector('.hp-x')};
+    if(el.classList.contains('sheet')&&el.parentElement&&el.parentElement.classList.contains('overlay')){   // Speak Up
+      const o=el.parentElement;
+      return {panel:el,x:el.querySelector('#edCancel,#exClose,#sxfCancel,#stGridClose')||{click:()=>o.click()}};
+    }
+  }
+  return null;
+}
+let sw=null;
+function swMove(e){
+  if(!sw) return;
+  const t=e.touches[0],dx=t.clientX-sw.x0,dy=t.clientY-sw.y0;
+  if(e.touches.length>1) return swEnd(true);
+  if(!sw.on){
+    if(Math.abs(dx)<6&&Math.abs(dy)<6){if(dy>0&&e.cancelable) e.preventDefault();return}
+    if(dy<=0||Math.abs(dx)>dy) return swEnd(true);   // scrolling, or a sideways move
+    sw.on=true;sw.panel.getAnimations().forEach(a=>{try{a.finish()}catch(_){}});   // the opening slide would override the drag
+  }
+  if(e.cancelable) e.preventDefault();
+  const now=e.timeStamp;
+  if(now>sw.t) sw.v=(dy-sw.dy)/(now-sw.t);
+  sw.dy=Math.max(0,dy);sw.t=now;
+  sw.panel.style.transition='none';sw.panel.style.transform=`translateY(${sw.dy}px)`;
+}
+function swEnd(cancel){
+  const g=sw;sw=null;
+  document.removeEventListener('touchmove',swMove);
+  if(!g||!g.on) return;
+  const p=g.panel,close=cancel!==true&&!swDirty(p)&&(g.dy>Math.min(110,p.offsetHeight*.3)||g.dy>30&&g.v>.5);
+  p.style.transition='transform .18s ease-out';
+  p.style.transform=close?'translateY(100%)':'';
+  setTimeout(()=>{
+    if(close) g.x.click();
+    p.style.transition=p.style.transform='';
+  },190);
+}
+document.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1||sw) return;
+  const path=e.composedPath(),hit=swFind(path);
+  if(!hit||!hit.x) return;
+  for(const el of path){   // fields keep their own gestures; a list that is scrolled down scrolls back first
+    if(el.nodeType!==1) continue;
+    if(/^(TEXTAREA|INPUT|SELECT)$/.test(el.tagName)||el.isContentEditable||el.scrollTop>0) return;
+    if(el===hit.panel) break;
+  }
+  const t=e.touches[0];
+  sw={...hit,x0:t.clientX,y0:t.clientY,dy:0,t:e.timeStamp,v:0,on:false};
+  document.addEventListener('touchmove',swMove,{passive:false});
+},{passive:true});
+document.addEventListener('touchend',()=>swEnd(),{passive:true});
+document.addEventListener('touchcancel',()=>swEnd(true),{passive:true});
 
 // ---------- Korean dictionary (exact interface strings, then patterns) ----------
 const I18N_KO={
