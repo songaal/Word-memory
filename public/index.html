@@ -1007,26 +1007,41 @@ body.tbslow #storyBarEl,body.tbslow .tabbar{transition-duration:.9s}   /* a slow
 #bibleScroll{touch-action:pan-y;overflow-x:hidden}
 #bibleScroll>.stack.bbback{transition:transform .2s ease,opacity .2s ease}
 .bbnav{display:flex;gap:10px}.bbnav .btn{flex:1;min-width:0;font-size:17px;padding:10px 6px;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bbfile{display:block;text-align:center}
 .bbchev{width:20px;height:20px;flex:none;vertical-align:middle}
 .bbbar .bbmini{display:inline-flex;align-items:center;justify-content:center}
 .bbnav .btn{display:flex;align-items:center;justify-content:center;gap:4px}
 .bbnav .btn span{overflow:hidden;text-overflow:ellipsis}
-.btn.ghost.bbdel{color:var(--bad);border-color:var(--bad)}
-.bbdel svg{width:18px;height:18px;vertical-align:-4px;margin-right:6px}
 #bbBgmBtn svg,#bbFBgm svg{width:20px;height:20px}
 #bbBgmBtn span{display:none;margin-left:6px;font:800 14px var(--f-ui)}
 .bbplay:has(#bbPlay[hidden]) #bbBgmBtn{flex:1;display:flex;align-items:center;justify-content:center}
 .bbplay:has(#bbPlay[hidden]) #bbBgmBtn span{display:inline}
 #bbBgmBtn[aria-pressed="true"],#bbFBgm[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
 /* the background-music player stays in sight (YouTube's rule: at least 200×200) and can be dragged aside */
-.bgmrow{display:flex;gap:8px;align-items:stretch}
-.bgmrow .pick{flex:1;min-width:0;text-align:left;overflow:hidden;text-transform:none;letter-spacing:0}
-.bgmrow .pick small{display:block;color:var(--muted);font:700 12px var(--f-ui);text-transform:none}
-.bgmrow .pick[aria-pressed="true"]{border-color:var(--brand)}
-.bgmrow .try{flex:0 0 56px;padding:0;display:flex;align-items:center;justify-content:center}
-.bgmrow .try svg{width:20px;height:20px}
-.bgmhead{margin:6px 0 0;font:800 13px var(--f-ui);color:var(--muted)}
+/* grouped settings list (Bible ⚙ and background music) */
+.mlist{display:flex;flex-direction:column;gap:14px}
+.mgroup{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mrow{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:0 14px;border:0;background:none;color:inherit;font:700 15px/1.3 var(--f-ui);text-align:left;cursor:pointer}
+.mgroup>*+*{border-top:1px solid var(--line)}
+.mrow:active,.bgmrow .pick:active{background:var(--line)}
+.mrow svg{flex:none;width:20px;height:20px;color:var(--muted)}
+.mrow .lb{flex:1;min-width:0}
+.mrow .val{max-width:46%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--muted);font-weight:600;font-size:14px}
+.mrow .chev{width:16px;height:16px;margin-left:-6px;opacity:.6}
+.mrow .sw{flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:var(--line);transition:background .2s}
+.mrow .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.mrow[aria-checked="true"] .sw{background:var(--brand)}
+.mrow[aria-checked="true"] .sw::after{transform:translateX(18px)}
+.mrow.red,.mrow.red svg{color:var(--red)}
+.mrow.red.sure{background:var(--red);color:#fff}
+.mrow.red.sure svg{color:#fff}
+.bgmrow{display:flex;align-items:center}
+.bgmrow .try{flex:none;width:34px;height:34px;margin-left:12px;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:var(--line);color:var(--accent);cursor:pointer}
+.bgmrow .try svg{width:16px;height:16px}
+.bgmrow .try[data-on]{background:var(--accent);color:#fff}
+.bgmrow .pick{min-height:58px;padding-left:12px}
+.bgmrow .pick .lb small{display:block;color:var(--muted);font:600 12px var(--f-ui)}
+.bgmrow .pick .ok{width:20px;height:20px;color:var(--brand);visibility:hidden}
+.bgmrow .pick[aria-pressed="true"] .ok{visibility:visible}
 .rdtime{display:flex;align-items:center;gap:6px;height:36px;padding:0 10px;font:800 14px var(--f-ui);font-variant-numeric:tabular-nums;color:var(--muted);background:var(--card);border:2px solid var(--line);border-radius:18px;cursor:pointer}
 .rdtime[hidden]{display:none}
 .rdtime svg{width:18px;height:18px}
@@ -1414,7 +1429,7 @@ body.tbslow #storyBarEl,body.tbslow .tabbar{transition-duration:.9s}   /* a slow
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.86.0</span> · <span class="version-date">2027/01/02</span></p>
+          <p class="note"><span class="version-tag">v2.87.0</span> · <span class="version-date">2027/01/02</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -7097,7 +7112,6 @@ rdPaint();
 const BGM_TRACKS=[
   {id:'christian',name:'Christian',by:'Leberch',len:'2:04'},
   {id:'worship',name:'Uplifting Praise',by:'Alex Morgan',len:'3:05'},
-  {id:'healing',name:'Prayer for Healing',by:'AirGil Studio',len:'2:35'},
   {id:'tranquil',name:'Tranquil Prayer',by:'Lily of the Valley',len:'3:58'}
 ];
 let bgmOn=false,bgmAudio=null,bgmName='',bgmFile=null,bgmTry=null,bgmTryId='';
@@ -7127,19 +7141,24 @@ function bbBgmOnNow(){
 }
 $('bbBgmBtn').onclick=$('bbFBgm').onclick=()=>bgmOn?bbBgmOff():bbBgmOnNow();
 window.addEventListener('pagehide',bgmSave);
+const mIcon=(d,cls)=>`<svg${cls?' class="'+cls+'"':''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const M_ICON={lines:'M4 6h16M4 12h10M4 18h16',name:'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',music:'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm11-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
+  map:'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14',up:'M12 16V4M7 9l5-5 5 5M4 20h16',trash:'M4 7h16M10 4h4M6 7l1 13h10l1-13M10 11v5M14 11v5',plus:'M12 5v14M5 12h14'};
+const mRow=(attr,icon,label,end,cls)=>`<button class="mrow${cls?' '+cls:''}" type="button" ${attr}>${mIcon(M_ICON[icon])}<span class="lb">${label}</span>${end||''}</button>`;
+const mChev=()=>mIcon('m9 6 6 6-6 6','chev');
 // ---- the picker: ▶ listens to a track, tapping its name chooses it
 const BGM_PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
 const BGM_PAUSE='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
 function bgmTryStop(){if(bgmTry){bgmTry.pause();bgmTry=null}bgmTryId=''}
 function bgmTryPaint(){
-  for(const b of $('sheetBody').querySelectorAll('[data-try]')){const on=b.dataset.try===bgmTryId;b.innerHTML=on?BGM_PAUSE:BGM_PLAY;b.setAttribute('aria-label',on?bbT('Stop','정지'):bbT('Listen','들어 보기'))}
+  for(const b of $('sheetBody').querySelectorAll('[data-try]')){const on=b.dataset.try===bgmTryId;b.innerHTML=on?BGM_PAUSE:BGM_PLAY;b.toggleAttribute('data-on',on);b.setAttribute('aria-label',on?bbT('Stop','정지'):bbT('Listen','들어 보기'))}
 }
 function bgmSheet(){
   const was=bgmOn;bbBgmOff();bgmTryStop();
   const cur=bgmPickId();
   const rows=BGM_TRACKS.map(x=>({id:x.id,name:x.name,sub:x.by+' · '+x.len}));
   if(bgmFile) rows.push({id:'file',name:bgmName,sub:bbT('My file on this device','이 기기의 내 파일')});
-  openSheet(bbT('Background music','배경음악'),`<div class="qconfirm" data-noi18n>${rows.map(r=>`<div class="bgmrow"><button class="btn ghost pick" type="button" data-pick="${r.id}" aria-pressed="${r.id===cur}">${r.id===cur?'✓ ':''}${esc(r.name)}<small>${esc(r.sub)}</small></button><button class="btn ghost try" type="button" data-try="${r.id}"></button></div>`).join('')}<label class="btn ghost block bbfile">${bbT('Add my own file','내 파일 추가')}<input type="file" id="bbmMusic" accept="audio/*,.mp3,.m4a" hidden></label>${bgmFile?`<button class="btn ghost block" id="bbmMusicOff" type="button">${bbT('Remove my file','내 파일 지우기')}</button>`:''}</div>`);
+  openSheet(bbT('Background music','배경음악'),`<div class="mlist" data-noi18n><div class="mgroup">${rows.map(r=>`<div class="bgmrow"><button class="try" type="button" data-try="${r.id}"></button><button class="mrow pick" type="button" data-pick="${r.id}" aria-pressed="${r.id===cur}"><span class="lb">${esc(r.name)}<small>${esc(r.sub)}</small></span>${mIcon('m5 12.5 4.5 4.5L19 7.5','ok')}</button></div>`).join('')}</div><div class="mgroup"><label class="mrow">${mIcon(M_ICON.plus)}<span class="lb">${bbT('Add my own file','내 파일 추가')}</span><input type="file" id="bbmMusic" accept="audio/*,.mp3,.m4a" hidden></label>${bgmFile?mRow('id="bbmMusicOff"','trash',bbT('Remove my file','내 파일 지우기'),'','red'):''}</div></div>`);
   let resume=was;
   sheetOnClose=()=>{bgmTryStop();if(resume&&curTab==='story'&&storyPane==='bible') bbBgmOnNow()};
   bgmTryPaint();
@@ -7193,23 +7212,24 @@ bgmStore('readonly',s=>s.get('music')).then(r=>{
 bgmPaint();
 
 // ---- settings menu, upload, delete
-const BB_WARN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.5 20h19zM12 10v4.5M12 17.5v.1"/></svg>';
 $('bbMore').onclick=()=>{
   if(reader&&reader.bible) stopReading();
   const tr=BB.list&&BB.list.find(x=>x.id===BB.pos.t);
-  openSheet(bbT('Bible','성경'),`<div class="qconfirm" data-noi18n><button class="btn ghost block" id="bbmLines" type="button" aria-pressed="${bbLines()}">${bbT('Verse per line','절 줄바꿈')}${bbLines()?' ✓':''}</button><button class="btn ghost block" id="bbmYh" type="button" aria-pressed="${bbYahweh()}">${bbT('Show 여호와 as 야훼','여호와를 야훼로 표시')}${bbYahweh()?' ✓':''}</button><button class="btn ghost block" id="bbmMap" type="button">${bbT('Reading map','읽기 지도')}</button><button class="btn ghost block" id="bbmBgm" type="button">${bbT('Background music','배경음악 선택')}</button><button class="btn block" id="bbmUp" type="button">${bbT('Upload a Bible','성경 업로드')}</button>${tr?`<button class="btn ghost block bbdel" id="bbmDel" type="button">${BB_WARN}${esc(bbT(`Delete “${tr.name}”`,`“${tr.name}” 삭제`))}</button>`:''}</div>`);
+  const sw='<span class="sw"></span>',track=BGM_TRACKS.find(x=>x.id===bgmPickId());
+  openSheet(bbT('Bible','성경'),`<div class="mlist" data-noi18n><div class="mgroup">${mRow(`id="bbmLines" role="switch" aria-checked="${bbLines()}"`,'lines',bbT('Verse per line','절 줄바꿈'),sw)}${mRow(`id="bbmYh" role="switch" aria-checked="${bbYahweh()}"`,'name',bbT('Show 여호와 as 야훼','여호와를 야훼로 표시'),sw)}</div><div class="mgroup">${mRow('id="bbmBgm"','music',bbT('Background music','배경음악'),`<span class="val">${esc(track?track.name:bgmName)}</span>`+mChev())}${mRow('id="bbmMap"','map',bbT('Reading map','읽기 지도'),mChev())}</div><div class="mgroup">${mRow('id="bbmUp"','up',bbT('Upload a Bible','성경 업로드'),mChev())}${tr?mRow('id="bbmDel"','trash',esc(bbT(`Delete “${tr.name}”`,`“${tr.name}” 삭제`)),'','red'):''}</div></div>`);
   $('bbmUp').onclick=bbUploadSheet;
   $('bbmBgm').onclick=bgmSheet;
-  $('bbmYh').onclick=()=>{lsSet('wm.bbYahweh',bbYahweh()?'0':'1');closeSheet();$('bibleBody').dataset.key='';renderBible()};
   $('bbmMap').onclick=()=>{closeSheet();bbMap()};
+  const flip=(id,on)=>$(id).setAttribute('aria-checked',on);   // switches keep the sheet open
+  $('bbmYh').onclick=()=>{lsSet('wm.bbYahweh',bbYahweh()?'0':'1');flip('bbmYh',bbYahweh());$('bibleBody').dataset.key='';renderBible()};
   $('bbmLines').onclick=()=>{
-    lsSet('wm.bbLines',bbLines()?'0':'1');closeSheet();
+    lsSet('wm.bbLines',bbLines()?'0':'1');flip('bbmLines',bbLines());
     const a=$('bibleBody').querySelector('.bibletext');if(a) a.classList.toggle('vlines',bbLines());
     tbIgnore=Date.now()+350;bbRestore();urlSync();
   };
   if(tr) $('bbmDel').onclick=async()=>{
     const b=$('bbmDel');
-    if(!b.dataset.sure){b.dataset.sure='1';b.className='btn danger block bbdel';b.textContent='⚠ '+bbT('Tap again to delete','한 번 더 누르면 삭제해요');return}
+    if(!b.dataset.sure){b.dataset.sure='1';b.classList.add('sure');b.querySelector('.lb').textContent=bbT('Tap again to delete','한 번 더 누르면 삭제해요');return}
     b.disabled=true;
     try{
       const r=await api('/api/bible?t='+encodeURIComponent(tr.id),{method:'DELETE'});
