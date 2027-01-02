@@ -13,7 +13,7 @@ The app version is shown in the About card on the Me tab in `public/index.html`:
 3. **Minor (second digit)**: new user-facing feature (reset patch to 0). e.g. v1.0.x → v1.1.0
 4. **Date**: update to today's date in `YYYY/MM/DD` format every time.
 
-**Current version: v2.82.0 — 2027/01/02**
+**Current version: v2.83.0 — 2027/01/02**
 
 ## How to start a new session (read this first)
 
@@ -202,6 +202,7 @@ word-memory/
 - **Sub-tabs are remembered** (v2.80.0): a bottom tab opens on the sub-tab used last (`wm.dictPane`, `wm.storyPane`, `wm.writePane`, `wm.spPane`, per device); a URL that names a screen still wins.
 - **Swipe** (v2.81.0): dragging the chapter sideways goes to the next (to the left) or previous chapter, crossing books; the text follows the finger (`touch-action:pan-y` on `#bibleScroll`). Ignored from the screen edges (24px, system back), with text selected, after a long hold, or when the move is mostly up-down.
 - **v2.82.0**: on touch devices (`pointer:coarse`) the top ‹ › are hidden (swipe). **Words of Jesus** are red: from the file's `wj` marks, else (`bbWjPaint`) from the verse table `BB_WJ` (built from the public-domain WEB's `\wj`); a partly spoken verse colours the quoted text, or 개역-style what follows 이르시되, and nothing when neither is found. **Footnotes** show a label above the `*` on mouse hover (`bbTipShow`; tap still opens the sheet). **Introduction** (`bbIntro`, `i…` paragraphs) sits above chapter 1. The read box has a **date** (`#bbDate`, today by default, past dates allowed); old marks use the day they were ticked. **Reading map** has Chapters | Calendar (`bbCalPaint`, `wm.bbMapView`). The hidden rows return by scroll speed (`bbScrollBars`: slow 480px with a slow slide, flick 48px); this replaces the 96px above.
+- **v2.83.0**: the ⋯ button is now a **gear** (`#bbMore`); its menu has **Show 여호와 as 야훼** (`bbYh`, on by default, `wm.bbYahweh`) and a red Delete with a warning icon. Read box (label 읽었음) and Reading map share one line. Verse numbers have a larger touch area (padding cancelled by negative margins). ‹ › are drawn SVG chevrons (`bbChev`). **Background music** (`#bbBgmBtn`, `#bbFBgm`, `BGM_ID`): a YouTube track in a visible, draggable 200×200 player (`.bbmusic`; keep it visible, YouTube's rule), resumes from `wm.bbBgmT`, repeats, and stops on leaving the Bible screen. The play row now shows for every language.
 - The translation files are copyrighted: never commit them.
 
 ## Review schedule

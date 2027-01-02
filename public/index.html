@@ -927,7 +927,7 @@ html.vrd .vrbody{overflow:visible;min-height:0}
 .bbbar .bbmini:disabled{opacity:.35}
 .bbplay select{height:42px;flex:0 0 66px;font:800 13px var(--f-ui);color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:0 4px}
 .bibletext .bvs.reading{background:var(--accent-soft);border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.bibletext sup.bv[data-play]{cursor:pointer;padding:4px 2px}
+.bibletext sup.bv[data-play]{cursor:pointer;position:relative;padding:12px 11px;margin:0 -8px 0 -11px}
 #bbT{flex:0 0 78px}#bbB{flex:1 1 0}#bbC{flex:0 0 50px}.bbbar .hbtn{flex:none;width:36px}
 .bbbar{gap:5px}
 @media (max-width:360px){#bbT{flex-basis:58px}#bbC{flex-basis:46px}}
@@ -960,7 +960,7 @@ body.tbhide #s-story:has(#pane-bible:not([hidden])) #storyBarEl{margin-top:calc(
 .bibletext sup.bv{font:800 11px var(--f-ui);color:var(--accent);margin-right:3px;-webkit-user-select:none;user-select:none}
 .bibletext .bfn{border:0;background:none;padding:0 3px;color:var(--accent);font:900 15px var(--f-ui);vertical-align:super;cursor:pointer;text-indent:0}
 .bibletext .bc-wj{color:#d32626}@media (prefers-color-scheme:dark){.bibletext .bc-wj{color:#ff7b72}}
-@media (pointer:coarse){.bbbar .bbmini{display:none}}   /* phones swipe between chapters */
+@media (pointer:coarse){.bbbar .bbmini{display:none!important}}   /* phones swipe between chapters */
 .bbtip{position:fixed;z-index:90;max-width:min(320px,calc(100vw - 16px));box-sizing:border-box;padding:8px 11px;border-radius:10px;background:var(--fg);color:var(--bg);font:600 14px/1.5 var(--f-ui);white-space:pre-line;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 .bbtip[hidden]{display:none}
 .bintro{margin:0 0 18px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);font-size:16px;line-height:1.75}
@@ -970,7 +970,8 @@ body.tbhide #s-story:has(#pane-bible:not([hidden])) #storyBarEl{margin-top:calc(
 body.tbslow #storyBarEl,body.tbslow .tabbar{transition-duration:.9s}   /* a slow scroll up brings the rows back slowly */.bibletext .bc-nd,.bibletext .bc-sc{font-variant:small-caps}.bibletext .bc-add,.bibletext .bc-it,.bibletext .bc-qs{font-style:italic}.bibletext .bc-bd{font-weight:700}.bibletext .bc-bdit{font-weight:700;font-style:italic}
 .bibletext table{border-collapse:collapse;margin:0 0 12px}.bibletext td{border:1px solid var(--line);padding:4px 8px;vertical-align:top}
 .bfntext{margin:0;font:500 17px/1.6 var(--f-word)}
-.bbdone{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.bbdone{display:flex;gap:8px;margin-bottom:12px}
+.bbread{flex:1;min-width:0}.bbdone label{white-space:nowrap}.bbdone>.btn{white-space:nowrap;padding:10px 12px}
 .bbread{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 8px 0 14px;border:2px solid var(--line);border-radius:14px;background:var(--card)}
 .bbread:has(:checked){border-color:var(--brand);color:var(--brand)}
 .bbdate{position:relative;flex:none;padding:6px 10px;border-radius:10px;background:var(--line);color:var(--fg);font:800 13px var(--f-ui)}
@@ -988,7 +989,7 @@ body.tbslow #storyBarEl,body.tbslow .tabbar{transition-duration:.9s}   /* a slow
 .bbday button{margin:0 6px 6px 0;padding:6px 12px;border:2px solid var(--line);border-radius:999px;background:var(--card);color:var(--fg);font:800 13px var(--f-ui);cursor:pointer}
 .bbdone label{flex:1;display:flex;align-items:center;gap:10px;min-height:42px;font:800 15px var(--f-ui);cursor:pointer}
 .bbdone input{width:22px;height:22px;flex:none;accent-color:var(--brand)}
-.bbdone .btn{flex:none;font-size:14px;padding:10px 14px;text-transform:none}
+.bbdone>.btn{flex:none;font-size:14px;padding:10px 14px;text-transform:none}
 .bbmap h3{font:900 15px var(--f-ui);margin:18px 0 8px}
 .bbmap .sum{font:800 14px var(--f-ui);margin:0}
 .bbmap .meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0 2px}
@@ -1004,6 +1005,24 @@ body.tbslow #storyBarEl,body.tbslow .tabbar{transition-duration:.9s}   /* a slow
 #bibleScroll>.stack.bbback{transition:transform .2s ease,opacity .2s ease}
 .bbnav{display:flex;gap:10px}.bbnav .btn{flex:1;min-width:0;font-size:17px;padding:10px 6px;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bbfile{display:block;text-align:center}
+.bbchev{width:20px;height:20px;flex:none;vertical-align:middle}
+.bbbar .bbmini{display:inline-flex;align-items:center;justify-content:center}
+.bbnav .btn{display:flex;align-items:center;justify-content:center;gap:4px}
+.bbnav .btn span{overflow:hidden;text-overflow:ellipsis}
+.btn.ghost.bbdel{color:var(--bad);border-color:var(--bad)}
+.bbdel svg{width:18px;height:18px;vertical-align:-4px;margin-right:6px}
+#bbBgmBtn svg,#bbFBgm svg{width:20px;height:20px}
+#bbBgmBtn span{display:none;margin-left:6px;font:800 14px var(--f-ui)}
+.bbplay:has(#bbPlay[hidden]) #bbBgmBtn{flex:1;display:flex;align-items:center;justify-content:center}
+.bbplay:has(#bbPlay[hidden]) #bbBgmBtn span{display:inline}
+#bbBgmBtn[aria-pressed="true"],#bbFBgm[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+/* the background-music player stays in sight (YouTube's rule: at least 200×200) and can be dragged aside */
+.bbmusic{position:fixed;z-index:40;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);width:200px;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.bbmusic[hidden]{display:none}
+.bbmusic .hd{display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 10px;height:30px;font:800 12px var(--f-ui);color:var(--muted);cursor:grab;touch-action:none}
+.bbmusic .hd button{border:0;background:none;color:var(--muted);font:800 15px var(--f-ui);width:32px;height:30px;cursor:pointer}
+.bbmusic .vid,.bbmusic iframe{display:block;width:200px;height:200px;border:0}
+body.bbbgm #bibleScroll>.stack{padding-bottom:260px}
 .seg{display:flex;background:var(--line);border-radius:14px;padding:3px;margin:0 var(--gutter-r) 8px var(--gutter-l)}
 .seg button{flex:1;border:0;background:none;border-radius:11px;padding:7px 0;font:800 14px var(--f-ui);color:var(--muted);cursor:pointer}
 .seg button[aria-selected="true"]{background:var(--card);color:var(--accent);box-shadow:0 2px 0 var(--line-d)}
@@ -1250,19 +1269,21 @@ body.tbslow #storyBarEl,body.tbslow .tabbar{transition-duration:.9s}   /* a slow
         <select id="bbT" aria-label="Translation"></select>
         <select id="bbB" aria-label="Book"></select>
         <select id="bbC" aria-label="Chapter"></select>
-        <button class="bbmini" id="bbPrevTop" type="button" aria-label="Previous chapter">‹</button><button class="bbmini" id="bbNextTop" type="button" aria-label="Next chapter">›</button>
-        <button class="hbtn" id="bbMore" type="button" aria-label="More"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+        <button class="bbmini" id="bbPrevTop" type="button" aria-label="Previous chapter"><svg class="bbchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="bbmini" id="bbNextTop" type="button" aria-label="Next chapter"><svg class="bbchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button class="hbtn" id="bbMore" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       </div>
       <div class="bbplay" id="bbPlayBar" data-noi18n hidden>
         <button class="btn" id="bbPlay" type="button"></button>
         <button class="hbtn" id="bbStop" type="button" aria-label="Stop"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
         <select id="bbRate" aria-label="Speed"></select>
+        <button class="hbtn" id="bbBgmBtn" type="button" aria-pressed="false" aria-label="배경음악"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>배경음악</span></button>
       </div>
       <div class="bbfloat" id="bbFloat" data-noi18n>
         <button class="bbftitle" id="bbFTitle" type="button"></button>
         <button class="bbfbtn" id="bbFPlay" type="button"></button>
         <button class="bbfbtn" id="bbFStop" type="button" aria-label="Stop"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
         <select id="bbFRate" aria-label="Speed"></select>
+        <button class="bbfbtn" id="bbFBgm" type="button" aria-pressed="false" aria-label="배경음악"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
       </div>
       <div class="scroll" id="bibleScroll"><div class="stack" data-noi18n><div class="stack" id="bibleBody"></div>
         <div id="bbNav" hidden>
@@ -1382,7 +1403,7 @@ body.tbslow #storyBarEl,body.tbslow .tabbar{transition-duration:.9s}   /* a slow
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.82.0</span> · <span class="version-date">2027/01/02</span></p>
+          <p class="note"><span class="version-tag">v2.83.0</span> · <span class="version-date">2027/01/02</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -2802,6 +2823,7 @@ function show(name){
 }
 function showIn(name){
   if(name!==curTab) stopReading();
+  if(name!=='story') bbBgmOff();
   setTabbarHidden(false);
   if(name!=='dict') listSel=null;
   if(name!=='story') hideStoryHint();
@@ -5714,6 +5736,7 @@ function renderStoryTab(){
   lsSet('wm.storyPane',storyPane);
   for(const k of ['bible','list','test']) $('sseg-'+k).setAttribute('aria-selected',storyPane===k);
   $('pane-bible').hidden=storyPane!=='bible';
+  if(storyPane!=='bible') bbBgmOff();
   $('pane-story').hidden=storyPane!=='list';$('pane-stest').hidden=storyPane!=='test';
   if(storyPane==='test'){testPane='story';tbScreenIs('stest');renderTestTab()}
   else{$('storySeg').hidden=false;if(!storyRun||storyRun.done) setQuit(null);hideStoryHint();if(storyPane==='bible'){tbScreenIs('bible');renderBible()}else renderStories()}
@@ -6353,6 +6376,10 @@ const BB_BOOKS='GEN:창세기:Genesis EXO:출애굽기:Exodus LEV:레위기:Levi
   .split(' ').map(x=>x.split(':'));
 const BB_ORDER=new Map(BB_BOOKS.map((b,i)=>[b[0],i]));
 const BB_MAX=24*1024*1024;
+const bbChev=d=>`<svg class="bbchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7'}"/></svg>`;
+// 여호와 shown as 야훼 (on unless turned off; both end in a vowel, so the particles stay right)
+const bbYahweh=()=>lsGet('wm.bbYahweh')!=='0';
+const bbYh=t=>bbYahweh()?t.replace(/여호와/g,'야훼'):t;
 // BB: the translation list of the signed-in user (sub), books read this session (cache) and the place being read (pos {t,b,c})
 const BB={chs:new Map(),sub:null,list:null,loading:false,err:'',cache:new Map(),pos:lsJSON('wm.bible')||{},seq:0};
 const bbT=(en,ko)=>LANG==='ko'?ko:en;
@@ -6491,14 +6518,14 @@ function bbChapter(doc,num){
   return out;
 }
 function bbInline(n){
-  if(typeof n==='string') return esc(n);
+  if(typeof n==='string') return esc(bbYh(n));
   if(!n||typeof n!=='object') return '';
   const kids=()=>(n.content||[]).map(bbInline).join('');
   if(n.type==='verse') return `<sup class="bv" data-play="${esc(n.number||'')}">${esc(n.pubnumber||n.number||'')}</sup>`;
   if(n.type==='note'){
     if(n.marker!=='f'&&n.marker!=='fe') return '';
     const t=(n.content||[]).filter(x=>!(x&&(x.marker==='fr'||x.marker==='fv'))).map(bbText).join('').trim();
-    return t?`<button class="bfn" type="button" aria-label="${bbT('Footnote','각주')}" data-fn="${esc(t)}">*</button>`:'';
+    return t?`<button class="bfn" type="button" aria-label="${bbT('Footnote','각주')}" data-fn="${esc(bbYh(t))}">*</button>`:'';
   }
   if(n.type==='figure'||n.type==='ms') return '';
   if(n.type==='optbreak') return ' ';
@@ -6520,7 +6547,7 @@ function bbRun(content){
   flush();return html;
 }
 function bbBlock(n){
-  if(typeof n==='string') return n.trim()?`<p>${esc(n)}</p>`:'';
+  if(typeof n==='string') return n.trim()?`<p>${esc(bbYh(n))}</p>`:'';
   if(!n||typeof n!=='object') return '';
   const m=String(n.marker||'');
   if(n.type==='para'){
@@ -6689,7 +6716,7 @@ async function bbShow(tr,books,book,ch){
   const body=$('bibleBody'),key=tr.id+':'+book.code+':'+ch;
   if(body.dataset.key===key&&body.querySelector('.bibletext')){
     body.querySelector('.bibletext').classList.toggle('vlines',bbLines());
-    $('bbNav').hidden=false;$('bbPlayBar').hidden=$('bbPlay').hidden;bbPaint();if(!$('bibleScroll').scrollTop) bbRestore();return}
+    $('bbNav').hidden=false;$('bbPlayBar').hidden=false;bbPaint();if(!$('bibleScroll').scrollTop) bbRestore();return}
   if(reader&&reader.bible) stopReading();
   BB.vi=0;$('bbPlayBar').hidden=true;
   body.dataset.key=key;
@@ -6710,7 +6737,7 @@ async function bbShow(tr,books,book,ch){
     const parts=bbParts(),all=parts.map(x=>x.t).join(' ');
     // read-aloud is for English text
     $('bbPlay').hidden=$('bbStop').hidden=$('bbRate').hidden=!parts.length||(all.match(/[A-Za-z]/g)||[]).length<=(all.match(/[\uAC00-\uD7A3]/g)||[]).length;
-    $('bbPlayBar').hidden=$('bbPlay').hidden;$('bbFloat').hidden=false;
+    $('bbPlayBar').hidden=false;$('bbFloat').hidden=false;
     bbPaint();bbRestore();
   }catch(e){
     if(body.dataset.key!==key) return;
@@ -6735,7 +6762,7 @@ function bbNavPaint(){
     const p=bbStep(d),book=p&&p.b!==BB.pos.b&&tr.books.find(x=>x.code===p.b);
     const label=p?(book?bbName(book)+' ':'')+(p.c||''):'';
     $(id).disabled=$(id+'Top').disabled=!p;
-    $(id).textContent=d<0?'‹ '+label:label+' ›';
+    $(id).innerHTML=d<0?bbChev(-1)+`<span>${esc(label)}</span>`:`<span>${esc(label)}</span>`+bbChev(1);
   }
 }
 // ---- read marks: {'GEN.1':[changed at, 1|0]} in the account's extra data, shared by every translation
@@ -6752,7 +6779,7 @@ function bbDay(){
 }
 function bbDonePaint(){
   $('bbChk').checked=bbIsRead(BB.pos.b,BB.pos.c);
-  $('bbChkT').textContent=bbT('I read this chapter','이 장 읽었어요');
+  $('bbChkT').textContent=bbT('Read','읽었음');
   const day=bbDay();
   $('bbDateT').textContent=bbDayLabel(day);$('bbDate').value=day;$('bbDate').max=bbYmd(Date.now());
   $('bbDate').setAttribute('aria-label',bbT('Date read','읽은 날짜'));
@@ -6824,7 +6851,7 @@ function bbCalPaint(box){
     return `<button type="button" data-day="${d}" class="${n?'r'+(n>=5?3:n>=2?2:1):''}${d===today?' now':''}${d===BB.calDay?' sel':''}" aria-label="${esc(bbDayLabel(d)+(n?' — '+bbDayText(days[d]):''))}">${i+1}</button>`;
   }).join('');
   const sel=BB.calDay.startsWith(BB.calMonth)?BB.calDay:'';
-  box.innerHTML=`<div class="bbcalhead"><button type="button" data-month="-1" aria-label="${bbT('Previous month','이전 달')}">‹</button><span>${esc(title)}</span><button type="button" data-month="1" aria-label="${bbT('Next month','다음 달')}">›</button></div>`+
+  box.innerHTML=`<div class="bbcalhead"><button type="button" data-month="-1" aria-label="${bbT('Previous month','이전 달')}">${bbChev(-1)}</button><span>${esc(title)}</span><button type="button" data-month="1" aria-label="${bbT('Next month','다음 달')}">${bbChev(1)}</button></div>`+
     `<p class="sum">${bbT(`${month.length} days · ${month.reduce((p,d)=>p+count(d),0)} chapters`,`${month.length}일 · ${month.reduce((p,d)=>p+count(d),0)}장 읽음`)}</p>`+
     `<div class="bbcal">${(LANG==='ko'?'일월화수목금토':'SMTWTFS').split('').map(w=>`<i>${w}</i>`).join('')}${'<span></span>'.repeat(first)}${cells}</div>`+
     (sel?`<div class="bbday"><b>${esc(bbDayLabel(sel))}</b>${(days[sel]||[]).flatMap(b=>b.chapters.map(c=>`<button type="button" data-go="${b.code}.${c}">${esc(b.name)} ${c}${bbT('','장')}</button>`)).join('')||`<span class="note">${bbT('Nothing read on this day.','이 날은 읽은 기록이 없어요.')}</span>`}</div>`:'');
@@ -6935,9 +6962,9 @@ $('bbRate').onchange=$('bbFRate').onchange=e=>{lsSet('wm.bbRate',e.target.value)
 const BB_ICON={play:'<path d="M8 5.5v13l11-6.5z"/>',pause:'<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>'};
 // the floating line: where you are, and the same play / stop / speed as the row above
 function bbFloatPaint(){
-  const art=$('bibleBody').querySelector('.bibletext h2'),off=$('bbPlayBar').hidden,on=!!(reader&&reader.bible);
+  const art=$('bibleBody').querySelector('.bibletext h2'),off=$('bbPlayBar').hidden||$('bbPlay').hidden,on=!!(reader&&reader.bible);
   $('bbFTitle').hidden=!art;$('bbFTitle').textContent=art?art.textContent.trim():'';
-  $('bbFPlay').hidden=$('bbFStop').hidden=$('bbFRate').hidden=off;
+  $('bbFPlay').hidden=$('bbFStop').hidden=$('bbFRate').hidden=off;$('bbFBgm').hidden=$('bbPlayBar').hidden;
   $('bbFPlay').innerHTML=`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${BB_ICON[on?'pause':'play']}</svg>`;
   $('bbFPlay').setAttribute('aria-label',on?bbT('Pause','일시정지'):bbT('Read aloud','읽어주기'));
 }
@@ -6998,12 +7025,59 @@ $('bibleBody').addEventListener('click',e=>{
   if(f) openSheet(bbT('Footnote','각주'),`<p class="bfntext" data-noi18n>${esc(f.dataset.fn)}</p>`);
 });
 
-// ---- ⋯ menu, upload, delete
+// ---- background music: one YouTube track, resumed where it stopped and repeated from the start at the end
+const BGM_ID='DG49aNX_ya8';
+let bgm=null,bgmOn=false,bgmReady=false,bgmBox=null,bgmTimer=0;
+const bgmSave=()=>{if(!bgmReady) return;const t=bgm.getCurrentTime(),len=bgm.getDuration();if(t>0) lsSet('wm.bbBgmT',len&&t>len-3?0:Math.floor(t))};
+function bgmPaint(){
+  for(const id of ['bbBgmBtn','bbFBgm']){$(id).setAttribute('aria-pressed',bgmOn);$(id).setAttribute('aria-label',bgmOn?bbT('Music off','배경음악 끄기'):bbT('Background music','배경음악 켜기'))}
+  $('bbBgmBtn').querySelector('span').textContent=bbT('Music','배경음악');
+  document.body.classList.toggle('bbbgm',bgmOn);
+}
+function bbBgmOff(){
+  if(!bgmOn) return;
+  bgmOn=false;clearInterval(bgmTimer);bgmSave();
+  if(bgmReady) bgm.pauseVideo();
+  bgmBox.hidden=true;bgmPaint();
+}
+function bgmMakeBox(){
+  bgmBox=document.createElement('div');bgmBox.className='bbmusic';bgmBox.setAttribute('data-noi18n','');
+  bgmBox.innerHTML=`<div class="hd"><span>♪ ${bbT('Music','배경음악')}</span><button type="button" aria-label="${bbT('Music off','배경음악 끄기')}">✕</button></div><div class="vid"><div></div></div>`;
+  document.body.append(bgmBox);
+  bgmBox.querySelector('button').onclick=bbBgmOff;
+  const hd=bgmBox.querySelector('.hd');let d=null;
+  hd.onpointerdown=e=>{if(e.target.closest('button')) return;const r=bgmBox.getBoundingClientRect();d={x:e.clientX-r.left,y:e.clientY-r.top};hd.setPointerCapture(e.pointerId)};
+  hd.onpointermove=e=>{
+    if(!d) return;
+    Object.assign(bgmBox.style,{left:Math.max(0,Math.min(innerWidth-bgmBox.offsetWidth,e.clientX-d.x))+'px',top:Math.max(0,Math.min(innerHeight-bgmBox.offsetHeight,e.clientY-d.y))+'px',right:'auto',bottom:'auto'});
+  };
+  hd.onpointerup=hd.onpointercancel=()=>{d=null};
+}
+async function bbBgmOnNow(){
+  bgmOn=true;if(!bgmBox) bgmMakeBox();
+  bgmBox.hidden=false;bgmPaint();
+  clearInterval(bgmTimer);bgmTimer=setInterval(()=>{if(bgmReady&&bgm.getPlayerState()===1) bgmSave()},3000);
+  if(bgm){if(bgmReady) bgm.playVideo();return}
+  try{await vYTReady()}catch(e){bbBgmOff();toast(bbT('Could not load the YouTube player.','YouTube 플레이어를 불러오지 못했어요.'));return}
+  if(bgm) return;
+  bgm=new YT.Player(bgmBox.querySelector('.vid>div'),{videoId:BGM_ID,width:200,height:200,playerVars:{playsinline:1,rel:0,start:+lsGet('wm.bbBgmT')||0},events:{
+    onReady:()=>{bgmReady=true;if(bgmOn) bgm.playVideo()},
+    onStateChange:e=>{if(e.data===0){lsSet('wm.bbBgmT',0);if(bgmOn){bgm.seekTo(0,true);bgm.playVideo()}}else if(e.data===2) bgmSave()},
+    onError:()=>{toast(bbT('This music could not be played.','이 음악은 재생할 수 없어요.'));bbBgmOff()}
+  }});
+}
+$('bbBgmBtn').onclick=$('bbFBgm').onclick=()=>bgmOn?bbBgmOff():bbBgmOnNow();
+window.addEventListener('pagehide',bgmSave);
+bgmPaint();
+
+// ---- settings menu, upload, delete
+const BB_WARN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.5 20h19zM12 10v4.5M12 17.5v.1"/></svg>';
 $('bbMore').onclick=()=>{
   if(reader&&reader.bible) stopReading();
   const tr=BB.list&&BB.list.find(x=>x.id===BB.pos.t);
-  openSheet(bbT('Bible','성경'),`<div class="qconfirm" data-noi18n><button class="btn ghost block" id="bbmLines" type="button" aria-pressed="${bbLines()}">${bbT('Verse per line','절 줄바꿈')}${bbLines()?' ✓':''}</button><button class="btn ghost block" id="bbmMap" type="button">${bbT('Reading map','읽기 지도')}</button><button class="btn block" id="bbmUp" type="button">${bbT('Upload a Bible','성경 업로드')}</button>${tr?`<button class="btn ghost block" id="bbmDel" type="button">${esc(bbT(`Delete “${tr.name}”`,`“${tr.name}” 삭제`))}</button>`:''}</div>`);
+  openSheet(bbT('Bible','성경'),`<div class="qconfirm" data-noi18n><button class="btn ghost block" id="bbmLines" type="button" aria-pressed="${bbLines()}">${bbT('Verse per line','절 줄바꿈')}${bbLines()?' ✓':''}</button><button class="btn ghost block" id="bbmYh" type="button" aria-pressed="${bbYahweh()}">${bbT('Show 여호와 as 야훼','여호와를 야훼로 표시')}${bbYahweh()?' ✓':''}</button><button class="btn ghost block" id="bbmMap" type="button">${bbT('Reading map','읽기 지도')}</button><button class="btn block" id="bbmUp" type="button">${bbT('Upload a Bible','성경 업로드')}</button>${tr?`<button class="btn ghost block bbdel" id="bbmDel" type="button">${BB_WARN}${esc(bbT(`Delete “${tr.name}”`,`“${tr.name}” 삭제`))}</button>`:''}</div>`);
   $('bbmUp').onclick=bbUploadSheet;
+  $('bbmYh').onclick=()=>{lsSet('wm.bbYahweh',bbYahweh()?'0':'1');closeSheet();$('bibleBody').dataset.key='';renderBible()};
   $('bbmMap').onclick=()=>{closeSheet();bbMap()};
   $('bbmLines').onclick=()=>{
     lsSet('wm.bbLines',bbLines()?'0':'1');closeSheet();
@@ -7012,7 +7086,7 @@ $('bbMore').onclick=()=>{
   };
   if(tr) $('bbmDel').onclick=async()=>{
     const b=$('bbmDel');
-    if(!b.dataset.sure){b.dataset.sure='1';b.className='btn danger block';b.textContent=bbT('Tap again to delete','한 번 더 누르면 삭제해요');return}
+    if(!b.dataset.sure){b.dataset.sure='1';b.className='btn danger block bbdel';b.textContent='⚠ '+bbT('Tap again to delete','한 번 더 누르면 삭제해요');return}
     b.disabled=true;
     try{
       const r=await api('/api/bible?t='+encodeURIComponent(tr.id),{method:'DELETE'});
