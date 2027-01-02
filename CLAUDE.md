@@ -13,7 +13,7 @@ The app version is shown in the About card on the Me tab in `public/index.html`:
 3. **Minor (second digit)**: new user-facing feature (reset patch to 0). e.g. v1.0.x → v1.1.0
 4. **Date**: update to today's date in `YYYY/MM/DD` format every time.
 
-**Current version: v2.85.0 — 2027/01/02**
+**Current version: v2.86.0 — 2027/01/02**
 
 ## How to start a new session (read this first)
 
@@ -28,6 +28,7 @@ word-memory/
 ├── public/                 static files served by the Worker (ASSETS)
 │   ├── index.html          THE app: all HTML, CSS and JS in one file (~5,300 lines), no build step
 │   ├── manifest.json       PWA manifest (name "Word Story", icons, standalone)
+│   ├── bgm/                Bible background music tracks (mp3)
 │   ├── icons/              icon.svg (source) → icon-192.png, icon-512.png, apple-touch-icon.png
 │   └── speakup/            Speak Up (Speak tab): ES modules, view.html, style.css (see "Speak tab")
 ├── src/
@@ -205,6 +206,7 @@ word-memory/
 - **v2.83.0**: the ⋯ button is now a **gear** (`#bbMore`); its menu has **Show 여호와 as 야훼** (`bbYh`, on by default, `wm.bbYahweh`) and a red Delete with a warning icon. Read box (label 읽었음) and Reading map share one line. Verse numbers have a larger touch area (padding cancelled by negative margins). ‹ › are drawn SVG chevrons (`bbChev`). **Background music** (`#bbBgmBtn`, `#bbFBgm`, `BGM_ID`): a YouTube track in a visible, draggable 200×200 player (`.bbmusic`; keep it visible, YouTube's rule), resumes from `wm.bbBgmT`, repeats, and stops on leaving the Bible screen. The play row now shows for every language.
 - **v2.84.0**: the translation / book / chapter selects centre their text. **Reading timer** `#rdTime` in the Reading title bar (Bible sub-tab only; `rdOn`, `rdPaint`, `rdOff`): counts while the app is visible, shown in 30-second steps, also in `#bbFloat` (`#bbFTime`); leaving the Bible screen switches it off. **Own background music**: ⚙ → Background music file keeps one audio file on this device (IndexedDB `wm-bgm`, `bgmPick`/`bgmDrop`, position `wm.bbBgmF`); it plays with no player on screen. Without a file the visible YouTube player is used (never hide it).
 - **v2.85.0**: **Home Bible card** (`bibleHome`/`bibleHomeHTML` in `home`, shown once a Bible is uploaded, no progress bar): next unread chapter after the latest read mark (`#homeBible` opens it), days read in a row (from the read dates; yesterday still counts until today is read) and chapters read.
+- **v2.86.0 (replaces the background-music notes above: YouTube is gone)**: four tracks in `public/bgm/<id>.mp3` (128 kbps), listed in `BGM_TRACKS`, served by `GET /api/bgm/<id>` (`bgm` in `src/index.js`, Range support for iPhone). ⚙ → **Background music** (`bgmSheet`): ▶ listens, tapping a name chooses; the user's own file (IndexedDB `wm-bgm`) is one more row. Per device `wm.bbBgm` (id or `file`), position `wm.bbBgmPos`. To add a track: put the mp3 in `public/bgm/` and add a row to `BGM_TRACKS`.
 - The translation files are copyrighted: never commit them.
 
 ## Review schedule

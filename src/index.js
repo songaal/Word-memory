@@ -83,6 +83,7 @@ export default {
       if (pathname === '/api/repeat/claim' && method === 'POST') return await claimRepeatAdmin(request, env);
       if (pathname === '/api/settings' && method === 'GET') return await getSettings(request, env);
       if (pathname === '/api/settings' && method === 'PUT') return await putSettings(request, env);
+      if (pathname.startsWith('/api/bgm/') && method === 'GET') return await bgm(request, env, url);
       if (pathname === '/api/bible' || pathname.startsWith('/api/bible/')) return await bibleApi(request, env, url, await currentUser(request, env));
       if (pathname.startsWith('/api/speak/')) return await speakApi(request, env, url, await currentUser(request, env));
       if (pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
@@ -94,6 +95,25 @@ export default {
     return env.ASSETS.fetch(request);
   },
 };
+// Background music (public/bgm/<id>.mp3). iPhone Safari only plays audio from a server that answers Range requests.
+async function bgm(request, env, url) {
+  const id = url.pathname.slice('/api/bgm/'.length);
+  if (!/^[a-z]{1,20}$/.test(id)) return json({ error: 'Not found' }, 404);
+  const res = await env.ASSETS.fetch(new Request(new URL(`/bgm/${id}.mp3`, url)));
+  if (!res.ok) return json({ error: 'Not found' }, 404);
+  const body = await res.arrayBuffer(), size = body.byteLength;
+  const headers = { 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=86400' };
+  const m = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('Range') || '');
+  if (!m || (!m[1] && !m[2])) return new Response(body, { headers: { ...headers, 'Content-Length': String(size) } });
+  const start = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]));
+  const end = m[1] && m[2] ? Math.min(size - 1, Number(m[2])) : size - 1;
+  if (start > end) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+  return new Response(body.slice(start, end + 1), {
+    status: 206,
+    headers: { ...headers, 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': String(end - start + 1) },
+  });
+}
+
 const APP_PATH = /^\/(story|words|video|repeat|writing|me)(\/[A-Za-z0-9_-]{1,32})?\/?$/;
 // Speak Up's screens go deeper: /speak/sx/<training>/<chapter>/<item>/test
 const SPEAK_PATH = /^\/speak(\/[A-Za-z0-9_-]{1,64}){0,6}\/?$/;
