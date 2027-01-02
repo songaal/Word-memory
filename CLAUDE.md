@@ -13,7 +13,7 @@ The app version is shown in the About card on the Me tab in `public/index.html`:
 3. **Minor (second digit)**: new user-facing feature (reset patch to 0). e.g. v1.0.x → v1.1.0
 4. **Date**: update to today's date in `YYYY/MM/DD` format every time.
 
-**Current version: v2.84.1 — 2027/01/02**
+**Current version: v2.85.0 — 2027/01/02**
 
 ## How to start a new session (read this first)
 
@@ -204,6 +204,7 @@ word-memory/
 - **v2.82.0**: on touch devices (`pointer:coarse`) the top ‹ › are hidden (swipe). **Words of Jesus** are red: from the file's `wj` marks, else (`bbWjPaint`) from the verse table `BB_WJ` (built from the public-domain WEB's `\wj`); a partly spoken verse colours the quoted text, or 개역-style what follows 이르시되, and nothing when neither is found. **Footnotes** show a label above the `*` on mouse hover (`bbTipShow`; tap still opens the sheet). **Introduction** (`bbIntro`, `i…` paragraphs) sits above chapter 1. The read box has a **date** (`#bbDate`, today by default, past dates allowed); old marks use the day they were ticked. **Reading map** has Chapters | Calendar (`bbCalPaint`, `wm.bbMapView`). The hidden rows return by scroll speed (`bbScrollBars`: slow 480px with a slow slide, flick 48px); this replaces the 96px above.
 - **v2.83.0**: the ⋯ button is now a **gear** (`#bbMore`); its menu has **Show 여호와 as 야훼** (`bbYh`, on by default, `wm.bbYahweh`) and a red Delete with a warning icon. Read box (label 읽었음) and Reading map share one line. Verse numbers have a larger touch area (padding cancelled by negative margins). ‹ › are drawn SVG chevrons (`bbChev`). **Background music** (`#bbBgmBtn`, `#bbFBgm`, `BGM_ID`): a YouTube track in a visible, draggable 200×200 player (`.bbmusic`; keep it visible, YouTube's rule), resumes from `wm.bbBgmT`, repeats, and stops on leaving the Bible screen. The play row now shows for every language.
 - **v2.84.0**: the translation / book / chapter selects centre their text. **Reading timer** `#rdTime` in the Reading title bar (Bible sub-tab only; `rdOn`, `rdPaint`, `rdOff`): counts while the app is visible, shown in 30-second steps, also in `#bbFloat` (`#bbFTime`); leaving the Bible screen switches it off. **Own background music**: ⚙ → Background music file keeps one audio file on this device (IndexedDB `wm-bgm`, `bgmPick`/`bgmDrop`, position `wm.bbBgmF`); it plays with no player on screen. Without a file the visible YouTube player is used (never hide it).
+- **v2.85.0**: **Home Bible card** (`bibleHome`/`bibleHomeHTML` in `home`, shown once a Bible is uploaded, no progress bar): next unread chapter after the latest read mark (`#homeBible` opens it), days read in a row (from the read dates; yesterday still counts until today is read) and chapters read.
 - The translation files are copyrighted: never commit them.
 
 ## Review schedule

@@ -342,6 +342,8 @@ button.chip:active{filter:brightness(.92)}
 .lhome .btn{grid-column:1/-1}
 .srow{border-color:var(--coral);box-shadow:0 4px 0 var(--coral-d)}
 .srow .ti{background:var(--coral-soft)}
+.brow{border-color:var(--blue);box-shadow:0 4px 0 var(--blue-d)}
+.brow .ti{background:var(--blue-soft)}
 .srow .sn{font:900 15px var(--f-ui);color:var(--coral-d);margin-left:6px;white-space:nowrap}
 .srow .sn small{font-size:13px;color:var(--muted)}
 .lhome .lok{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;background:var(--purple);color:#fff;display:grid;place-items:center;font:900 18px var(--f-ui)}
@@ -1411,7 +1413,7 @@ body.bbbgm #bibleScroll>.stack{padding-bottom:260px}
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.84.1</span> · <span class="version-date">2027/01/02</span></p>
+          <p class="note"><span class="version-tag">v2.85.0</span> · <span class="version-date">2027/01/02</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -2903,6 +2905,37 @@ function streak(){
   while(log[fmt(d)]){n++;d.setDate(d.getDate()-1)}
   return n;
 }
+// Bible card (only once a Bible is uploaded): the chapter after the last one read, and the days read in a row
+function bibleHome(){
+  if(acct!=='cloud') return null;
+  xtLoad();bbLoad();
+  const tr=BB.list&&(BB.list.find(x=>x.id===BB.pos.t)||BB.list[0]);if(!tr) return null;
+  const order=bbSorted(tr).flatMap(b=>Array.from({length:BB_CHAPTERS[BB_ORDER.get(b.code)]||b.chapters},(_,i)=>({b,c:i+1})));
+  if(!order.length) return null;
+  const marks=Object.entries(xt().bread).filter(([,m])=>m&&m[1]);
+  const days=new Set(marks.map(([,m])=>bbMarkDay(m)));
+  const d=new Date(),todayRead=days.has(bbYmd(d.getTime()));
+  if(!todayRead) d.setDate(d.getDate()-1);   // today not read yet: count up to yesterday
+  let st=0;while(days.has(bbYmd(d.getTime()))){st++;d.setDate(d.getDate()-1)}
+  // read on from the latest mark (by read date, then when it was ticked); nothing read yet: the place last opened
+  const last=marks.sort((x,y)=>bbMarkDay(x[1]).localeCompare(bbMarkDay(y[1]))||x[1][0]-y[1][0]).pop();
+  const key=last?last[0]:BB.pos.b+'.'+BB.pos.c;
+  let at=order.findIndex(x=>x.b.code+'.'+x.c===key);at=at<0?0:at+(last?1:0);
+  const next=[...order.slice(at),...order.slice(0,at)].find(x=>!bbIsRead(x.b.code,x.c));
+  return {next,st,todayRead,read:order.filter(x=>bbIsRead(x.b.code,x.c)).length,all:order.length};
+}
+function bibleHomeHTML(h){
+  if(!h) return '';
+  const name=h.next?`${bbName(h.next.b)} ${h.next.c}${bbT('','장')}`:'';
+  const sub=!h.next?bbT('You have read every chapter 🎉','1독을 마쳤어요 🎉'):(h.todayRead?bbT('Read today ✓ · Next: ','오늘 읽었어요 ✓ · 다음: '):bbT('Next: ','다음: '))+esc(name);
+  const streak=h.st?`🔥 ${bbT(`${h.st}-day streak`,`${h.st}일 연속`)}`:bbT('Start a streak today','오늘부터 연속 시작');
+  return `<div class="card lhome brow" data-noi18n>
+      <div class="ti">📜</div>
+      <div class="tt">${bbT('Bible reading','말씀 읽기')}</div>
+      <div class="ts">${sub}<br>${streak} · ${bbT(`${h.read} of ${h.all} chapters`,`${h.all}장 중 ${h.read}장`)}</div>
+      ${h.next?`<button class="btn blue" id="homeBible" type="button">${esc(bbT(`Read ${name}`,`${name} 읽기`))}</button>`:''}
+    </div>`;
+}
 // The story to suggest next: newest untested, otherwise the lowest score below 100%
 function nextStory(){
   const byNew=[...stories].sort((a,b)=>(b.created||0)-(a.created||0));
@@ -2931,6 +2964,7 @@ function renderHome(){
   const ns=nextStory(),tested=stories.filter(s=>s.last),perfect=tested.filter(s=>s.last.ok===s.last.total).length;
   const lset=todayLearnSet(),lnDone=lset.filter(c=>c.learned===today()).length,lnAll=lset.length&&lnDone===lset.length;
   const lpct=lset.length?Math.round(lnDone/lset.length*100):0;
+  const bib=bibleHome();
   $('homeBody').innerHTML=`
     <div class="hhead">
       <div><div class="hi-name">${hello}${name?', '+esc(name):''}!</div><div class="hi-sub">${st?'You\'re on a roll.':'Let\'s learn some words.'}</div></div>
@@ -2954,6 +2988,7 @@ function renderHome(){
         <div><b>${dueTomorrow}</b>${dueTomorrow===1?'sentence':'sentences'} tomorrow</div>
       </div>`:`<button class="btn block" id="homeStart" type="button">${due?'Start words test':'Practice words'}</button>`}
     </div>
+    ${bibleHomeHTML(bib)}
     <div class="card lhome srow" style="position:relative">
       <div class="ti">📖</div>
       <div class="tt">Story test <span class="sn">${perfect}<small> / ${stories.length} ★</small></span></div>
@@ -2979,6 +3014,9 @@ function renderHome(){
   const goWords=()=>{openWordsTest();startTest()};
   if($('homeStart')) $('homeStart').onclick=goWords;
   if($('homeLearn')) $('homeLearn').onclick=learnNow;
+  if($('homeBible')) $('homeBible').onclick=()=>{
+    Object.assign(BB.pos,{b:bib.next.b.code,c:bib.next.c,v:''});storyPane='bible';storyView=null;stopReading();show('story');
+  };
   $('homeStory').onclick=()=>{
     if(!stories.length){storyPane='list';storyView=null;show('story');openStoryForm();return}
     openStoryTest();
@@ -4344,7 +4382,7 @@ function xtPush(){
     try{const r=await api('/api/extra',{method:'PUT',body:JSON.stringify(xt())});if(r.ok){xtMerge(await r.json());xtSaveLocal()}}catch(_){}
   },900);
 }
-function xtRedraw(){if(curTab==='story'&&storyPane==='bible'){bbDonePaint();bbMapPaint()}if(curTab==='repeat'&&$('rp').hidden) renderRepeat();if(curTab==='write'&&writePane==='sn'&&!snBusy()) renderSentences();if(curTab==='write') renderWriteBar();if(curTab==='video'&&!V.vid) renderVideoList()}
+function xtRedraw(){if(curTab==='home') renderHome();if(curTab==='story'&&storyPane==='bible'){bbDonePaint();bbMapPaint()}if(curTab==='repeat'&&$('rp').hidden) renderRepeat();if(curTab==='write'&&writePane==='sn'&&!snBusy()) renderSentences();if(curTab==='write') renderWriteBar();if(curTab==='video'&&!V.vid) renderVideoList()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&curTab==='write'&&writePane==='sn') xtLoad()});
 const xtId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const snNorm=t=>String(t||'').replace(/\s+/g,' ').trim();
@@ -6664,7 +6702,7 @@ async function bbLoad(){
     if(!r.ok) throw new Error(r.status);
     const d=await r.json();
     // an upload or delete meanwhile is newer than this answer
-    if(started===BB.seq){const changed=JSON.stringify(d.list)!==JSON.stringify(BB.list);bbSetList(d.list);BB.at=Date.now();if(changed) bbRedraw()}
+    if(started===BB.seq){const changed=JSON.stringify(d.list)!==JSON.stringify(BB.list);bbSetList(d.list);BB.at=Date.now();if(changed){bbRedraw();if(curTab==='home') renderHome()}}
   }catch(e){BB.err=bbT('Could not load your Bibles. Check your connection.','성경을 불러오지 못했어요. 연결을 확인해 주세요.');BB.at=0;if(!BB.list) bbRedraw()}
   finally{BB.loading=false}
 }
