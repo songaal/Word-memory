@@ -10,9 +10,10 @@ export const setFull = on => host.classList.toggle("full", !!on && active);   //
 export async function mount(el, v) {
   if (root) return;
   const text = async f => { const r = await fetch(`/speakup/${f}?v=${v}`); if (!r.ok) throw new Error(f); return r.text(); };
-  const [css, html] = await Promise.all([text("style.css"), text("view.html")]);
+  const [css, html, { applyStatic }] = await Promise.all([text("style.css"), text("view.html"), import("./i18n.js")]);
   host = el;
   root = el.shadowRoot || el.attachShadow({ mode: "open" });
   root.innerHTML = `<style>${css}</style><div class="suroot v-lib">${html}</div>`;
   B = root.querySelector(".suroot");
+  applyStatic(root);   // view.html is written in Korean; translate before it shows, not after the data has loaded
 }

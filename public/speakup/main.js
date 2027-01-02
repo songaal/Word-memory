@@ -1,6 +1,6 @@
 // Entry: Word Story calls open() when the Speak Up pane shows, close() when it goes away.
 import { mount, setActive, isActive } from "./mount.js";
-const V = "4.1.0";
+const V = "4.1.1";
 let app = null, loading = null, wanted = false;
 
 async function load(host) {

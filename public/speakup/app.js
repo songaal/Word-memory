@@ -9,7 +9,7 @@ import { hub, createRecognizer, speechEngine } from "./speech.js";
 import { go, back as goBack, onRoute, dispatch } from "./router.js";
 import { initSx, sxApplyLang, renderTrainings, newTraining, refreshSharedSx, sxRoute, sxLeave, mode as sxMode, setTabMode } from "./sx.js";
 import { ls as store, account, sharedContent, refreshShared, flush } from "./store.js";
-const VERSION = "4.1.0";
+const VERSION = "4.1.1";
 const promptText = () => lang() === "en" ? CONVERT_PROMPT_EN : CONVERT_PROMPT;
 
 /* ================= store (localStorage) ================= */
