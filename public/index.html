@@ -1425,7 +1425,7 @@ body.tbslow #storyBarEl,body.tbslow .tabbar{transition-duration:.9s}   /* a slow
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.88.1</span> · <span class="version-date">2027/01/02</span></p>
+          <p class="note"><span class="version-tag">v2.89.0</span> · <span class="version-date">2027/01/02</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -1804,7 +1804,8 @@ function mergeData(a,b){
     for(const rd of rdefs){
       const ld=lmap.get(key(rd));
       if(ld&&rd.kx&&(!ld.kx||(rd.kt||0)>(ld.kt||0))){ld.kx=rd.kx;ld.km=rd.km;ld.kt=rd.kt}
-      if(ld){if(lastOf(rd)>lastOf(ld)){ld.stage=rd.v===2||!(rd.stage>=1)?rd.stage:Math.min(rd.stage+1,INTERVALS.length);ld.v=2;ld.due=rd.due;ld.last=rd.last}}
+      if(ld){if(lastOf(rd)>lastOf(ld)){ld.stage=rd.v===2||!(rd.stage>=1)?rd.stage:Math.min(rd.stage+1,INTERVALS.length);ld.v=2;ld.due=rd.due;ld.last=rd.last;ld.ov=rd.ov;ld.pull=rd.pull;ld.mv=rd.mv}
+        else if(lastOf(rd)===lastOf(ld)&&(rd.mv||0)>(ld.mv||0)){ld.due=rd.due;ld.ov=rd.ov;ld.pull=rd.pull;ld.mv=rd.mv}}
     }
   }
   const log={...(b.log||{})};
@@ -1931,7 +1932,7 @@ function loadGuest(){
   showView('app');renderAll();
 }
 async function loadCloud(){
-  loadSettings();
+  synced=false;const settingsReady=loadSettings();
   const cache=lsJSON(cacheKey()),have=!!(cache&&Array.isArray(cache.cards)),pending=have&&lsGet(pendingKey())==='1';
   known=(have&&cache.known)||{};serverAt=null;
   if(have){cards=cache.cards;seed=cache.seed||0;log=cache.log||{};testHist=cache.history||[];stories=cache.stories||[];serverAt=cache.serverAt||null;migrate();showView('app');renderAll()}
@@ -1957,6 +1958,7 @@ async function loadCloud(){
       applyPull(d);
       if(local) ({cards,seed,log,history:testHist,stories}=mergeData(local,{cards,seed,log,history:testHist,stories}));
     }
+    await settingsReady;synced=true;
     const changed=applySeeds()|migrate()||fresh||!!local||lsGet(pendingKey())==='1';
     cacheSave();
     showView('app');renderAll();
@@ -1987,7 +1989,8 @@ async function refreshCloud(minGap){
     const fixed=migrate();
     cacheSave();
     if(fixed) save();
-    if(changed) rerenderCurrent();
+    synced=true;
+    if(balanceReviews()||changed) rerenderCurrent();
   }catch(e){}finally{pulling=false}
 }
 // Redraw what's on screen without moving focus or resetting the page
@@ -2156,6 +2159,64 @@ function itemsOf(c){
 function allItems(){return cards.flatMap(itemsOf)}
 const isDue=d=>diffDays(d.due)<=0;
 function todayItems(){return allItems().filter(it=>isDue(it.d)||it.d.last===today())}
+const wordCount=items=>new Set(items.map(it=>it.c)).size;
+const dueWordCount=()=>wordCount(allItems().filter(it=>isDue(it.d)));
+// A word is asked once a day: one of its sentences (one with a Korean quiz sentence if there is one)
+function onePerWord(items){
+  const by=new Map();for(const it of items){if(!by.has(it.c)) by.set(it.c,[]);by.get(it.c).push(it)}
+  return [...by.values()].map(a=>{const ready=a.filter(it=>!koMissing(it));return shuffle(ready.length?ready:a)[0]});
+}
+
+// ---------- daily review limit ----------
+// At most dayCap() words a day. The overflow (picked at random, missed words kept first) moves to the next days with room.
+// d.ov = moved by the limit, d.pull = brought back to today by the user, d.mv = when it moved (for merging devices).
+const dayCap=()=>settings.dayCap==='0'?0:Number(settings.dayCap)||30;
+let synced=false;   // signed in: only move things once the account's words and settings have arrived
+const dayAfter=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return fmt(new Date(y,m-1,d+n))};
+function balanceReviews(){
+  const cap=dayCap(),t=today();
+  if(!cap||!cards||inTest||($('learn')&&!$('learn').hidden)||(acct!=='guest'&&!synced)) return false;
+  const byDay=new Map();let used=0,changed=false;
+  for(const c of cards){
+    let its=itemsOf(c);
+    if(its.some(i=>i.d.pull===t)) continue;
+    if(its.some(i=>i.d.last===t)){used++;its=its.filter(i=>i.d.due>t)}   // done today: only what comes back later
+    if(!its.length) continue;
+    const first=its.map(i=>i.d.due).sort()[0],day=first<t?t:first;
+    if(!byDay.has(day)) byDay.set(day,[]);
+    byDay.get(day).push({its,missed:its.some(i=>i.d.due===first&&!i.d.stage&&i.d.last)});
+  }
+  const carry=[];
+  for(let day=t;byDay.size||carry.length;day=dayAfter(day,1)){
+    const own=shuffle(byDay.get(day)||[]).sort((a,b)=>b.missed-a.missed);byDay.delete(day);
+    const room=Math.max(0,cap-(day===t?used:0));
+    for(const w of carry.splice(0,Math.max(0,room-own.length))) for(const i of w.its) if(i.d.due<day){i.d.due=day;i.d.ov=1;i.d.mv=Date.now();changed=true}
+    carry.push(...own.slice(room));
+  }
+  if(changed) save();
+  return changed;
+}
+// Today is done and words were pushed back: the next such day (normally tomorrow) can be done now
+function nextMoved(){
+  if(dueWordCount()) return null;
+  const t=today(),day=allItems().filter(it=>it.d.ov&&it.d.due>t).map(it=>it.d.due).sort()[0];
+  if(!day) return null;
+  const items=allItems().filter(it=>it.d.due===day),done=new Set(allItems().filter(it=>it.d.last===t).map(it=>it.c));
+  const words=[...new Set(items.map(it=>it.c))].filter(c=>!done.has(c)).slice(0,dayCap()||undefined);
+  return words.length?{day,words,items:items.filter(it=>words.includes(it.c))}:null;
+}
+function doMoved(){
+  const m=nextMoved();if(!m) return;
+  for(const it of m.items){it.d.due=today();it.d.pull=today();delete it.d.ov;it.d.mv=Date.now()}
+  save();renderBadge();openWordsTest();startTest();
+}
+function movedHTML(){
+  const m=nextMoved();if(!m) return '';
+  const when=m.day===addDays(1)?RK("tomorrow's",'내일'):RK('the next',shortDate(m.day));
+  return `<div class="card" data-noi18n><div style="font:600 16px var(--f-ui)">${RK(`All done for today. Do ${when} ${plural(m.words.length,'word')} now too?`,`오늘 복습을 다 했어요. ${when} 단어 ${m.words.length}개도 지금 할까요?`)}</div>
+    <button class="btn block blue" data-moved type="button">${RK('Yes, do them now','네, 지금 할게요')}</button></div>`;
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-moved]')) doMoved()});
 function wordSummary(c){
   const its=itemsOf(c);
   return{stage:Math.min(...its.map(i=>i.d.stage)),due:its.map(i=>i.d.due).sort()[0]||today(),n:its.length};
@@ -2469,7 +2530,7 @@ const AI_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const TR_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h8M8 3v2M5.5 5c.8 3 3.2 5.6 6 7M10.5 5c-.9 3.6-3.3 6.5-6.5 8"/><path d="M13 21l4-9 4 9M14.5 18h5"/></svg>';
 const SPK_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const AI_FIELDS=['aiProvider','openaiKey','openaiModel','geminiKey','geminiModel','claudeKey','claudeModel'];
-const SETTINGS0={translateKey:'',msKey:'',msRegion:'',aiProvider:'',openaiKey:'',openaiModel:'',geminiKey:'',geminiModel:'',claudeKey:'',claudeModel:'',slashLevel:'',slashTr:'',slashRate:'',slashPause:'',videoRewind:'',videoForward:'',videoSlow:''};
+const SETTINGS0={translateKey:'',msKey:'',msRegion:'',aiProvider:'',openaiKey:'',openaiModel:'',geminiKey:'',geminiModel:'',claudeKey:'',claudeModel:'',slashLevel:'',slashTr:'',slashRate:'',slashPause:'',dayCap:'',videoRewind:'',videoForward:'',videoSlow:''};
 let settings={...SETTINGS0};
 // Chrome's built-in Translator API (on-device, free, no key) first; the Google Cloud key is only a fallback
 // for browsers without it (Safari, iOS, Firefox, older Chrome) or when the language pack can't be used.
@@ -2902,12 +2963,12 @@ for(const t of TABS) if($('tab-'+t)) $('tab-'+t).onclick=()=>show(t);   // a tab
 $('meBtn').onclick=()=>{mePage='main';show('me')};
 $('meHome').onclick=()=>show('home');
 function renderBadge(){
-  const n=allItems().filter(it=>isDue(it.d)).length;
+  const n=dueWordCount();
   $('dueBadge').hidden=!n;$('dueBadge').textContent=n>99?'99+':n;
 }
 function renderAll(){
   const first=!routeDone;if(first){routeDone=true;routeBoot();urlReady=true}
-  try{renderBadge();show(curTab);setSync(syncState)}
+  try{balanceReviews();renderBadge();show(curTab);setSync(syncState)}
   finally{if(first){urlSync();try{routeAfter()}catch(e){urlErr='route: '+e.message}}}
   if(!first&&routeStoryRetry&&curTab==='story'&&storyPane==='list'&&!storyView){routeStoryRetry=false;if(storyById(ROUTE.id)) routeStory()}
 }
@@ -2994,8 +3055,9 @@ function nextStory(){
 }
 function renderHome(){
   meBtnPaint();
+  balanceReviews();
   const items=allItems();
-  const due=items.filter(it=>isDue(it.d)).length;
+  const due=wordCount(items.filter(it=>isDue(it.d)));
   const doneToday=log[today()]?log[today()].ok+log[today()].no:0;
   let ok7=0,no7=0;const days=[];
   for(let i=6;i>=0;i--){const k=addDays(-i);const v=log[k]||{ok:0,no:0};ok7+=v.ok;no7+=v.no;days.push({k,v})}
@@ -3006,10 +3068,10 @@ function renderHome(){
   const dn=['Su','Mo','Tu','We','Th','Fr','Sa'];
   const st=streak(),goal=doneToday+due,pct=goal?Math.round(doneToday/goal*100):0,done=due===0&&doneToday>0;
   const lt=log[today()]||{ok:0,no:0},accToday=lt.ok+lt.no?Math.round(lt.ok/(lt.ok+lt.no)*100):null;
-  const dueTomorrow=items.filter(it=>it.d.due===addDays(1)).length;
+  const dueTomorrow=wordCount(items.filter(it=>it.d.due===addDays(1)));
   const name=(acct==='cloud'&&user&&user.name)?user.name.split(' ')[0]:'';
   const h=new Date().getHours(),hello=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
-  const msg=done?'Daily goal complete! 🎉':due===0?'Nothing due today. Practice or read a story!':doneToday?`Only ${due} more to finish today. You've got this!`:st?`${plural(due,'sentence')} waiting. Keep your ${st}-day streak alive!`:`${plural(due,'sentence')} waiting. Start a streak today!`;
+  const msg=done?'Daily goal complete! 🎉':due===0?'Nothing due today. Practice or read a story!':doneToday?`Only ${due} more to finish today. You've got this!`:st?`${plural(due,'word')} waiting. Keep your ${st}-day streak alive!`:`${plural(due,'word')} waiting. Start a streak today!`;
   const ns=nextStory(),tested=stories.filter(s=>s.last),perfect=tested.filter(s=>s.last.ok===s.last.total).length;
   const lset=todayLearnSet(),lnDone=lset.filter(c=>c.learned===today()).length,lnAll=lset.length&&lnDone===lset.length;
   const lpct=lset.length?Math.round(lnDone/lset.length*100):0;
@@ -3030,13 +3092,14 @@ function renderHome(){
     <div class="card hero${done?' done':''}">
       <div class="label">Today's goal</div>
       <div class="msg-big">${msg}</div>
-      ${goal?`<div class="gbar"><i style="width:${Math.max(pct,4)}%"></i></div><div class="gnum">${doneToday} / ${goal} sentences · ${pct}%</div>`:''}
+      ${goal?`<div class="gbar"><i style="width:${Math.max(pct,4)}%"></i></div><div class="gnum">${doneToday} / ${goal} words · ${pct}%</div>`:''}
       ${done?`<span class="hbadge" aria-hidden="true">✓</span>
       <div class="hdone">
         <div><b>${accToday===null?'–':accToday+'%'}</b>correct today</div>
-        <div><b>${dueTomorrow}</b>${dueTomorrow===1?'sentence':'sentences'} tomorrow</div>
+        <div><b>${dueTomorrow}</b>${dueTomorrow===1?'word':'words'} tomorrow</div>
       </div>`:`<button class="btn block" id="homeStart" type="button">${due?'Start words test':'Practice words'}</button>`}
     </div>
+    ${movedHTML()}
     ${bibleHomeHTML(bib)}
     <div class="card lhome srow" style="position:relative">
       <div class="ti">📖</div>
@@ -3078,6 +3141,7 @@ function renderHome(){
 // after the test). Learning marks c.learned = today; no schedule changes.
 // Home's learn button and Words → Words' Learn: continue today's set where it stopped; when it's done (or empty), learn all words
 function learnNow(){
+  balanceReviews();
   const lset=todayLearnSet(),t=today(),all=lset.length&&lset.every(c=>c.learned===t);
   if(!lset.length||all){const o=listOrder(true);startLearn('list',o.map(w=>cards.find(c=>c.word===w)))}
   else startLearn('today',lset);
@@ -5799,8 +5863,9 @@ function historyHTML(){
 }
 function testHome(){
   inTest=false;
+  balanceReviews();
   const set=todayItems();
-  const pending=set.filter(it=>isDue(it.d)).length;
+  const pending=wordCount(set.filter(it=>isDue(it.d)));
   if(!set.length){
     const next=allItems().map(it=>it.d.due).sort()[0];
     $('testBody').innerHTML=`<div class="card empty"><div style="font:600 18px var(--f-ui);color:var(--fg)">All done for today</div>${next?`<div class="note">Next review: ${dueLabel(next).toLowerCase()}</div>`:'<div class="note">Add words in the Words tab to start.</div>'}</div>${historyHTML()}`;
@@ -5808,13 +5873,16 @@ function testHome(){
   }
   $('testBody').innerHTML=`<div class="card thome">
     <div class="stats">
-      <div class="stat ${pending?'c-orange':'c-green'}"><span class="si-ic">${pending?'⏳':'✅'}</span><div><b>${pending}</b><span>To review</span></div></div>
-      <div class="stat c-green"><span class="si-ic">🏁</span><div><b>${set.length-pending}</b><span>Done today</span></div></div>
+      <div class="stat ${pending?'c-orange':'c-green'}"><span class="si-ic">${pending?'⏳':'✅'}</span><div><b>${pending}</b><span>Words to review</span></div></div>
+      <div class="stat c-green"><span class="si-ic">🏁</span><div><b>${wordCount(set)-pending}</b><span>Done today</span></div></div>
     </div>
     <p class="note" style="font-size:13px">Pick the meaning of the word in each Korean sentence. ${pending?'If you stop halfway, your answers are saved and the next test picks up the rest.':'Everything due is done. Practicing again won&rsquo;t change the schedule.'}</p>
     <button class="btn block" id="startBtn" type="button">${pending?'Start test':'Practice again'}</button>
-  </div>${historyHTML()}`;
+    <label class="row" style="justify-content:space-between;font-size:14px" data-noi18n><span>${RK('Words per day','하루 복습 단어 수')}</span>
+      <select id="dayCap">${['20','30','50','0'].map(v=>`<option value="${v}"${Number(v)===dayCap()?' selected':''}>${v==='0'?RK('No limit','제한 없음'):v}</option>`).join('')}</select></label>
+  </div>${movedHTML()}${historyHTML()}`;
   $('startBtn').onclick=startTest;
+  $('dayCap').onchange=e=>{settings.dayCap=e.target.value;storeSettings().catch(()=>{});balanceReviews();renderBadge();testHome()};
 }
 $('testBody').addEventListener('click',e=>{
   const h=e.target.closest('[data-hist]');
@@ -6045,7 +6113,8 @@ function startTest(customSet,label){
   else{
     testCustom=null;
     const all=todayItems(),dueNow=all.filter(it=>isDue(it.d));
-    set=dueNow.length?dueNow:all;   // remaining due sentences; practice only when nothing is due
+    balanceReviews();
+    set=onePerWord(dueNow.length?todayItems().filter(it=>isDue(it.d)):todayItems());   // due words; practice only when nothing is due
   }
   if(!set.length){testHome();return}
   const missing=set.filter(koMissing);
@@ -6280,11 +6349,19 @@ function flash(ok){
 // records an answer to the current item and moves its schedule; returns the "when it comes back" text
 function settle(ok,typed,ko){
   const d=cur.d,prac=!isDue(d);
-  let when;
-  if(prac) when='Practice · schedule unchanged';
-  else if(ok&&hint.used>=2){d.due=addDays(1);d.last=today();when='Back tomorrow'}
-  else if(ok){d.due=addDays(INTERVALS[Math.min(d.stage,INTERVALS.length-1)]);d.stage=Math.min(d.stage+1,INTERVALS.length);d.v=2;d.last=today();when='Back in '+plural(diffDays(d.due),'day')}
-  else{d.stage=0;d.v=2;d.due=addDays(1);d.last=today();when='Back tomorrow'}
+  const move=d=>{   // the same result for every sentence of the word that was due: the word is asked once a day
+    let when;
+    if(ok&&hint.used>=2){d.due=addDays(1);when='Back tomorrow'}
+    else if(ok){d.due=addDays(INTERVALS[Math.min(d.stage,INTERVALS.length-1)]);d.stage=Math.min(d.stage+1,INTERVALS.length);d.v=2;when='Back in '+plural(diffDays(d.due),'day')}
+    else{d.stage=0;d.v=2;d.due=addDays(1);when='Back tomorrow'}
+    d.last=today();delete d.ov;delete d.pull;
+    return when;
+  };
+  let when='Practice · schedule unchanged';
+  if(!prac){
+    const others=itemsOf(cur.c).filter(it=>it.d!==d&&isDue(it.d));
+    when=move(d);others.forEach(it=>move(it.d));
+  }
   if(!prac){const t=today();log[t]=log[t]||{ok:0,no:0};log[t][ok?'ok':'no']++}
   ok?score.ok++:score.no++;
   results.push({c:cur.c,d,ok,prac,form:curForm,typed,noEx:!!cur.noEx,q:ko?'ko':''});
@@ -6347,7 +6424,9 @@ function renderResult(h,fresh){
   const again=h.items.filter(r=>!r.ok&&!r.prac).length;
   const order=[...h.items.filter(r=>!r.ok),...h.items.filter(r=>r.ok)];   // misses first
   const sent=r=>r.noEx?esc(r.s):esc(r.s).replace(wordRe(r.w),m=>'<b>'+m+'</b>');
+  if(fresh) balanceReviews();
   $('testBody').innerHTML=`
+    ${fresh?movedHTML():''}
     ${fresh?'':`<button class="linkbtn backbtn" id="resBack" type="button" style="align-self:flex-start">Back</button>`}
     <div class="card">
       <span class="label">${fresh?'Test complete':esc(fmtWhen(h.at))}${h.quit?' · stopped':''}${h.secs!=null?' · ⏱ '+durText(h.secs):''}</span>
@@ -6356,7 +6435,7 @@ function renderResult(h,fresh){
         <span style="font:600 22px var(--f-mono);color:${pctColor(pct)}">${pct}%</span>
       </div>
       <div class="splitbar"><div class="ok" style="width:${h.total?h.ok/h.total*100:0}%"></div><div class="no" style="width:${h.total?(h.total-h.ok)/h.total*100:0}%"></div></div>
-      <div class="note">${again?`${plural(again,'sentence')} came back for the next day.`:'Every sentence moved to a longer review interval.'}${h.items.some(r=>r.prac)?' Practice answers did not change the schedule.':''}</div>
+      <div class="note">${again?`${plural(again,'word')} came back for the next day.`:'Every word moved to a longer review interval.'}${h.items.some(r=>r.prac)?' Practice answers did not change the schedule.':''}</div>
       <button class="btn block${fresh?'':' blue'}" id="again" type="button">${fresh&&!testCustom?'Retake test':'Test these again'}</button>
       <div class="msg" id="againMsg" style="min-height:0"></div>
     </div>
@@ -8079,7 +8158,7 @@ function overwriteCard(old,c){
   for(const g of old.meanings||[]) for(const d of g.defs||[]) if(d.ex) prev.set(d.ex.trim().toLowerCase(),d);
   for(const g of c.meanings) g.defs=g.defs.map(d=>{
     const p=d.ex&&prev.get(d.ex.trim().toLowerCase());
-    return p?{...d,stage:p.stage,due:p.due,last:p.last,exKo:p.exKo,kx:p.kx,km:p.km,kt:p.kt}:d;
+    return p?{...d,stage:p.stage,due:p.due,last:p.last,exKo:p.exKo,kx:p.kx,km:p.km,kt:p.kt,ov:p.ov,pull:p.pull,mv:p.mv}:d;
   });
   old.meanings=c.meanings;old.synonyms=c.synonyms;
   if(c.phonetic) old.phonetic=c.phonetic;
@@ -9484,7 +9563,7 @@ const I18N_KO={
 // home
 "You're on a roll.":'잘하고 있어요!',"Let's learn some words.":'단어 공부를 시작해 볼까요?',"Today's goal":'오늘의 목표','Daily goal complete! 🎉':'오늘 목표 달성! 🎉',
 'Nothing due today. Practice or read a story!':'오늘 복습할 문장이 없어요. 연습하거나 스토리를 읽어봐요!','Start words test':'단어 테스트 시작','Practice words':'단어 연습',
-'correct today':'오늘 정답률','sentences tomorrow':'문장 내일 복습','sentence tomorrow':'문장 내일 복습','Words test':'단어 테스트','Story test':'스토리 테스트',
+'correct today':'오늘 정답률','Words to review':'복습할 단어','words tomorrow':'단어 내일 복습','word tomorrow':'단어 내일 복습','Words test':'단어 테스트','Story test':'스토리 테스트',
 'sentences to review':'문장 복습 대기','sentence to review':'문장 복습 대기','Nothing due today':'오늘은 복습할 게 없어요','Every story is perfect!':'모든 스토리 만점!',
 'Make a story from your words':'내 단어로 스토리를 만들어 보세요','Make one':'만들기','Accuracy · 7 days':'정답률 · 7일','Mastered (30+ days)':'마스터 (30일 이상)',
 'Review stages':'복습 단계','sentences per stage':'단계별 문장 수','Last 7 days':'최근 7일',
@@ -9498,7 +9577,7 @@ const I18N_KO={
 'Quit this test?':'테스트를 그만할까요?',"You haven't answered anything yet, so nothing will be saved.":'아직 푼 문제가 없어서 저장되는 건 없어요.',
 "Your answers in this story won't be checked or saved.":'이 스토리에 쓴 답은 채점되지도 저장되지도 않아요.','Test complete':'테스트 완료',
 'Retake test':'다시 테스트','Test these again':'이 문장들 다시 테스트','Answers · tap to see the word':'답 · 탭해서 단어 보기','Missed words':'틀린 단어',
-'Every sentence moved to a longer review interval.':'모든 문장이 더 긴 복습 간격으로 넘어갔어요.','These sentences are no longer in your word list.':'이 문장들은 더 이상 단어 목록에 없어요.',
+'Every word moved to a longer review interval.':'모든 단어가 더 긴 복습 간격으로 넘어갔어요.','These sentences are no longer in your word list.':'이 문장들은 더 이상 단어 목록에 없어요.',
 'Left blank':'빈칸으로 둠',"I don't know. Show the answer":'모르겠어요. 정답 보기',"Show the word's entry":'단어 뜻 보기',
 // story test / list
 'Pick a story. Its study words become blanks to fill in.':'스토리를 고르세요. 공부할 단어가 빈칸이 돼요.','Tested':'테스트함','Perfect 👑':'만점 👑','Avg score':'평균 점수',
@@ -9629,10 +9708,10 @@ const I18N_KO_RE=[
 [/^Only (\d+) new sentences left; some come back from earlier tests\.$/,'새 문장이 $1개뿐이라 전에 푼 문장도 나와요.'],
 [/^\((\d+) answered\)$/,'($1개 풀었음)'],
 [/^Good (morning|afternoon|evening)(?:, (.+))?!$/,(m,t,n)=>({morning:'좋은 아침이에요',afternoon:'좋은 오후예요',evening:'좋은 저녁이에요'}[t])+(n?', '+n+'님':'')+'!'],
-[/^(\d+) sentences? waiting\. Keep your (\d+)-day streak alive!$/,'$1개 문장이 기다려요. $2일 연속 기록을 이어가요!'],
-[/^(\d+) sentences? waiting\. Start a streak today!$/,'$1개 문장이 기다려요. 오늘부터 연속 기록을 시작해요!'],
+[/^(\d+) words? waiting\. Keep your (\d+)-day streak alive!$/,'$1개 단어가 기다려요. $2일 연속 기록을 이어가요!'],
+[/^(\d+) words? waiting\. Start a streak today!$/,'$1개 단어가 기다려요. 오늘부터 연속 기록을 시작해요!'],
 [/^Only (\d+) more to finish today\. You've got this!$/,'오늘 $1개만 더 하면 끝! 할 수 있어요!'],
-[/^(\d+) \/ (\d+) sentences · (\d+)%$/,'$1 / $2 문장 · $3%'],
+[/^(\d+) \/ (\d+) words · (\d+)%$/,'$1 / $2 단어 · $3%'],
 [/^All done · (\d+) answered today$/,'모두 완료 · 오늘 $1개 풀었어요'],
 [/^Next: (.+)$/,'다음: $1'],[/^Try again: (.+)$/,'다시 도전: $1'],
 [/^Words · (\d+) sentences?$/,'단어 · 예문 $1개'],[/^(\d+) words? · (\d+) sentences?$/,'단어 $1개 · 예문 $2개'],
@@ -9646,8 +9725,8 @@ const I18N_KO_RE=[
 [/^Back in (\d+) days?$/,'$1일 뒤 다시'],
 [/^You answered (\d+) of (\d+)\. Those answers are saved to your history, and the next test starts with the sentences you haven't done yet\.$/,'$2문제 중 $1문제를 풀었어요. 푼 문제는 기록에 저장되고, 다음 테스트는 아직 안 푼 문장부터 시작해요.'],
 [/^\/ (\d+) correct$/,'/ $1 정답'],
-[/^(\d+) sentences? came back for the next day\.( Practice answers did not change the schedule\.)?$/,(m,n,t)=>n+'개 문장이 다음 날 다시 나와요.'+(t?' 연습 답은 일정을 바꾸지 않았어요.':'')],
-[/^Every sentence moved to a longer review interval\. Practice answers did not change the schedule\.$/,'모든 문장이 더 긴 복습 간격으로 넘어갔어요. 연습 답은 일정을 바꾸지 않았어요.'],
+[/^(\d+) words? came back for the next day\.( Practice answers did not change the schedule\.)?$/,(m,n,t)=>n+'개 단어가 다음 날 다시 나와요.'+(t?' 연습 답은 일정을 바꾸지 않았어요.':'')],
+[/^Every word moved to a longer review interval\. Practice answers did not change the schedule\.$/,'모든 단어가 더 긴 복습 간격으로 넘어갔어요. 연습 답은 일정을 바꾸지 않았어요.'],
 [/^Next: (.+)$/,'다음: $1'],
 [/^· you wrote “(.*)”$/,'· 내가 쓴 답 “$1”'],[/^You wrote “(.*)”$/,'내가 쓴 답 “$1”'],
 [/^Next review: (.+)$/,(m,d)=>'다음 복습: '+dueKo(d)],

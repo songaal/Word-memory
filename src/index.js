@@ -749,7 +749,7 @@ async function video(request, env, url) {
 const SETTING_FIELDS = [['translateKey', 200], ['msKey', 200], ['msRegion', 40], ['aiProvider', 20], ['openaiKey', 400], ['openaiModel', 80],
   ['geminiKey', 200], ['geminiModel', 80], ['claudeKey', 400], ['claudeModel', 80],
   ['slashLevel', 8], ['slashTr', 4], ['slashRate', 6], ['slashPause', 6],
-  ['videoRewind', 4], ['videoForward', 4], ['videoSlow', 4]];
+  ['videoRewind', 4], ['videoForward', 4], ['videoSlow', 4], ['dayCap', 4]];
 async function getSettings(request, env) {
   const user = await currentUser(request, env);
   if (!user) return json({ error: 'Not signed in' }, 401);
