@@ -1427,7 +1427,7 @@ body.tbslow #storyBarEl,body.tbslow .tabbar{transition-duration:.9s}   /* a slow
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.90.0</span> · <span class="version-date">2027/01/02</span></p>
+          <p class="note"><span class="version-tag">v2.91.0</span> · <span class="version-date">2027/01/02</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -2220,11 +2220,42 @@ function movedHTML(){
     <button class="btn block blue" data-moved type="button">${RK('Yes, do them now','네, 지금 할게요')}</button></div>`;
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-moved]')) doMoved()});
+// ---------- review forecast (Words test screen) ----------
+// Words per day for the next n days, assuming every answer is right and no new words are added. Changes nothing.
+function forecast(n=30){
+  const t=today(),cap=dayCap(),words=cards.map(c=>itemsOf(c).map(i=>({stage:i.d.stage,due:i.d.due,last:i.d.last,pull:i.d.pull}))).filter(w=>w.length);
+  const used=words.filter(w=>w.some(i=>i.last===t)&&!w.some(i=>i.due<=t)).length,out=[];
+  for(let k=0;k<n;k++){
+    const day=dayAfter(t,k),first=w=>w.reduce((m,i)=>i.due<m?i.due:m,'9999');
+    const due=words.filter(w=>first(w)<=day).map(w=>({w,f:first(w),missed:w.some(i=>!i.stage&&i.last),pull:!k&&w.some(i=>i.pull===t)}))
+      .sort((a,b)=>(b.f===day)-(a.f===day)||b.missed-a.missed||a.f.localeCompare(b.f));
+    let room=cap?Math.max(0,cap-(k?0:used)):Infinity;
+    const take=due.filter(x=>x.pull||room-->0);
+    for(const {w} of take) for(const i of w) if(i.due<=day){i.due=dayAfter(day,INTERVALS[Math.min(i.stage,INTERVALS.length-1)]);i.stage=Math.min(i.stage+1,INTERVALS.length)}
+    out.push(take.length);
+  }
+  return out;
+}
+function forecastHTML(){
+  if(!cards.length) return '';
+  const f=forecast(30),max=Math.max(1,...f.slice(0,7)),avg=a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length);
+  const name=k=>k===0?RK('Today','오늘'):k===1?RK('Tmrw','내일'):new Date(Date.now()+k*864e5).toLocaleDateString(LOC(),{weekday:'short'});
+  return `<div class="card" data-noi18n id="forecast">
+    <div class="row" style="justify-content:space-between"><span class="label">${RK('Review forecast','복습 예정')}</span><span class="note">${RK('words per day','하루 단어 수')}</span></div>
+    <div class="week">${f.slice(0,7).map((v,k)=>`<div class="wk${k?'':' today'}"><small>${v}</small><div class="col" style="height:${Math.max(4,v/max*80)}px">${v?'<div class="ok" style="height:100%"></div>':''}</div><small>${name(k)}</small></div>`).join('')}</div>
+    <div class="row" style="justify-content:space-between;font-size:14px"><span>${RK('Days 8–14','8~14일째')}</span><b>${RK(`about ${avg(f.slice(7,14))} a day`,`하루 약 ${avg(f.slice(7,14))}개`)}</b></div>
+    <div class="row" style="justify-content:space-between;font-size:14px"><span>${RK('Days 15–30','15~30일째')}</span><b>${RK(`about ${avg(f.slice(14))} a day`,`하루 약 ${avg(f.slice(14))}개`)}</b></div>
+    <p class="note" style="font-size:13px">${RK('If every answer is right and no words are added. Missed and new words add to this.','모두 맞히고 새 단어를 넣지 않을 때예요. 틀리거나 단어를 추가하면 늘어나요.')}</p>
+  </div>`;
+}
 function wordSummary(c){
   const its=itemsOf(c);
   return{stage:Math.min(...its.map(i=>i.d.stage)),due:its.map(i=>i.d.due).sort()[0]||today(),n:its.length};
 }
-function stageLabel(s){return s===0?'0-day':INTERVALS[Math.min(s,INTERVALS.length)-1]+'-day'}   // 0-day = not passed yet
+function stageLabel(s){   // stage 0 = not passed yet, otherwise the gap between reviews (not a date)
+  if(s===0) return RK('Not passed','미통과');
+  const n=INTERVALS[Math.min(s,INTERVALS.length)-1];return RK(n+'-day gap',n+'일 간격');
+}
 function dueLabel(due){const n=diffDays(due);return n<=0?'Today':n===1?'Tomorrow':'In '+n+' days'}
 
 // ---------- dictionary lookup ----------
@@ -3117,8 +3148,8 @@ function renderHome(){
       <div class="stat c-gold"><span class="si-ic">👑</span><div><b>${mastered}</b><span>Mastered (30+ days)</span></div></div>
     </div>
     <div class="card">
-      <div class="row" style="justify-content:space-between"><span class="label">Review stages</span><span class="note">sentences per stage</span></div>
-      <div class="boxes">${['0d','1d','3d','7d','14d','30d','60d'].map((n,i)=>`<div class="box s${i}"><b>${counts[i]}</b><span>${n}</span></div>`).join('')}</div>
+      <div class="row" style="justify-content:space-between"><span class="label">Review stages</span><span class="note" data-noi18n>${RK('sentences per review gap','복습 간격별 문장 수')}</span></div>
+      <div class="boxes">${[RK('Not yet','미통과'),...INTERVALS.map(d=>RK(d+'d',d+'일'))].map((n,i)=>`<div class="box s${i}"><b>${counts[i]}</b><span>${n}</span></div>`).join('')}</div>
     </div>
     <div class="card">
       <div class="row" style="justify-content:space-between"><span class="label">Last 7 days</span>
@@ -5914,7 +5945,7 @@ function testHome(){
   const pending=wordCount(set.filter(it=>isDue(it.d)));
   if(!set.length){
     const next=allItems().map(it=>it.d.due).sort()[0];
-    $('testBody').innerHTML=`<div class="card empty"><div style="font:600 18px var(--f-ui);color:var(--fg)">All done for today</div>${next?`<div class="note">Next review: ${dueLabel(next).toLowerCase()}</div>`:'<div class="note">Add words in the Words tab to start.</div>'}</div>${historyHTML()}`;
+    $('testBody').innerHTML=`<div class="card empty"><div style="font:600 18px var(--f-ui);color:var(--fg)">All done for today</div>${next?`<div class="note">Next review: ${dueLabel(next).toLowerCase()}</div>`:'<div class="note">Add words in the Words tab to start.</div>'}</div>${forecastHTML()}${historyHTML()}`;
     return;
   }
   $('testBody').innerHTML=`<div class="card thome">
@@ -5926,7 +5957,7 @@ function testHome(){
     <button class="btn block" id="startBtn" type="button">${pending?'Start test':'Practice again'}</button>
     <label class="row" style="justify-content:space-between;font-size:14px" data-noi18n><span>${RK('Words per day','하루 복습 단어 수')}</span>
       <select id="dayCap">${['20','30','50','0'].map(v=>`<option value="${v}"${Number(v)===dayCap()?' selected':''}>${v==='0'?RK('No limit','제한 없음'):v}</option>`).join('')}</select></label>
-  </div>${movedHTML()}${historyHTML()}`;
+  </div>${movedHTML()}${forecastHTML()}${historyHTML()}`;
   $('startBtn').onclick=startTest;
   $('dayCap').onchange=e=>{settings.dayCap=e.target.value;storeSettings().catch(()=>{});balanceReviews();renderBadge();testHome()};
 }
@@ -7996,13 +8027,13 @@ function cardsNewest(list){
   const pos=new Map(cards.map((c,i)=>[c,i]));
   return [...list].sort((a,b)=>(b.added||'').localeCompare(a.added||'')||(b.addedAt||0)-(a.addedAt||0)||pos.get(a)-pos.get(b));
 }
-// Filter chips by review stage (a word's lowest sentence stage): 0d = not passed yet, 1d … 14d, 30d+ (30 and 60)
+// Filter chips by review stage (a word's lowest sentence stage): not passed yet, 1 … 14-day gap, 30+ (30 and 60)
 const LIST_FILTERS=['all','0','1','3','7','14','30'];
 let listFilter=LIST_FILTERS.includes(lsGet('wm.listFilter'))?lsGet('wm.listFilter'):'all';
 const addedAgo=c=>c.added?-diffDays(c.added):-1;
 const STAGE_OF={'0':[0],'1':[1],'3':[2],'7':[3],'14':[4],'30':[5,6]};
 const inFilter=(c,f=listFilter)=>f==='all'||STAGE_OF[f].includes(wordSummary(c).stage);
-const filterLabel=f=>f==='all'?'All':f==='30'?'30d+':f+'d';
+const filterLabel=f=>f==='all'?'All':f==='0'?RK('Not passed','미통과'):f==='30'?RK('30+ day gap','30일+ 간격'):RK(f+'-day gap',f+'일 간격');
 // When it was added: Today, 1–7 days ago, then the date as YY.MM.DD
 function addedLabel(c){const a=addedAgo(c);return !c.added?'':a<=0?'Today':a<=7?(a===1?'1 day ago':a+' days ago'):c.added.slice(2).replace(/-/g,'.')}
 function listCards(){return cardsNewest(cards.filter(c=>inFilter(c)))}

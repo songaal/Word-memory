@@ -13,7 +13,7 @@ The app version is shown in the About card on the Me tab in `public/index.html`:
 3. **Minor (second digit)**: new user-facing feature (reset patch to 0). e.g. v1.0.x → v1.1.0
 4. **Date**: update to today's date in `YYYY/MM/DD` format every time.
 
-**Current version: v2.90.0 — 2027/01/02**
+**Current version: v2.91.0 — 2027/01/02**
 
 ## How to start a new session (read this first)
 
@@ -77,6 +77,7 @@ word-memory/
 - **Add a field to cards / stories**: set it where items are created (`newDef`, `lookup`, JSON import, `(c.addedAt=…, cards.unshift(c))` sites), make `mergeData` keep it when two copies meet, and if old data needs converting add a step to `migrate()` (guard it so it runs once, like `d.v`).
 - **Related words on the learn card** (v2.90.0): `relWant`/`relHTML`/`relPaint` under `learn`; AI list saved on the card as `rel`/`relAt`.
 - **Daily review limit** (v2.89.0, section `daily review limit`): `balanceReviews()` keeps each day at `dayCap()` words (setting `dayCap`, default 30, '0' = none), `onePerWord` asks a word once a day and `settle` gives all its due sentences the same result, `nextMoved`/`movedHTML` offer the next day's moved words once today is done. Def fields `ov`/`pull`/`mv`.
+- **Review forecast and stage names** (v2.91.0): `forecast()`/`forecastHTML()` on the words test screen simulate the daily cap for 30 days (all answers right, no new words; changes nothing). Stages are shown as 'Not passed' / 'N-day gap' (`stageLabel`, `filterLabel`, Home boxes) because the user read '3d' as 'due in 3 days'.
 - **Change the review schedule**: `INTERVALS`, `grade()` in `schedule test`, `stageLabel`, `STAGE_OF` (list chips), the Home stage boxes in `renderHome`; old data needs a `migrate()` step.
 - **Call an AI**: `aiComplete(system, user, p, {maxTokens, stream})` for one JSON answer, `aiChat(system, messages)` for a conversation (plain text), `aiVision(prompt, images)` for photos. Always check `aiKey()` first and point to Me → Settings → AI when it is missing.
 - **Add a worker endpoint**: a route line in `fetch`, a handler using `currentUser`, `json()`; keys start with `wm:`; document it in the Backend section below.
