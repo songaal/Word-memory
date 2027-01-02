@@ -372,6 +372,8 @@ button.chip:active{filter:brightness(.92)}
 .lwk{font-weight:900;color:var(--accent);border-bottom:2px dotted var(--accent)}
 .lkx{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:14px;font:500 18px/1.65 var(--f-ui);word-break:keep-all}
 .lkx li{border-top:2px solid var(--line);padding-top:14px}
+.lrel{list-style:none;margin:14px 0 0;padding:14px 0 0;border-top:2px solid var(--line);display:flex;flex-direction:column;gap:8px;font:500 16px/1.5 var(--f-ui);word-break:keep-all}
+.lrel span{color:var(--muted)}
 .lnone{margin:12px 0 0;text-align:center;color:var(--muted);font:700 14px var(--f-ui)}
 .ltip{position:absolute;z-index:4;max-width:calc(100% - 20px);width:max-content;white-space:pre-line;text-align:center;background:var(--fg);color:var(--bg);border-radius:12px;padding:8px 14px;font:800 16px/1.5 var(--f-ui);box-shadow:0 6px 18px rgba(0,0,0,.25);word-break:keep-all}
 .ltip::before{content:"";position:absolute;bottom:100%;left:var(--ax,50%);margin-left:-7px;border:7px solid transparent;border-bottom-color:var(--fg)}
@@ -1425,7 +1427,7 @@ body.tbslow #storyBarEl,body.tbslow .tabbar{transition-duration:.9s}   /* a slow
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.89.0</span> · <span class="version-date">2027/01/02</span></p>
+          <p class="note"><span class="version-tag">v2.90.0</span> · <span class="version-date">2027/01/02</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -1797,6 +1799,7 @@ function mergeData(a,b){
     const k=rc.word.toLowerCase(),lc=byWord.get(k);
     if(!lc){byWord.set(k,JSON.parse(JSON.stringify(rc)));continue}
     if((rc.learned||'')>(lc.learned||'')) lc.learned=rc.learned;
+    if(rc.rel&&(rc.relAt||0)>(lc.relAt||0)){lc.rel=rc.rel;lc.relAt=rc.relAt}
     const rdefs=(rc.meanings||[]).flatMap(g=>g.defs||[]);
     const key=d=>(d.ex||'')+'\u0001'+(d.d||'');
     const ldefs=(lc.meanings||[]).flatMap(g=>g.defs||[]);
@@ -3178,6 +3181,7 @@ function lnNext(){
   if(!r.queue.length){lnFinish();return}
   const c=r.queue[0];
   if(c.audio) wordUrl(c.audio).catch(()=>{});   // ready before the speaker is tapped
+  r.queue.slice(0,3).forEach(relWant);
   lnTipHide();
   st.innerHTML=`<div class="lcard enter" id="lnCard"><div class="lbody" id="lnBody">${lnCardHTML(c)}</div><div class="lmore" id="lnMore" hidden></div></div>`;
   const card=$('lnCard'),body=$('lnBody');
@@ -3186,6 +3190,47 @@ function lnNext(){
   card.addEventListener('animationend',()=>card.classList.remove('enter'),{once:true});
   lnDrag(card,body);
 }
+// ---- related words on the learn card ----
+// Expressions built on the word (compounds, collocations, derivatives) with Korean meanings: c.rel = [[en, ko]], c.relAt.
+// Made by the AI of Me → Settings → AI when a card is shown (and for the next two), once per word.
+const REL_PROMPT=`You help a Korean learner of English widen one word.
+Given an English word and its definitions, list 5 to 8 common, real English expressions that use it: compounds, collocations, idioms and derived forms (for "appropriation": "cultural appropriation", "appropriations bill", "appropriations committee", "reappropriation", "misappropriation").
+Each must contain the word or a form of it. Do not list the bare word itself. Give each a short Korean meaning.
+Answer with JSON only: {"items":[{"en":"…","ko":"…"}]}`;
+const relBusy=new Map(),relFail=new Map();   // word → running request / error message
+function relWant(c){
+  if(!c||c.rel||!aiKey()||relBusy.has(c.word)) return;
+  relFail.delete(c.word);
+  const run=(async()=>{
+    const out=parseAIJson(await aiComplete(REL_PROMPT,JSON.stringify({word:c.word,definitions:lnDefs(c).map(d=>d.d).filter(Boolean).slice(0,4)})),AI[aiProv()].name);
+    const list=Array.isArray(out)?out:out&&out.items;
+    if(!Array.isArray(list)) throw new Error('No list');
+    const seen=new Set([c.word.toLowerCase()]),rel=[];
+    for(const r of list){
+      const en=String(r&&r.en||'').trim(),ko=String(r&&r.ko||'').trim(),k=en.toLowerCase();
+      if(!en||en.length>60||!/[가-힣]/.test(ko)||ko.length>60||seen.has(k)) continue;
+      seen.add(k);rel.push([en,ko]);
+    }
+    if(!rel.length) throw new Error('No list');
+    c.rel=rel.slice(0,8);c.relAt=Date.now();save();
+  })().catch(e=>{relFail.set(c.word,e.message)}).finally(()=>{relBusy.delete(c.word);relPaint(c)});
+  relBusy.set(c.word,run);
+}
+function relHTML(c){
+  if(c.rel) return `<ul class="lrel">${c.rel.map(([en,ko])=>`<li><b>${esc(en)}</b> <span>(${esc(ko)})</span></li>`).join('')}</ul>`;
+  if(!aiKey()) return `<p class="lnone">${RK('Add an AI key in Me → Settings → AI to see related words.','나 → 설정 → AI에 키를 넣으면 관련 단어가 나와요.')}</p>`;
+  if(relFail.has(c.word)) return `<p class="lnone">${RK('Related words could not be made.','관련 단어를 만들지 못했어요.')} <button type="button" class="linkbtn" data-relretry>${RK('Try again','다시 시도')}</button></p>`;
+  return `<p class="lnone">${RK('Finding related words…','관련 단어를 찾는 중…')}</p>`;
+}
+function relPaint(c){
+  const box=$('lnRel');if(!box||box.dataset.word!==c.word) return;
+  box.innerHTML=relHTML(c);
+  const body=$('lnBody');if(body) $('lnMore').hidden=body.scrollTop+body.clientHeight>=body.scrollHeight-2;
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('[data-relretry]')) return;
+  const c=learnRun&&learnRun.queue[0];if(c){relWant(c);relPaint(c)}
+});
 // The learn card: the headword (+ its sound) and every Korean example. Meanings stay hidden until the word is tapped.
 const lnDefs=c=>(c.meanings||[]).flatMap(g=>g.defs||[]);
 function lnCardHTML(c){
@@ -3193,7 +3238,8 @@ function lnCardHTML(c){
   const all=[...new Set(lnDefs(c).map(d=>d.km).filter(Boolean))].join('\n');
   return `<div class="lword"><h2><button type="button" class="lwh" data-km="${esc(all)}" data-noi18n>${esc(c.word)}</button></h2>
     <button class="hbtn" data-kind="word" data-say="${esc(c.word)}" data-audio="${esc(c.audio||'')}" type="button" aria-label="Listen">${SPK_ICON}</button></div>
-    ${rows?`<ul class="lkx" data-noi18n>${rows}</ul>`:'<p class="lnone">No Korean example yet.</p>'}`;
+    ${rows?`<ul class="lkx" data-noi18n>${rows}</ul>`:'<p class="lnone">No Korean example yet.</p>'}
+    <div id="lnRel" data-word="${esc(c.word)}" data-noi18n>${relHTML(c)}</div>`;
 }
 // Tooltip with the Korean meaning, under the tapped word; tapping it again or anywhere else closes it
 let lnTipOf=null;
