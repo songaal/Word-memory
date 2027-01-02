@@ -921,11 +921,12 @@ html.vrd .vrbody{overflow:visible;min-height:0}
 .bbbar select:disabled{opacity:.5}
 .bbplay{display:flex;gap:6px;align-items:center;padding:0 var(--gutter-r) 10px var(--gutter-l);max-width:672px;width:100%;margin:0 auto;box-sizing:border-box}
 .bbplay .btn{flex:1 1 0;min-width:0;padding:9px 4px;margin:0;white-space:nowrap}
+#bbPlay svg{width:16px;height:16px;vertical-align:-3px;margin-right:6px}
 .bbplay .hbtn{flex:0 0 40px}
 @media (max-width:360px){.bbplay .btn{font-size:12px;letter-spacing:0;text-transform:none}}
 .bbbar .bbmini{flex:0 0 30px;height:36px;padding:0;font:800 20px/1 var(--f-ui);color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:10px;cursor:pointer}
 .bbbar .bbmini:disabled{opacity:.35}
-.bbplay select{height:42px;flex:0 0 66px;font:800 13px var(--f-ui);color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:0 4px}
+.bbplay select{height:42px;flex:0 0 66px;font:800 13px var(--f-ui);color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:0 4px;text-align:center;text-align-last:center}
 .bibletext .bvs.reading{background:var(--accent-soft);border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .bibletext sup.bv[data-play]{cursor:pointer;position:relative;padding:12px 11px;margin:0 -8px 0 -11px}
 #bbT{flex:0 0 78px}#bbB{flex:1 1 0}#bbC{flex:0 0 60px}.bbbar .hbtn{flex:none;width:36px}
@@ -942,7 +943,7 @@ body.tbhide .bbfloat{opacity:1;visibility:visible;transform:none}
 .bbftitle{min-width:0;margin-right:auto;padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bbfbtn{flex:0 0 40px;padding:0;display:flex;align-items:center;justify-content:center;color:var(--accent)}
 .bbfbtn svg{width:18px;height:18px}
-.bbfloat select{flex:0 0 64px;padding:0 6px;text-align:center}
+.bbfloat select{flex:0 0 64px;padding:0 6px;text-align:center;text-align-last:center}
 #storyBarEl{transition:margin-top .28s ease}
 #s-story:has(#pane-bible:not([hidden])){position:relative;overflow:hidden}
 #s-story:has(#pane-bible:not([hidden]))::before{content:'';position:absolute;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:2}
@@ -1410,7 +1411,7 @@ body.bbbgm #bibleScroll>.stack{padding-bottom:260px}
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.84.0</span> · <span class="version-date">2027/01/02</span></p>
+          <p class="note"><span class="version-tag">v2.84.1</span> · <span class="version-date">2027/01/02</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -6988,7 +6989,7 @@ $('bbFStop').onclick=()=>$('bbStop').click();
 function bbPaint(){
   const on=!!(reader&&reader.bible),v=on?reader.parts[reader.i]&&reader.parts[reader.i].v:null;
   bbTopH();bbFloatPaint();$('bbRate').value=$('bbFRate').value=bbRate();
-  $('bbPlay').textContent=on?'⏸ '+bbT('Pause','일시정지'):'▶ '+bbT(BB.vi?'Resume':'Read aloud',BB.vi?'이어 읽기':'읽어주기');
+  $('bbPlay').innerHTML=`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${BB_ICON[on?'pause':'play']}</svg>`+(on?bbT('Pause','일시정지'):bbT(BB.vi?'Resume':'Read aloud',BB.vi?'이어 읽기':'읽어주기'));
   let first=null;
   for(const el of $('bibleBody').querySelectorAll('.bvs')){const hit=el.dataset.v===v;el.classList.toggle('reading',hit);if(hit&&!first) first=el}
   if(first){
