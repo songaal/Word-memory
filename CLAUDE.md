@@ -13,7 +13,7 @@ The app version is shown in the About card on the Me tab in `public/index.html`:
 3. **Minor (second digit)**: new user-facing feature (reset patch to 0). e.g. v1.0.x → v1.1.0
 4. **Date**: update to today's date in `YYYY/MM/DD` format every time.
 
-**Current version: v2.87.0 — 2027/01/02**
+**Current version: v2.87.1 — 2027/01/02**
 
 ## How to start a new session (read this first)
 
@@ -208,6 +208,7 @@ word-memory/
 - **v2.85.0**: **Home Bible card** (`bibleHome`/`bibleHomeHTML` in `home`, shown once a Bible is uploaded, no progress bar): next unread chapter after the latest read mark (`#homeBible` opens it), days read in a row (from the read dates; yesterday still counts until today is read) and chapters read.
 - **v2.86.0 (replaces the background-music notes above: YouTube is gone)**: three tracks (a fourth was removed in v2.87.0) in `public/bgm/<id>.mp3` (128 kbps), listed in `BGM_TRACKS`, served by `GET /api/bgm/<id>` (`bgm` in `src/index.js`, Range support for iPhone). ⚙ → **Background music** (`bgmSheet`): ▶ listens, tapping a name chooses; the user's own file (IndexedDB `wm-bgm`) is one more row. Per device `wm.bbBgm` (id or `file`), position `wm.bbBgmPos`. To add a track: put the mp3 in `public/bgm/` and add a row to `BGM_TRACKS`.
 - **v2.87.0**: Bible ⚙ and the music picker are grouped lists, not buttons (`.mlist`/`.mgroup`/`.mrow`, `mRow`/`M_ICON`; switches use `role="switch"` and keep the sheet open). Use this style for settings-like sheets.
+- **v2.87.1**: Bible text is flush left (no paragraph or poetry indents, the user disliked the ragged left edge). The ■ stop buttons are gone (pause with the play button; tap a verse number to read from it).
 - The translation files are copyrighted: never commit them.
 
 ## Review schedule
