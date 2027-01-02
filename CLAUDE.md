@@ -13,7 +13,7 @@ The app version is shown in the About card on the Me tab in `public/index.html`:
 3. **Minor (second digit)**: new user-facing feature (reset patch to 0). e.g. v1.0.x → v1.1.0
 4. **Date**: update to today's date in `YYYY/MM/DD` format every time.
 
-**Current version: v2.88.0 — 2027/01/02**
+**Current version: v2.88.1 — 2027/01/02**
 
 ## How to start a new session (read this first)
 
@@ -50,7 +50,7 @@ word-memory/
 3. **One `<script>`** — sections start with grep-able headers `// ---------- name ----------` (sub-parts `// ---- name`). In order:
    - `account & storage`, `language` (`LANG`, `LOC()`), sample story, `keep in step with other devices` (`refreshCloud`, `rerenderCurrent`), `sign-in` (`initEmailLogin`, Google GSI, `api()`, `save()`, `mergeData`, `migrate`, `applySeeds`)
    - `dates` (`today()`, `addDays`, `diffDays`), `built-in words`, `helpers` (`wordSummary`, `stageLabel`, `INTERVALS`), `test items` (`itemsOf`, `allItems`, `isDue`), `dictionary lookup` (`lookup`, `findCard`, `tapCache`)
-   - `sound` / `Google Cloud Text-to-Speech` (`gSay`, `gAudio`, `makeUtter`, `speak`, `sayExample`), `story reader` (`startReading`/`stopReading`/`markReading`), `translation` (`trBuiltIn`/`trReady`/`TR_NEED`, `trChrome`/`trBuiltInMany` (Chrome Translator API), `msTr` (Microsoft) / `googleTr` (Google) via `keyTr`, `trWho`, `translateText`, `translateManyKo`, `SETTINGS0`), `word card` (`cardHTML`)
+   - `sound` / `Google Cloud Text-to-Speech` (`gSay`, `gAudio`, `makeUtter`, `speak`, `sayExample`, word recordings `playWord`/`wordUrl` — fetched through `GET /api/pron?f=` and given a short lead-in so the start isn't cut off), `story reader` (`startReading`/`stopReading`/`markReading`), `translation` (`trBuiltIn`/`trReady`/`TR_NEED`, `trChrome`/`trBuiltInMany` (Chrome Translator API), `msTr` (Microsoft) / `googleTr` (Google) via `keyTr`, `trWho`, `translateText`, `translateManyKo`, `SETTINGS0`), `word card` (`cardHTML`)
    - `tabs` (`TABS`, `show(name)`, then `page URLs`: `URL_TAB`/`URL_DICT`/`URL_WRITE`, `ROUTE`, `urlNow`/`urlSync`/`urlFull`, `routeBoot`/`routeAfter`/`routeStory`; tab-bar auto hide), `home` (`renderHome`), `learn` (`startLearn`, `lp*` card reader, typing practice `openPractice`, card ▶ `crPlay`)
    - `word notes` (shared per word: `NOTE_ICON`, `noteCache`/`noteFetch`, `openNote`/`renderNote`/`saveNote`, `#noteSheet`)
    - `writing` → `Video` (state `V`, `vDocOn`/`vDocSync` (page scroll), `openVideo`, `renderVideoPlay`, `vImportClean`/`vCleanTranscript`, reading mode `VR`/`vrOpen`/`vrRender`/`vrParas`/`vrMark`/`vrClose`, `vPlaySingle`/`vStartTracker`, `vFetchTr`) → `renderWrite` → `extra data` (`XT`, `xt()`, `xtLoad`/`xtPush`, sentences `snAdd`/`snFind`/`snRemove`, hearts `heartHTML`) → Writing → Sentences (`renderSentences`) → `Video test` (`VT` from `vtNew`, `vtStart`, `vtOpenOverlay`, `vtQuestion`, `vtHint`, `vtKoGet`, `vtCheck(skip)`, `vtRetryIntro`, `vtFinish`, pause `vtPauseLater`/`vtResume`/`vtContinue`, `vtStartLatest`, `vtHistory(scope)`/`vtHistDetail`) → Article Forward/Backward (`jnSentences`, `jko`/`jkoFetch`, `jdOpen`/`jdRender`/`jdCompare`/`jdClose`) → Translate (`renderTranslate`) → Journal (`jn*`, tags `JN_TAG`/`jnEntryTags`/`jnAllTags`/`jnFilter`, reading mode `jrOpen`/`jrRender`/`jrClose`, ⋯ `jnMenu`/`jnAskDelete`, editor tag picker `jtagCtx`/`jtagSuggest`) → Enhance

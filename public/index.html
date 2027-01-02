@@ -1425,7 +1425,7 @@ body.tbslow #storyBarEl,body.tbslow .tabbar{transition-duration:.9s}   /* a slow
         <div class="card">
           <span class="label">About</span>
           <p class="note">Dictionary: Merriam-Webster Learner's Dictionary and Thesaurus. Words without dictionary audio are read by your browser's voice.</p>
-          <p class="note"><span class="version-tag">v2.88.0</span> · <span class="version-date">2027/01/02</span></p>
+          <p class="note"><span class="version-tag">v2.88.1</span> · <span class="version-date">2027/01/02</span></p>
           <p class="note" id="urlDbg" data-noi18n style="font-size:11px;word-break:break-all"></p>
         </div>
       </div></div>
@@ -2333,12 +2333,13 @@ function sayExample(text){
   gSay(text).then(()=>{gLastError=''}).catch(e=>{gLastError=e.message;speak(text)});
   return true;
 }
-function speak(text){
+function speak(text,wake){   // wake: a silent utterance first, so the start of a single word isn't cut off
   gStop();
   try{
     if(!('speechSynthesis' in window)) return false;
     stopReading();
     speechSynthesis.cancel();
+    if(wake){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}
     speechSynthesis.speak(makeUtter(text));return true;
   }catch(e){return false}
 }
@@ -2398,9 +2399,45 @@ function readNext(token){
   u.onend=u.onerror=()=>{if(!reader||reader.token!==token) return;reader.i++;readNext(token)};
   speechSynthesis.speak(u);
 }
+// Dictionary recordings start with the sound itself, and the speaker (iPhone, Bluetooth) needs a moment to wake,
+// so the first letters got cut off. Each recording is re-made with a short lead-in before it and played by gAudio.
+const WORD_LEAD=.35;   // seconds
+const wordMem=new Map();   // recording URL → Promise of an object URL with the lead-in
+function leadWav(buf){
+  const src=buf.getChannelData(0),rate=buf.sampleRate,lead=Math.round(rate*WORD_LEAD),n=lead+src.length;
+  const v=new DataView(new ArrayBuffer(44+n*2)),w=(o,t)=>{for(let i=0;i<t.length;i++) v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<lead;i++) v.setInt16(44+i*2,i&1?1:-1,true);   // inaudible, but not pure silence: keeps the output awake
+  for(let i=0;i<src.length;i++) v.setInt16(44+(lead+i)*2,Math.max(-1,Math.min(1,src[i]))*32767,true);
+  return new Blob([v],{type:'audio/wav'});
+}
+function wordUrl(audio){
+  if(!wordMem.has(audio)){
+    const p=(async()=>{
+      const m=/^https:\/\/media\.merriam-webster\.com\/audio\/prons\/(.+\.mp3)$/.exec(audio);
+      const r=await fetch(m?'/api/pron?f='+encodeURIComponent(m[1]):audio);
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      const data=await r.arrayBuffer(),ctx=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100);
+      const buf=await new Promise((res,rej)=>ctx.decodeAudioData(data,res,rej));
+      return URL.createObjectURL(leadWav(buf));
+    })();
+    p.catch(()=>wordMem.delete(audio));
+    wordMem.set(audio,p);
+  }
+  return wordMem.get(audio);
+}
+// The recording as it is (used when the padded copy can't be made)
+function playPlain(word,audio){try{const a=new Audio(audio);a.play().catch(()=>speak(word))}catch(e){speak(word)}}
 function playWord(word,audio){
-  if(audio){try{const a=new Audio(audio);a.play().catch(()=>speak(word));return}catch(e){}}
-  speak(word);
+  if(!audio){speak(word,true);return}
+  stopReading();try{speechSynthesis.cancel()}catch(e){}
+  gStop();gPrime();
+  const token=gPlayToken;
+  wordUrl(audio).then(url=>{
+    if(token!==gPlayToken) return;
+    gAudio.src=url;gAudio.playbackRate=1;
+    return gAudio.play();
+  }).catch(e=>{if(token===gPlayToken&&!(e&&e.name==='AbortError')) playPlain(word,audio)});
 }
 let actx=null;
 // Correct-answer "ding-ding": two quick rising bell notes (E6 → A6), Duolingo style
@@ -3076,6 +3113,7 @@ function lnNext(){
   const r=learnRun,st=$('lnStage');
   if(!r.queue.length){lnFinish();return}
   const c=r.queue[0];
+  if(c.audio) wordUrl(c.audio).catch(()=>{});   // ready before the speaker is tapped
   lnTipHide();
   st.innerHTML=`<div class="lcard enter" id="lnCard"><div class="lbody" id="lnBody">${lnCardHTML(c)}</div><div class="lmore" id="lnMore" hidden></div></div>`;
   const card=$('lnCard'),body=$('lnBody');

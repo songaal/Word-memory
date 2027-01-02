@@ -84,6 +84,7 @@ export default {
       if (pathname === '/api/settings' && method === 'GET') return await getSettings(request, env);
       if (pathname === '/api/settings' && method === 'PUT') return await putSettings(request, env);
       if (pathname.startsWith('/api/bgm/') && method === 'GET') return await bgm(request, env, url);
+      if (pathname === '/api/pron' && method === 'GET') return await pron(url);
       if (pathname === '/api/bible' || pathname.startsWith('/api/bible/')) return await bibleApi(request, env, url, await currentUser(request, env));
       if (pathname.startsWith('/api/speak/')) return await speakApi(request, env, url, await currentUser(request, env));
       if (pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
@@ -112,6 +113,15 @@ async function bgm(request, env, url) {
     status: 206,
     headers: { ...headers, 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': String(end - start + 1) },
   });
+}
+
+// Merriam-Webster word recordings from our own origin, so the app can read the bytes and add a lead-in.
+async function pron(url) {
+  const f = url.searchParams.get('f') || '';
+  if (!/^en\/us\/mp3\/[a-z]{1,8}\/[A-Za-z0-9_-]{1,80}\.mp3$/.test(f)) return json({ error: 'Not found' }, 404);
+  const res = await fetch('https://media.merriam-webster.com/audio/prons/' + f, { cf: { cacheEverything: true, cacheTtl: 86400 } });
+  if (!res.ok) return json({ error: 'Not found' }, 404);
+  return new Response(res.body, { headers: { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=604800' } });
 }
 
 const APP_PATH = /^\/(story|words|video|repeat|writing|me)(\/[A-Za-z0-9_-]{1,32})?\/?$/;
